@@ -8,7 +8,6 @@
     "gameEnd": "ゲーム終了"
   },
   "settings": {
-    "title": "設定",
     "cpuDifficulty": "CPU難易度",
     "targetScore": "ターゲットスコア",
     "enableWeis": "Weis / Stöck ボーナス",
@@ -103,5 +102,7 @@
     "scoreTable": "チームスコア。先に{{target}}点に到達したチームの勝ちです。",
     "teamInfo": "向かいのプレイヤーはあなたのパートナーです。",
     "resetButton": "リセットボタンで新しいゲームを開始します。"
-  }
+  },
+  "hintRequested": "ヒントがあります",
+  "noHint": "ヒントはありません"
 }

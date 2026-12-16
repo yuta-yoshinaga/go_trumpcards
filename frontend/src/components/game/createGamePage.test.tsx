@@ -7,6 +7,10 @@ import { createGamePage, type GameDefinition, type GameHookBase, type GamePageCo
 
 vi.mock('../../api/gameApi', () => ({ actionLogApi: { acesup: vi.fn() } }));
 
+vi.mock('../motion/WinCelebration', () => ({
+  WinCelebration: ({ show }: { show: boolean }) => (show ? <div data-testid="win-celebration" /> : null),
+}));
+
 const mockPlaySound = vi.fn();
 const mockSoundValue = {
   playSound: mockPlaySound,
@@ -58,7 +62,9 @@ const FooterActions = ({ confirmGiveUpAction }: GamePageContext<State, Game>) =>
   </button>
 );
 
-function makeDefinition(options: { customSettings?: boolean; includeGiveUp?: boolean; shortcuts?: boolean } = {}) {
+function makeDefinition(
+  options: { customSettings?: boolean; includeGiveUp?: boolean; shortcuts?: boolean; contentTestId?: string } = {},
+) {
   const base: Game = {
     ...defaultBaseGame,
     ...(options.includeGiveUp ? { handleGiveUp: giveUp } : {}),
@@ -71,6 +77,7 @@ function makeDefinition(options: { customSettings?: boolean; includeGiveUp?: boo
     skeleton: { kind: 'centered', rows: [1] },
     cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
     phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+    ...(options.contentTestId ? { contentTestId: options.contentTestId } : {}),
     ...(options.shortcuts
       ? { shortcuts: () => [{ key: 'x', action: shortcut, label: 'draw' }], shortcutsEnabled: () => true }
       : {}),
@@ -103,6 +110,22 @@ describe('createGamePage', () => {
     renderWithProviders(<Page />);
     expect(document.querySelector('[data-skeleton-section]')).toBeInTheDocument();
     expect(screen.queryByTestId('board')).not.toBeInTheDocument();
+  });
+
+  it('applies contentTestId to the scrollable board content when configured', () => {
+    const Page = makeDefinition({ contentTestId: 'x-scroll' });
+    renderWithProviders(<Page />);
+    const content = screen.getByTestId('x-scroll');
+    expect(content).toHaveClass('overflow-y-auto');
+    expect(content).toContainElement(screen.getByTestId('board'));
+  });
+
+  it('omits data-testid from the scrollable content when contentTestId is not configured', () => {
+    const Page = makeDefinition();
+    const { container } = renderWithProviders(<Page />);
+    const content = container.querySelector('.overflow-y-auto');
+    expect(content).not.toBeNull();
+    expect(content).not.toHaveAttribute('data-testid');
   });
 
   it('keeps the live region and switches the board for the CLI terminal', async () => {
@@ -159,6 +182,35 @@ describe('createGamePage', () => {
     renderWithProviders(<DisabledPage />);
     fireEvent.keyDown(document, { key: 'x' });
     expect(shortcut).not.toHaveBeenCalled();
+  });
+
+  it('suppresses shortcuts while the action log is open and restores them immediately when closed', async () => {
+    vi.mocked(actionLogApi.acesup).mockResolvedValue({ entries: [] });
+    const Page = createGamePage({
+      key: 'acesup',
+      useGame: useFakeGame,
+      tutorial: [],
+      skeleton: { kind: 'centered', rows: [1] },
+      cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      shortcuts: () => [{ key: 'x', action: shortcut }],
+      shortcutsEnabled: ({ actionLogOpen }) => !actionLogOpen,
+      Board,
+    });
+    currentGame = { ...currentGame, state: { ended: true } };
+    renderWithProviders(<Page />);
+
+    fireEvent.keyDown(document, { key: 'x' });
+    expect(shortcut).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '棋譜を見る' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '閉じる' })).toBeInTheDocument());
+    fireEvent.keyDown(document, { key: 'x' });
+    expect(shortcut).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    fireEvent.keyDown(document, { key: 'x' });
+    expect(shortcut).toHaveBeenCalledTimes(2);
   });
 
   it('suppresses shortcuts and disables reset button when def.busy returns true while loading is false', () => {
@@ -237,6 +289,41 @@ describe('createGamePage', () => {
     renderWithProviders(<CustomPage />);
     fireEvent.click(screen.getByText('設定'));
     expect(screen.getByLabelText('Custom')).toBeInTheDocument();
+  });
+
+  it('omits settings in GUI and CLI mode when settingsPlacement is none', async () => {
+    const settings = vi.fn(() => [{ items: [] }]);
+    const Page = createGamePage({
+      key: 'acesup',
+      useGame: useFakeGame,
+      tutorial: [],
+      skeleton: { kind: 'centered', rows: [1] },
+      cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      settingsPlacement: 'none',
+      // Ignored with 'none': neither the CLI-mode path nor the page's own settings are rendered.
+      settingsInCliMode: true,
+      settings,
+      Board,
+    });
+    const view = renderWithProviders(<Page />);
+    expect(settings).not.toHaveBeenCalled();
+
+    expect(view.container.querySelector('details')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('ヒント表示')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(view.container.querySelector('details')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('ヒント表示')).not.toBeInTheDocument();
+
+    view.unmount();
+    localStorage.removeItem('cli-mode-acesup');
+    const DefaultPage = makeDefinition();
+    const defaultView = renderWithProviders(<DefaultPage />);
+    expect(defaultView.container.querySelectorAll('details')).toHaveLength(1);
+    fireEvent.click(screen.getByText('設定'));
+    expect(screen.getByLabelText('ヒント表示')).toBeInTheDocument();
   });
 
   it('give-up positive case: clicking Give up then confirming calls handleGiveUp once', () => {
@@ -358,6 +445,65 @@ describe('createGamePage', () => {
     expect(error.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     if (actions) expect(status.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     if (actions) expect(actions.compareDocumentPosition(shortcuts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('ignores controlsInFooter without primaryActions', () => {
+    currentGame = { ...currentGame, error: 'failure' };
+    const Legacy = createGamePage({
+      key: 'acesup',
+      useGame: useFakeGame,
+      tutorial: [],
+      skeleton: { kind: 'centered', rows: [1] },
+      cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      controlsInFooter: true,
+      Board,
+    });
+    renderWithProviders(<Legacy />);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('contentinfo')).toContainElement(screen.getByRole('alert'));
+  });
+
+  it('places controls in the fixed footer only when controlsInFooter is enabled', () => {
+    const makePinnedPage = (controlsInFooter?: boolean) =>
+      createGamePage({
+        key: 'acesup',
+        useGame: useFakeGame,
+        tutorial: [],
+        skeleton: { kind: 'centered', rows: [1] },
+        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        primaryActions: () => <button type="button">Primary</button>,
+        ...(controlsInFooter ? { controlsInFooter } : {}),
+        Board,
+        FooterHand: () => <div data-testid="pinned-hand" />,
+      });
+
+    currentGame = { ...currentGame, error: 'failure' };
+    const InFooter = makePinnedPage(true);
+    const footerRender = renderWithProviders(<InFooter />);
+    const footer = screen.getByRole('contentinfo');
+    const error = screen.getByRole('alert');
+    const resetButton = screen.getByRole('button', { name: 'リセット' });
+    const footerCaseScrollArea = screen.getByTestId('board').closest('[class*="overflow-y-auto"]');
+    expect(footer).toContainElement(error);
+    expect(footer).toContainElement(resetButton);
+    expect(footerCaseScrollArea).not.toContainElement(error);
+    expect(footerCaseScrollArea).not.toContainElement(resetButton);
+    // After the hand, as in the legacy layout.
+    expect(
+      screen.getByTestId('pinned-hand').compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    footerRender.unmount();
+
+    const InScrollArea = makePinnedPage();
+    const scrollRender = renderWithProviders(<InScrollArea />);
+    const scrollArea = screen.getByTestId('board').closest('[class*="overflow-y-auto"]');
+    expect(scrollArea).toContainElement(screen.getByRole('alert'));
+    expect(scrollArea).toContainElement(screen.getByRole('button', { name: 'リセット' }));
+    expect(screen.getByRole('alert').closest('footer')).toBeNull();
+    expect(screen.getByRole('button', { name: 'リセット' }).closest('footer')).toBeNull();
+    scrollRender.unmount();
   });
 
   it('keeps the pinned footer layout when primaryActions returns null without an actions element', () => {
@@ -627,6 +773,118 @@ describe('createGamePage', () => {
     view.unmount();
   });
 
+  it('keeps LandscapeBanner in CLI mode only when landscapeBannerInCliMode is enabled', async () => {
+    const makeBannerPage = (landscapeBannerInCliMode?: boolean) =>
+      createGamePage({
+        key: 'acesup',
+        useGame: useFakeGame,
+        tutorial: [],
+        skeleton: { kind: 'centered', rows: [1] },
+        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        landscapeBanner: true,
+        ...(landscapeBannerInCliMode ? { landscapeBannerInCliMode } : {}),
+        Board,
+      });
+
+    const PageWithOption = makeBannerPage(true);
+    const enabledView = renderWithProviders(<PageWithOption />);
+    const bannerCount = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-app-chrome]')).filter((element) =>
+        element.classList.contains('portrait:flex'),
+      ).length;
+    expect(bannerCount(enabledView.container)).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(bannerCount(enabledView.container)).toBe(1);
+    enabledView.unmount();
+
+    localStorage.removeItem('cli-mode-acesup');
+    const PageWithoutOption = makeBannerPage();
+    const disabledView = renderWithProviders(<PageWithoutOption />);
+    expect(bannerCount(disabledView.container)).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(bannerCount(disabledView.container)).toBe(0);
+  });
+
+  it('orders LiveRegion, banner and settings ahead of the content when both CLI-mode options are set', async () => {
+    localStorage.removeItem('cli-mode-acesup');
+    const Page = createGamePage({
+      key: 'acesup',
+      useGame: useFakeGame,
+      tutorial: [],
+      skeleton: { kind: 'centered', rows: [1] },
+      cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      settings: () => [{ items: [{ type: 'checkbox' as const, id: 'order-setting', label: 'Order', checked: false }] }],
+      settingsPlacement: 'top',
+      landscapeBanner: true,
+      landscapeBannerInCliMode: true,
+      settingsInCliMode: true,
+      LiveRegion: () => <div data-testid="live-region" />,
+      Board,
+    });
+    const view = renderWithProviders(<Page />);
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const banner = () =>
+      Array.from(view.container.querySelectorAll('[data-app-chrome]')).find((el) =>
+        el.classList.contains('portrait:flex'),
+      ) as Element;
+    const panel = () => view.container.querySelector('details') as Element;
+    const live = screen.getByTestId('live-region');
+    expect(follows(live, banner())).toBe(true);
+    expect(follows(banner(), panel())).toBe(true);
+    expect(follows(panel(), screen.getByTestId('board'))).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(follows(live, banner())).toBe(true);
+    expect(follows(banner(), panel())).toBe(true);
+    expect(follows(panel(), screen.getByRole('textbox'))).toBe(true);
+    view.unmount();
+    localStorage.removeItem('cli-mode-acesup');
+  });
+
+  it('keeps top settings in CLI mode only when settingsInCliMode is enabled', async () => {
+    const makeSettingsPage = (settingsInCliMode?: boolean) =>
+      createGamePage({
+        key: 'acesup',
+        useGame: useFakeGame,
+        tutorial: [],
+        skeleton: { kind: 'centered', rows: [1] },
+        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        settings: () => [
+          { items: [{ type: 'checkbox' as const, id: 'top-cli-setting', label: 'CLI setting', checked: false }] },
+        ],
+        settingsPlacement: 'top',
+        ...(settingsInCliMode ? { settingsInCliMode } : {}),
+        Board,
+      });
+
+    const PageWithOption = makeSettingsPage(true);
+    const enabledView = renderWithProviders(<PageWithOption />);
+    expect(enabledView.container.querySelectorAll('details')).toHaveLength(1);
+    // The same element must survive the toggle: an opened panel stays open, as on the hand-wired pages.
+    const panel = enabledView.container.querySelector('details') as HTMLDetailsElement;
+    panel.open = true;
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(enabledView.container.querySelectorAll('details')).toHaveLength(1);
+    expect(enabledView.container.querySelector('details')).toBe(panel);
+    expect(panel.open).toBe(true);
+    enabledView.unmount();
+
+    localStorage.removeItem('cli-mode-acesup');
+    const PageWithoutOption = makeSettingsPage();
+    const disabledView = renderWithProviders(<PageWithoutOption />);
+    expect(disabledView.container.querySelectorAll('details')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(disabledView.container.querySelectorAll('details')).toHaveLength(0);
+  });
+
   it('places settings before or after the scroll content according to settingsPlacement', () => {
     const settings = () => [
       { items: [{ type: 'checkbox' as const, id: 'test-setting', label: 'Test', checked: false }] },
@@ -666,5 +924,186 @@ describe('createGamePage', () => {
     expect(bottomSettings).not.toBeNull();
     if (bottomSettings)
       expect(bottomBoard.compareDocumentPosition(bottomSettings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  describe('page-shaped options (#12047 batch: OldMaid)', () => {
+    function makePage(over: Partial<GameDefinition<State, Game, unknown[]>>) {
+      currentGame = { ...defaultBaseGame };
+      return createGamePage<State, Game, unknown[]>({
+        key: 'acesup',
+        useGame: useFakeGame,
+        tutorial: [],
+        skeleton: { kind: 'centered', rows: [1] },
+        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        Board,
+        FooterActions,
+        ...over,
+      });
+    }
+
+    it.each([false, true])('sets the footer height cap with primaryActions: %s', (pinned) => {
+      const Page = makePage({
+        ...(pinned ? { primaryActions: () => <button type="button">Play</button> } : {}),
+        footerTall: true,
+      });
+      renderWithProviders(<Page />);
+      expect(screen.getByRole('contentinfo')).toHaveClass('max-h-[60vh]');
+    });
+
+    it.each([false, true])('keeps the default footer height cap with primaryActions: %s', (pinned) => {
+      const Page = makePage(pinned ? { primaryActions: () => <button type="button">Play</button> } : {});
+      renderWithProviders(<Page />);
+      expect(screen.getByRole('contentinfo')).toHaveClass('max-h-[45vh]');
+    });
+
+    it('passes the frontend hint state to the cli definition', () => {
+      const cli = vi.fn((_ctx: { frontendHint?: { hintEnabled: boolean } }) => ({
+        parseCommand: () => ({ args: [] }),
+        formatResponse: () => 'state',
+        helpText: [],
+      }));
+      const Page = makePage({ cli });
+      renderWithProviders(<Page />);
+      expect(cli).toHaveBeenCalled();
+      const ctx = cli.mock.calls[0]?.[0];
+      expect(ctx?.frontendHint).toBeDefined();
+      expect(ctx?.frontendHint?.hintEnabled).toBe(false);
+    });
+
+    it('puts footerTutorialId on the fixed footer element, only with primary actions', () => {
+      const WithTutorial = makePage({
+        primaryActions: () => <button type="button">Play</button>,
+        footerTutorialId: 'cb-play-button',
+      });
+      const first = renderWithProviders(<WithTutorial />);
+      expect(screen.getByRole('contentinfo')).toHaveAttribute('data-tutorial', 'cb-play-button');
+      first.unmount();
+
+      const Omitted = makePage({ primaryActions: () => <button type="button">Play</button> });
+      const second = renderWithProviders(<Omitted />);
+      expect(second.container.querySelector('[data-tutorial]')).toBeNull();
+      second.unmount();
+
+      const NoPrimaryActions = makePage({ footerTutorialId: 'cb-play-button' });
+      const third = renderWithProviders(<NoPrimaryActions />);
+      expect(third.container.querySelector('[data-tutorial="cb-play-button"]')).toBeNull();
+    });
+
+    it.each([false, true])('renders FooterLead before errors and status (primaryActions: %s)', (pinned) => {
+      const Page = makePage({
+        ...(pinned ? { primaryActions: () => <button type="button">Play</button> } : {}),
+        FooterLead: () => <div data-testid="footer-lead" />,
+        FooterStatus: () => <div data-testid="footer-status" />,
+      });
+      currentGame = { ...currentGame, error: 'failure' };
+      renderWithProviders(<Page />);
+
+      const lead = screen.getByTestId('footer-lead');
+      const error = screen.getByRole('alert');
+      const status = screen.getByTestId('footer-status');
+      expect(lead.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(lead.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('does not render FooterLead when it is omitted', () => {
+      const PageWithActions = makePage({ primaryActions: () => <button type="button">Play</button> });
+      currentGame = { ...currentGame, state: { ended: true }, error: 'failure' };
+      renderWithProviders(<PageWithActions />);
+      const actionLog = screen.getByRole('button', { name: '棋譜を見る' });
+      const actionLogSection = actionLog.parentElement;
+      expect(actionLogSection?.nextElementSibling).toBe(screen.getByRole('alert'));
+    });
+
+    it('shows the action log during play only when actionLogDuringPlay is enabled', () => {
+      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      const Enabled = makePage({ actionLogDuringPlay: true });
+      const first = renderWithProviders(<Enabled />);
+      expect(screen.getByRole('button', { name: '棋譜を見る' })).toBeInTheDocument();
+      first.unmount();
+
+      const Default = makePage({});
+      renderWithProviders(<Default />);
+      expect(screen.queryByRole('button', { name: '棋譜を見る' })).not.toBeInTheDocument();
+    });
+
+    it('uses actionLogEndPhase for action log visibility without changing game-end behavior', () => {
+      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      const Page = makePage({ actionLogEndPhase: () => true });
+      renderWithProviders(<Page />);
+
+      expect(screen.getByRole('button', { name: '棋譜を見る' })).toBeInTheDocument();
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'リセット' })).toBeInTheDocument();
+    });
+
+    it('shows the celebration when the game ends even when actionLogEndPhase is false', () => {
+      const Page = makePage({ actionLogEndPhase: () => false });
+      currentGame = { ...defaultBaseGame, state: { ended: true } };
+      renderWithProviders(<Page />);
+
+      expect(screen.getByTestId('win-celebration')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '棋譜を見る' })).not.toBeInTheDocument();
+    });
+
+    it('defaults action log availability to phase.ended', () => {
+      const Ended = makePage({});
+      currentGame = { ...defaultBaseGame, state: { ended: true } };
+      const first = renderWithProviders(<Ended />);
+      expect(screen.getByRole('button', { name: '棋譜を見る' })).toBeInTheDocument();
+      first.unmount();
+
+      const Playing = makePage({});
+      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      renderWithProviders(<Playing />);
+      expect(screen.queryByRole('button', { name: '棋譜を見る' })).not.toBeInTheDocument();
+    });
+
+    it('renders AboveContent after top settings and outside the scrolling content', () => {
+      const AboveContent = () => <div data-testid="above">above</div>;
+      const Page = makePage({ AboveContent, settingsPlacement: 'top' });
+      renderWithProviders(<Page />);
+      const above = screen.getByTestId('above');
+      const scroller = screen.getByTestId('board').closest('.overflow-y-auto');
+      expect(scroller).not.toBeNull();
+      expect(scroller?.contains(above)).toBe(false);
+      if (scroller) expect(above.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const settings = document.querySelector('details');
+      expect(settings).not.toBeNull();
+      if (settings) expect(settings.compareDocumentPosition(above) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('replaces the action row classes with actionsClassName', () => {
+      const Page = makePage({ actionsClassName: 'text-center' });
+      renderWithProviders(<Page />);
+      const row = screen.getByRole('button', { name: 'Give up' }).parentElement;
+      expect(row).toHaveClass('text-center');
+      expect(row).not.toHaveClass('flex');
+    });
+
+    it("lets the page place the reset button itself when resetButton is 'custom'", () => {
+      const Actions = ({ renderResetButton }: GamePageContext<State, Game>) => (
+        <>
+          <button type="button">First</button>
+          {renderResetButton('min-w-[80px]')}
+          <button type="button">Last</button>
+        </>
+      );
+      const Page = makePage({ resetButton: 'custom', FooterActions: Actions, resetTutorialId: 'x-reset' });
+      renderWithProviders(<Page />);
+      const resets = screen.getAllByRole('button', { name: 'リセット' });
+      expect(resets).toHaveLength(1);
+      const [reset] = resets;
+      expect(reset).toHaveClass('min-w-[80px]');
+      expect(reset).toHaveAttribute('data-tutorial', 'x-reset');
+      const buttons = Array.from(reset.parentElement?.querySelectorAll('button') ?? []).map((b) => b.textContent);
+      expect(buttons).toEqual(['First', 'リセット', 'Last']);
+    });
+
+    it('lets shell override the theme background', () => {
+      const Page = makePage({ shell: () => ({ gameThemeBg: 'bg-test-override' }) });
+      const { container } = renderWithProviders(<Page />);
+      expect(container.querySelector('.bg-test-override')).not.toBeNull();
+    });
   });
 });
