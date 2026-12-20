@@ -2,7 +2,7 @@ module github.com/yuta-yoshinaga/go_trumpcards
 
 go 1.27.0
 
-toolchain go1.27.3
+toolchain go1.27.5
 
 require (
 	github.com/minio/selfupdate v0.6.0
