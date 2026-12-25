@@ -122,16 +122,16 @@ def load_games() -> tuple[dict[str, str], dict[str, str]]:
     return types, buckets
 
 
-def game_files(game_type: str, all_types: list[str]) -> list[Path]:
-    """Production .go files owned by game_type.
+def files_by_type(all_types: list[str]) -> dict[str, list[Path]]:
+    """Production .go files owned by each game type, found in one walk of the tree.
 
     Ownership is longest-prefix: PokerSquares*.go belongs to PokerSquares, not
     Poker, so a file is only claimed when this type is the longest match. Test
     files are excluded -- they carry `//go:build test` and no category, so a
     move never touches them.
     """
-    by_len = sorted(all_types, key=len, reverse=True)
-    out = []
+    by_len = sorted(set(all_types), key=len, reverse=True)
+    out: dict[str, list[Path]] = {}
     for d in SRC_DIRS:
         for p in (ROOT / d).rglob("*.go"):
             if p.name.endswith("_test.go"):
@@ -139,9 +139,14 @@ def game_files(game_type: str, all_types: list[str]) -> list[Path]:
             stem = p.name[:-3]
             low = stem.lower()
             match = next((t for t in by_len if low.startswith(t.lower())), None)
-            if match == game_type:
-                out.append(p)
-    return sorted(out)
+            if match:
+                out.setdefault(match, []).append(p)
+    return {t: sorted(ps) for t, ps in out.items()}
+
+
+def game_files(game_type: str, all_types: list[str]) -> list[Path]:
+    """Production .go files owned by game_type."""
+    return files_by_type(all_types).get(game_type, [])
 
 
 def retag(tree: Tree, path: Path, old: str, target: str) -> bool:

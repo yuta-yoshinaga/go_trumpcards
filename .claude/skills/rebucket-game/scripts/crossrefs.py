@@ -91,9 +91,12 @@ def main() -> None:
 
     decls: dict[str, set[str]] = {}
     refs: dict[str, set[str]] = {}
+    # (owner, buckets, declarations, references) of every tagged game file.
+    tagged: list[tuple[str, set[str], set[str], set[str]]] = []
+    files = mg.files_by_type(all_types)
     for t in by_type:
         d, r = set(), set()
-        for p in mg.game_files(t, all_types):
+        for p in files.get(t, []):
             s = p.read_text(encoding="utf-8")
             # Only files that actually carry a bucket tag can strand anything.
             # An untagged file compiles into every worker, so its symbols stay
@@ -102,9 +105,12 @@ def main() -> None:
             # report claim the PokerHand* enums would strand when moving `poker`;
             # they live in the untagged poker_hand_rank.go and never move.
             first = s.split("\n", 1)[0]
+            file_refs = set(REF.findall(s))
             if first.startswith("//go:build") and mg.TAG_RE.search(first):
-                d |= package_decls(s)
-            r |= set(REF.findall(s))
+                file_decls = package_decls(s)
+                d |= file_decls
+                tagged.append((t, set(mg.TAG_RE.findall(first)), file_decls, file_refs))
+            r |= file_refs
         decls[t], refs[t] = d, r
 
     src_buckets = {buckets[by_type[t][0]] for t in moving_types}
@@ -112,16 +118,25 @@ def main() -> None:
     move = sorted(moving_types)
 
     # `_` is the blank identifier, never a real dependency.
-    broken_old: dict[str, list[str]] = collections.defaultdict(list)
+    # A file tagged for several buckets is owned by one unit, which may live in a
+    # different bucket from the games using it, so what matters is the file's own
+    # tags, not its owner's bucket (#12199).
+    staying = [f for f in tagged if f[0] not in moving_types]
+    broken_old: dict[str, set[str]] = collections.defaultdict(set)
     for t in move:
         for u in stay:
             for sym in (decls[t] & refs[u]) - {"_"}:
-                broken_old[sym].append(u)
-    broken_new: dict[str, list[str]] = collections.defaultdict(list)
-    for u in stay:
-        for t in move:
-            for sym in (decls[u] & refs[t]) - {"_"}:
-                broken_new[sym].append(t)
+                broken_old[sym].add(u)
+        for u, tags, _, file_refs in staying:
+            if buckets[by_type[t][0]] in tags:
+                for sym in (decls[t] & file_refs) - {"_"}:
+                    broken_old[sym].add(u)
+    broken_new: dict[str, set[str]] = collections.defaultdict(set)
+    for t in move:
+        for _, tags, file_decls, _ in staying:
+            if buckets[by_type[t][0]] in tags and target not in tags:
+                for sym in (file_decls & refs[t]) - {"_"}:
+                    broken_new[sym].add(t)
 
     print(f"moving {len(names)} games ({len(move)} units) out of {', '.join(sorted(src_buckets))} -> {target}\n")
     print(f"[1] symbols the OLD bucket would lose ({len(broken_old)}):")
@@ -135,7 +150,7 @@ def main() -> None:
     # casino-only and solitaire_output_helper.go was `solo || extra`, so a game
     # moving elsewhere loses them. Reported separately because the fix differs --
     # widen the helper's tag rather than reconsider the move.
-    owned = {p.resolve() for t in by_type for p in mg.game_files(t, all_types)}
+    owned = {p.resolve() for ps in files.values() for p in ps}
     tagre = mg.TAG_RE
     helpers = []
     for d in mg.SRC_DIRS:

@@ -45,6 +45,32 @@ if ! grep -q 'sameColorSuit' "$TMP/crossrefs.txt"; then
   exit 1
 fi
 
+# A file tagged for several buckets is owned by one game but used by games in the others
+# (#12199). klondike_tableau_card.go (solo || extra4) belongs to klondike in solo, and
+# extra4's alaska uses it, so moving alaska to extra2 fails to compile.
+python3 "$SCRIPTS/crossrefs.py" extra2 alaska > "$TMP/alaska.txt"
+for sym in KlondikeTableauCard yukonFamilyGetHint yukonFamilyAllFaceUp yukonFamilyCheckGameClear; do
+  if ! grep -qE "^    $sym +needed by" "$TMP/alaska.txt"; then
+    echo "FAIL: crossrefs.py extra2 alaska did not report $sym" >&2
+    exit 1
+  fi
+done
+
+# BlackJackHand.go is already tagged casino, so moving banluck there lacks nothing from it.
+python3 "$SCRIPTS/crossrefs.py" casino banluck > "$TMP/banluck.txt"
+if grep -qE '^    (BlackJackHand|NewBlackJackHand|bjValue) ' "$TMP/banluck.txt"; then
+  echo 'FAIL: crossrefs.py casino banluck reports symbols casino already compiles' >&2
+  exit 1
+fi
+
+# Same blind spot in movability.py: BaccaratSideBet.go calls isSameValue from
+# BlackJackSideBet.go (extra8 || casino || extra10), owned by blackjack in extra8.
+if ! grep -qE '^extra10 +/ baccarat / .*lack: +[1-9]' "$TMP/movability.txt"; then
+  echo 'FAIL: movability.py --all does not report baccarat as lacking a symbol' >&2
+  grep -E '/ baccarat /' "$TMP/movability.txt" >&2 || true
+  exit 1
+fi
+
 if grep -n 'extra\[' "$SCRIPTS/movability.py" "$SCRIPTS/crossrefs.py"; then
   echo 'FAIL: hardcoded extra bucket regex returned' >&2
   exit 1

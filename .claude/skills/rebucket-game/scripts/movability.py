@@ -106,18 +106,22 @@ def main() -> None:
     shared_decls = collections.defaultdict(set)
     shared_refs = collections.defaultdict(set)
     
+    type_to_bucket = {t: buckets_map[g] for g, t in types.items()}
+
     for p, tags in file_buckets.items():
         t = file_type[p]
         if t:
             type_decls[t] |= file_decls[p]
             type_refs[t] |= file_refs[p]
             type_files[t].append(p)
-        else:
-            for b in tags:
+        # In every bucket but its owner's, a game's multi-bucket file acts as a shared
+        # helper: baccarat (extra10) calls isSameValue from blackjack's (extra8)
+        # BlackJackSideBet.go, which is also tagged extra10 (#12199).
+        for b in tags:
+            if t is None or b != type_to_bucket[t]:
                 shared_decls[b] |= file_decls[p]
                 shared_refs[b] |= file_refs[p]
 
-    type_to_bucket = {t: buckets_map[g] for g, t in types.items()}
     base_units = []
     edges = set()
     
