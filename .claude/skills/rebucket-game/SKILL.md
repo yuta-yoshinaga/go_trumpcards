@@ -84,8 +84,9 @@ casino's 55 units are freely movable, versus 23 of solo's 51.
 **`move-game.py` does not retag `internal/domain/interfaces/`.** It finds a game's files by
 its Go type name (`LetItRide`), but that one directory uses snake_case (`let_it_ride.go`), so
 those files keep the OLD bucket tag and the moved worker fails with `undefined:
-interfaces.<X>Game`. `crossrefs.py` does not see them either -- it reported 0 for a move that
-stranded five of them (ADR-0037). The tag check below is what catches it; retag by hand.
+interfaces.<X>Game`. Abbreviated names have the same problem: `freebet.go` belongs to
+`FreeBetBlackjack`. `crossrefs.py` lists such a file by path under [1] when it still uses the
+moved game's types (#12199). Retag it by hand, then run the type check below.
 
 ## Verification (before commit)
 

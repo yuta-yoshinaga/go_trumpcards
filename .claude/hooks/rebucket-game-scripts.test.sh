@@ -63,6 +63,34 @@ if grep -qE '^    (BlackJackHand|NewBlackJackHand|bjValue) ' "$TMP/banluck.txt";
   exit 1
 fi
 
+# Only files tagged for the source bucket can be a dependency: solo's scorpion compiles
+# without the file declaring the type King, so its own use of that word is not a reference.
+python3 "$SCRIPTS/crossrefs.py" extra2 scorpion > "$TMP/scorpion.txt"
+if grep -qE '^    King +needed by' "$TMP/scorpion.txt"; then
+  echo 'FAIL: crossrefs.py extra2 scorpion reports a symbol solo does not compile' >&2
+  exit 1
+fi
+
+# The other direction: baccarat's BaccaratSideBet.go is also tagged extra8, so moving the
+# blackjack games out of extra8 takes isSameValue away from it.
+python3 "$SCRIPTS/crossrefs.py" extra2 blackjack doubleexposure spanish21 > "$TMP/blackjack.txt"
+if ! grep -qE '^    isSameValue +used by' "$TMP/blackjack.txt"; then
+  echo 'FAIL: crossrefs.py extra2 blackjack... did not report isSameValue as lost' >&2
+  exit 1
+fi
+if grep -qE '^\[CLEAN\] extra8 +/ (.*, )?blackjack[,/ ]' "$TMP/movability.txt"; then
+  echo 'FAIL: movability.py --all calls a unit CLEAN that takes isSameValue out of extra8' >&2
+  exit 1
+fi
+
+# move-game.py leaves interfaces/freebet.go in extra8 because its name does not start with
+# the type name FreeBetBlackjack, and it refers to the moved types as domain.X.
+python3 "$SCRIPTS/crossrefs.py" casino freebet > "$TMP/freebet.txt"
+if ! grep -qE '^    FreeBetBlackjackConfig +used by .*interfaces/freebet\.go' "$TMP/freebet.txt"; then
+  echo 'FAIL: crossrefs.py casino freebet did not report the stranded interfaces/freebet.go' >&2
+  exit 1
+fi
+
 # Same blind spot in movability.py: BaccaratSideBet.go calls isSameValue from
 # BlackJackSideBet.go (extra8 || casino || extra10), owned by blackjack in extra8.
 if ! grep -qE '^extra10 +/ baccarat / .*lack: +[1-9]' "$TMP/movability.txt"; then
