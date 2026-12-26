@@ -39,7 +39,6 @@
   "gameClear": "Game cleared! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint",
   "hintAvailable": "Hint available",
   "frontendHint": {
     "moveToFoundation": "A card can move to a foundation",

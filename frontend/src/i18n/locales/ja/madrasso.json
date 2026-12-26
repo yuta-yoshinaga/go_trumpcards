@@ -74,8 +74,6 @@
     "lastTrickValue": "+1点",
     "note": "1ディールのカード点は合計120点で、最後のトリックに1点が加わります。61点以上でディールを獲得します。目標（既定21）はゲームに勝つための獲得ディール数です。"
   },
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "scoresRoundPoints": "今ラウンド",
   "roundPointsOf": "{{points}} / {{total}}",
   "trumpSuit": "切り札: {{suit}}",

@@ -27,7 +27,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}} Score: {{score}}",
   "gameOver": "Game Over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "stalemate": "No more moves",
   "stalemateNoEscape": "No undo history can escape this stalemate",

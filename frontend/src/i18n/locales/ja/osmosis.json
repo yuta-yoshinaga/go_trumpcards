@@ -31,7 +31,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "moveReserveToFoundation": "リザーブ→組札",
   "moveWasteToFoundation": "ウェイスト→組札",

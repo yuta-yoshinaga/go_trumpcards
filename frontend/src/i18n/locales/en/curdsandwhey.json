@@ -21,7 +21,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "tutorial": {
     "columns": "Thirteen tableau columns. Move a top card or a same-suit descending run onto a card of the SAME SUIT one rank higher, or of the SAME RANK, or into an empty column.",

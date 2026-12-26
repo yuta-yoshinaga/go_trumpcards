@@ -39,7 +39,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "tutorial": {
     "foundation": "4つの組札です。各スートのAからKへ昇順に積み上げ、52枚すべて揃えるとクリアです。",

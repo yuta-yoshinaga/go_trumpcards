@@ -20,7 +20,6 @@
   "stalemate": "No more moves available",
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
-  "noHint": "No hint available",
   "hintAnnouncement": {
     "pair": "Hint: remove the pyramid pair at row {{row1}}, column {{col1}} and row {{row2}}, column {{col2}}",
     "king": "Hint: remove the pyramid King at row {{row1}}, column {{col1}}",

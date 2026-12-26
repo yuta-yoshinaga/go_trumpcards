@@ -36,7 +36,6 @@
   "gameOver": "Game over",
   "gameOverSummary": "Reached {{count}}/104 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "Eight foundations, two per suit. They start **empty**; an Ace opens one and it builds up in suit to the King. All 8x13 = 104 cards clears the game.",
     "tableau": "Eight columns, dealt **four cards each** from the start (the other 72 are the stock). They build **down ignoring suit**, but **only the top card of a column moves**. Dropping the same-suit rule is what gives Diplomat far more landing spots than Forty Thieves.",

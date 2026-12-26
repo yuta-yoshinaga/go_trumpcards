@@ -18,7 +18,6 @@
   "gameOver": "Game Over",
   "gameOverSummary": "Reached {{count}}/52 cards on the foundations ({{percent}}%); final moves: {{moveCount}}",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "hintFromAria": "Hint: move this card to {{dest}}",
   "hintToAria": "Hint: destination for the hinted card",

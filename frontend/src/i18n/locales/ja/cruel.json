@@ -21,7 +21,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "playing": "同スートの降順で並べ、Aから順に組札へ送りましょう",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "stalemate": "手詰まりです。シフトで再構築できます",
   "stalemateWithEscape": "手詰まりです。アンドゥで{{count}}手戻せます",

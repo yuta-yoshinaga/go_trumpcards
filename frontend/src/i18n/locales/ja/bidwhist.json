@@ -72,6 +72,5 @@
     "discard_weak": "このトリックは取れません。弱い札を捨てましょう"
   },
   "hintButton": "ヒント",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません"
+  "hintRequested": "ヒントがあります"
 }

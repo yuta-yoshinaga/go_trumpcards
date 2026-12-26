@@ -24,7 +24,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "hintAvailable": "Hint available",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "Build 4 foundation piles by suit from Ace to King.",
     "tableau": "13 tableau columns of 4 cards each. Kings are automatically moved to the bottom at deal time.",

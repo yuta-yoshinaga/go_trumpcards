@@ -36,7 +36,6 @@
   "landscapeBanner": "横画面での表示を推奨します",
   "moveCount": "手数",
   "nextRankBadge": "次:{{rank}}",
-  "noHint": "ヒントはありません",
   "phase": {
     "playing": "プレイ中",
     "gameClear": "ゲームクリア",

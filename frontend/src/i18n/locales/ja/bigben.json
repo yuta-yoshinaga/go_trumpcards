@@ -27,7 +27,6 @@
   "hourLabel": "{{hour}}時",
   "landscapeBanner": "横画面での表示を推奨します",
   "moveCount": "手数",
-  "noHint": "ヒントはありません",
   "phase": {
     "playing": "プレイ中",
     "gameClear": "ゲームクリア",

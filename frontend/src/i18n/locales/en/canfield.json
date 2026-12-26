@@ -33,7 +33,6 @@
   "gameClear": "Game cleared! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "hintAnnouncement": "Hint: move {{card}} to {{dest}}",
   "moveReserveToFoundation": "Reserve → Foundation",

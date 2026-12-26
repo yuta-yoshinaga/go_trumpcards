@@ -23,7 +23,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "stats": {
     "title": "Session statistics",

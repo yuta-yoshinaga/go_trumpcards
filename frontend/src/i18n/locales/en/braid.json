@@ -51,7 +51,6 @@
   "gameOver": "Game Over",
   "gameOverSummary": "Reached {{count}}/104 cards ({{percent}}%) on the foundations",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "direction": "First decide whether the **foundations build up or down**. The base rank is fixed when the game is dealt and all eight foundations start from it. **This choice cannot be changed.**",
     "foundation": "There are eight foundations. They build **in suit**, one rank at a time in the direction you chose, wrapping King round to Ace, thirteen cards each. 8 x 13 = 104 to win.",

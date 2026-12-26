@@ -38,7 +38,6 @@
   "gameOver": "Game Over",
   "playing": "Playing",
   "stalemate": "No moves left",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "landscapeBanner": "Landscape mode recommended",
   "frontendHint": {

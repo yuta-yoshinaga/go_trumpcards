@@ -39,7 +39,6 @@
     "counts": "完成した組札: {{completed}} / 組札の札: {{foundationCards}}枚 / 未完成の札: {{remaining}}枚"
   },
   "hintAvailable": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "tutorial": {
     "stockWaste": "山札をクリックして1枚引きます。山札を使い切ったら、ウェイストを1回だけ再構築（リディール）できます。",
     "foundation": "8つの組札をスート別にA→Kの順に積み上げます。",

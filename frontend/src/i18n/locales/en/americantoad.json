@@ -35,7 +35,6 @@
   },
   "landscapeBanner": "Landscape mode recommended",
   "moveCount": "Moves",
-  "noHint": "No hint available",
   "passCount": "Pass: {{current}}/{{max}}",
   "phase": {
     "playing": "Playing",

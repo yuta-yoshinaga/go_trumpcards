@@ -35,7 +35,6 @@
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
   "stalemate": "手詰まりです",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "landscapeBanner": "横画面での表示を推奨します",
   "frontendHint": {

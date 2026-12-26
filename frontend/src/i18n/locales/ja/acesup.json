@@ -31,7 +31,6 @@
   "stalemate": "手詰まりです",
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
-  "noHint": "ヒントはありません",
   "hintReason": {
     "remove": "列[{{col}}]の一番上の札を除去できます（同スートでより小さい札）",
     "move": "列[{{col}}]の札を空き列へ移動できます",

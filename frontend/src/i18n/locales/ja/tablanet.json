@@ -14,11 +14,9 @@
     "trail_low": "捕獲できないので低い札を捨てる"
   },
   "hintAvailable": "ヒント",
-  "hintRequested": "ヒントがあります",
   "handRecommendedAria": "{{card}}、推奨",
   "listSeparator": "、",
   "newGame": "新しいゲーム",
-  "noHint": "ヒントはありません",
   "phase": {
     "play": "プレイ",
     "gameEnd": "ゲーム終了"

@@ -34,7 +34,6 @@
   "gameOver": "ゲームオーバー",
   "gameOverSummary": "組札 {{count}}/52 枚（{{percent}}%）まで到達",
   "hintAvailable": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "sourceMoveAnnouncement": "{{source}}を選択しました。移動先は空き枠です。空き枠を選択して移動します。",
   "sourceMoveNoDestination": "{{source}}を選択しました。移動先にできる空き枠はありません。",
   "wasteMoveAnnouncement": "ウェイストを選択しました。移動先は空き枠または組札です。",

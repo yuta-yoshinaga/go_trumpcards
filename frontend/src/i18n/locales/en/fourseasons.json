@@ -33,7 +33,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "playing": "Playing",
-  "noHint": "No hint",
   "hintAvailable": "Hint available",
   "landscapeBanner": "Landscape mode recommended",
   "frontendHint": {

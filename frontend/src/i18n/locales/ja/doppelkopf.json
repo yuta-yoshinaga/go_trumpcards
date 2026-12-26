@@ -66,8 +66,6 @@
     "caption": "強い → 弱い",
     "badgeTitle": "切り札"
   },
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "livePoints": {
     "title": "現在の獲得点",
     "re": "Re: {{points}}点（勝利ライン {{target}}点）",

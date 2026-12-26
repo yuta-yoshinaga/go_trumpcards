@@ -87,7 +87,5 @@
     "playButton": "Select a card and play it. Leading a King or Queen of a marriage declares trump.",
     "info": "Marjapussi is a Finnish 4-player 2-vs-2 partnership game. 36-card deck (6-A), 8 cards each, 4 hidden pussi (berry bag) cards. The winner of trick 8 captures the pussi. First team to 500 wins.",
     "resetButton": "Use the reset button to start a new game."
-  },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available"
+  }
 }

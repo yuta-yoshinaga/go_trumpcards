@@ -18,7 +18,6 @@
     "gameOver": "{{pileCount}} piles left / {{moveCount}} moves"
   },
   "playing": "Playing",
-  "noHint": "No hints available",
   "hintAvailable": "Hint available",
   "stalemate": "No moves available",
   "hintMove": "Pile {{from}} → Pile {{to}}. {{reason}}",

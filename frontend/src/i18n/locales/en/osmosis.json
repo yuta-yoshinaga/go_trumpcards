@@ -31,7 +31,6 @@
   "gameClear": "Game cleared! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "moveReserveToFoundation": "Reserve → Foundation",
   "moveWasteToFoundation": "Waste → Foundation",

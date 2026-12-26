@@ -23,7 +23,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "foundationAriaLabel": "Foundation {{suit}} {{suitName}} {{count}} cards",
   "emptyFoundationAriaLabel": "Empty Foundation ({{suit}} {{suitName}})",

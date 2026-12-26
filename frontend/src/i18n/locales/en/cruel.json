@@ -21,7 +21,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Build down by suit on the tableau and stack each suit to the foundation",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "stalemate": "Stalemate — use Shift to rebuild the tableau",
   "stalemateWithEscape": "Stalemate — undo {{count}} move(s) to escape",

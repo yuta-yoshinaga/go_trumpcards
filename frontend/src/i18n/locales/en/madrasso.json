@@ -74,8 +74,6 @@
     "lastTrickValue": "+1 pt",
     "note": "The cards total 120 points per deal; the last trick adds 1 point. A team needs at least 61 points to win a deal. The target (default 21) is the number of deals won to win the game."
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "scoresRoundPoints": "This round",
   "roundPointsOf": "{{points}} / {{total}}",
   "trumpSuit": "Trump: {{suit}}",

@@ -77,8 +77,6 @@
     "dumpHearts": "A chance to discard hearts",
     "playHighest": "Play your highest card"
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "breakdownTitle": "Score breakdown",
   "breakdownHearts": "Hearts x{{count}}: {{sum}}",
   "breakdownAllHearts": "All-hearts bonus",

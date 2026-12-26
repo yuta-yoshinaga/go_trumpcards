@@ -69,8 +69,6 @@
     "info": "J(trump)=20, 9(trump)=14, A=11, 10=10, K=4, Q=3, J=2. Runs and marriages earn Roem (bonus). Team A (seats 0 & 2) vs Team B (seats 1 & 3) fight over card points + Roem; the first team to reach the target points wins.",
     "resetButton": "Use the reset button to start a new game."
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "strengthLegend": {
     "title": "Card strength and points",
     "trumpCol": "Trump (J>9>A>10>K>Q>8>7)",

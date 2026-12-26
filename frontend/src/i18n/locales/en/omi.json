@@ -81,7 +81,5 @@
     "followSuit": "Follow the led suit",
     "trumpCut": "Opportunity to cut with trump",
     "leadOffSuit": "Lead with a non-trump card"
-  },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available"
+  }
 }

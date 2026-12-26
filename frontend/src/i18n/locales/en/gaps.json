@@ -34,7 +34,6 @@
   "stalemate": "Stalemate",
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
-  "noHint": "No hint available",
   "noRedealsLeft": "No redeals remaining",
   "landscapeBanner": "Landscape mode recommended",
   "tutorial": {

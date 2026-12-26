@@ -35,12 +35,10 @@
     "discard_low": "Cannot follow suit — discard a low card"
   },
   "hintAvailable": "Hint",
-  "hintRequested": "Hint available",
   "misereBadge": "Special",
   "misereDesc": "Misère is a special contract aiming to win no tricks; failing it costs heavily.",
   "nextRound": "Next Round",
   "nextTrick": "Next Trick",
-  "noHint": "No hint available",
   "noTrump": "none",
   "phase": {
     "bid": "Bid",

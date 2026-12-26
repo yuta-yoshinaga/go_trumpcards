@@ -35,7 +35,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "hintAvailable": "Hint available",
-  "noHint": "No hint available",
   "tutorial": {
     "stockWaste": "Click the stock to draw one card. When the stock runs out you may redeal the waste, up to twice.",
     "foundation": "Build 8 King-based foundations up by suit: King → Ace → 2 … 10 → Jack → Queen.",

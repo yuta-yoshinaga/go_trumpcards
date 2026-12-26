@@ -62,8 +62,6 @@
     "actions": "Call to match the current bet, raise (vie) to increase it, or fold to sit out the round. When betting ends the hands are compared to decide the pot.",
     "resetButton": "Reset the game and start over."
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "raiseCount": "Raises {{count}}/{{max}}",
   "raiseCapReached": "Raise cap reached ({{max}})",
   "raiseNoChips": "Not enough chips to raise ({{cost}} needed)"

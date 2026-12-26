@@ -52,8 +52,6 @@
     "hand": "Your hand — click a card to play it. Brusquembille scores differently: A = 11, 10 = 10.",
     "score": "Tricks, stock left, and points. The deck totals 120 points; reach 61 to win."
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "settings": {
     "playerCount": "Players"
   },

@@ -29,7 +29,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "hintAvailable": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "destinationStatusLabel": "移動先",
   "listSeparator": "、",
   "destinationAnnouncement": "移動元のカード: {{card}}。移動可能なタブロー列: {{tableau}}。組札の移動先: {{foundation}}。",

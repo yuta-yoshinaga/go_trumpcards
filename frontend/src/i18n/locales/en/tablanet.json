@@ -14,11 +14,9 @@
     "trail_low": "No capture — trail a low card"
   },
   "hintAvailable": "Hint",
-  "hintRequested": "Hint available",
   "handRecommendedAria": "{{card}}, recommended",
   "listSeparator": ", ",
   "newGame": "New Game",
-  "noHint": "No hint available",
   "phase": {
     "play": "Play",
     "gameEnd": "Game Over"

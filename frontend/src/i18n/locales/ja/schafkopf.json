@@ -78,8 +78,6 @@
     "resetButton": "リセットボタンで新しいゲームを始められます。"
   },
   "callButtonAriaLabel": "{{suit}}を呼ぶ（パートナー指定）",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "wenzButton": "Wenz（Unterのみ切り札）",
   "soloButton": "{{suit}} Solo",
   "soloButtonAriaLabel": "{{suit}}を切り札にした Solo を宣言する",

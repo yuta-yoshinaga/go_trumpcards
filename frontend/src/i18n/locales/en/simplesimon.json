@@ -23,7 +23,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "tutorial": {
     "columns": "10 tableau columns. Move a column's top card, or a same-suit descending run. Empty columns accept anything.",
