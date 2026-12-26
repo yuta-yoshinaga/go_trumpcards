@@ -1,14 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { actionLogApi } from '../api/gameApi';
 import type { CliGameConfig } from '../utils/cli/types';
 import { useCliGame } from './useCliGame';
+
+vi.mock('../api/gameApi', () => ({ actionLogApi: { aluette: vi.fn() } }));
 
 type MockState = { score: number };
 type MockArgs = [string, number?];
 
 function makeConfig(overrides?: Partial<CliGameConfig<MockState, MockArgs>>): CliGameConfig<MockState, MockArgs> {
   return {
-    gameName: 'test',
+    gameName: 'aluette',
     parseCommand: (input) => {
       if (input === 'hit') return { args: ['hit'] };
       if (input.startsWith('bet ')) return { args: ['bet', Number(input.split(' ')[1])] };
@@ -21,6 +24,95 @@ function makeConfig(overrides?: Partial<CliGameConfig<MockState, MockArgs>>): Cl
 }
 
 describe('useCliGame', () => {
+  it.each([
+    { label: 'string argument', args: ['log'] },
+    { label: 'command object', args: [{ command: 'log' }] },
+    { label: 'wrapped command object', args: [{ command: 'log', extra: true }] },
+  ])('routes parsed $label to action log without changing state', async ({ args }) => {
+    vi.mocked(actionLogApi.aluette).mockClear();
+    const exec = vi.fn().mockResolvedValue(undefined);
+    const formatResponse = vi.fn(() => 'formatted state');
+    const addOutput = vi.fn();
+    const addError = vi.fn();
+    vi.mocked(actionLogApi.aluette).mockResolvedValueOnce({
+      entries: [{ turnNumber: 1, playerIdx: 0, actionType: 'play', detail: 'played' }],
+    });
+    const parseCommand = () => ({ args: args as MockArgs });
+    const { result, rerender } = renderHook(
+      ({ state }: { state: MockState | null }) =>
+        useCliGame(exec, makeConfig({ parseCommand, formatResponse }), state, {
+          addInput: vi.fn(),
+          addOutput,
+          addError,
+        }),
+      { initialProps: { state: { score: 4 } as MockState | null } },
+    );
+
+    await act(async () => {
+      await result.current.handleCommand('log');
+    });
+    expect(actionLogApi.aluette).toHaveBeenCalledOnce();
+    expect(exec).not.toHaveBeenCalled();
+    expect(formatResponse).not.toHaveBeenCalled();
+    expect(addOutput).toHaveBeenCalledWith(expect.stringContaining('played'));
+    rerender({ state: { score: 5 } });
+    expect(formatResponse).not.toHaveBeenCalled();
+  });
+
+  it('shows the translated empty message and leaves l aliases to the parser', async () => {
+    vi.mocked(actionLogApi.aluette).mockClear();
+    const exec = vi.fn().mockResolvedValue(undefined);
+    const addOutput = vi.fn();
+    const parseCommand = (input: string) =>
+      input === 'log' ? { args: ['log'] as MockArgs } : { args: ['l'] as MockArgs };
+    vi.mocked(actionLogApi.aluette).mockResolvedValueOnce({ entries: [] });
+    const { result } = renderHook(() =>
+      useCliGame(exec, makeConfig({ parseCommand }), null, {
+        addInput: vi.fn(),
+        addOutput,
+        addError: vi.fn(),
+      }),
+    );
+    await act(async () => {
+      await result.current.handleCommand('log');
+    });
+    expect(addOutput).toHaveBeenCalledWith('棋譜はありません。');
+    await act(async () => {
+      await result.current.handleCommand('l');
+    });
+    expect(actionLogApi.aluette).toHaveBeenCalledOnce();
+    expect(exec).toHaveBeenCalledWith('l');
+  });
+
+  it('reports action log API errors and preserves normal command formatting', async () => {
+    const exec = vi.fn().mockResolvedValue(undefined);
+    const formatResponse = vi.fn(() => 'updated state');
+    const addError = vi.fn();
+    const addOutput = vi.fn();
+    vi.mocked(actionLogApi.aluette).mockRejectedValueOnce(new Error('log unavailable'));
+    const parseCommand = (input: string) =>
+      input === 'log' ? { args: ['log'] as MockArgs } : makeConfig().parseCommand(input);
+    const { result, rerender } = renderHook(
+      ({ state }: { state: MockState | null }) =>
+        useCliGame(exec, makeConfig({ formatResponse, parseCommand }), state, {
+          addInput: vi.fn(),
+          addOutput,
+          addError,
+        }),
+      { initialProps: { state: null as MockState | null } },
+    );
+    await act(async () => {
+      await result.current.handleCommand('log');
+    });
+    expect(addError).toHaveBeenCalledWith('log unavailable');
+    await act(async () => {
+      await result.current.handleCommand('hit');
+    });
+    rerender({ state: { score: 9 } });
+    expect(formatResponse).toHaveBeenCalledWith({ score: 9 });
+    expect(addOutput).toHaveBeenCalledWith('updated state');
+  });
+
   it('calls exec with parsed args on valid command', async () => {
     const exec = vi.fn().mockResolvedValue(undefined);
     const addInput = vi.fn();

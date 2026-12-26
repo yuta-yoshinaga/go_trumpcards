@@ -119,7 +119,7 @@ function UltimateTexasHoldemPageContent() {
   } = useGameHint('ultimatetexasholdem', state);
   const cliConfig = useMemo(
     () => ({
-      gameName: 'ultimatetexasholdem',
+      gameName: 'ultimatetexasholdem' as const,
       parseCommand: (input: string) =>
         parseUltimateTexasHoldemCommand(input, {
           chips: state?.chips ?? 0,

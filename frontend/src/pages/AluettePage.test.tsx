@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { aluetteApi } from '../api/gameApi';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { actionLogApi, aluetteApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeAluetteState } from '../test/stateFactories';
@@ -12,6 +12,7 @@ vi.mock('../api/gameApi', () => ({
 }));
 
 const mockExec = vi.mocked(aluetteApi.exec);
+const mockActionLog = vi.mocked(actionLogApi.aluette);
 const mockPlaySound = vi.fn();
 const mockSoundValue = { playSound: mockPlaySound, muted: false, toggleMute: vi.fn() };
 
@@ -34,10 +35,30 @@ const roundEndState = makeAluetteState({
 beforeEach(() => {
   mockExec.mockReset();
   mockExec.mockResolvedValue(playState);
+  mockActionLog.mockReset();
   mockPlaySound.mockClear();
 });
 
+afterEach(() => {
+  localStorage.removeItem('cli-mode-aluette');
+  cleanup();
+});
+
 describe('AluettePage', () => {
+  it('shows the action log in CLI mode without sending log to the game formatter', async () => {
+    localStorage.setItem('cli-mode-aluette', 'true');
+    mockActionLog.mockResolvedValueOnce({
+      entries: [{ turnNumber: 1, playerIdx: 0, actionType: 'play', detail: '札を出しました' }],
+    });
+    renderWithProviders(<AluettePage />);
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'log' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    expect(await screen.findAllByText(/T1 \[Player 0\] play: 札を出しました/)).toHaveLength(2);
+    expect(mockActionLog).toHaveBeenCalledOnce();
+    expect(mockExec).not.toHaveBeenCalledWith('log');
+  });
+
   it.each([
     { winnerTeam: 0, sound: 'winFanfare', description: 'human team wins' },
     { winnerTeam: 1, sound: 'lossThud', description: 'human team loses' },
