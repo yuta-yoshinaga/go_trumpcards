@@ -61,6 +61,28 @@ describe('check-cli-reset-args', () => {
     expect(check('X', [source])).toEqual({ status: 'none', compared: 0, errors: [] });
   });
 
+  it('enforces server-kept settings on reset handlers', () => {
+    const options = { pending: new Set(), serverKeepsSettings: new Map([['X', 'server retains config']]) };
+    const page = (handler, cli = 'parseCommand') => [
+      `const cli = { ${cli} }; const handleReset = useCallback(() => ${handler}, []); const setting = () => exec('reset', { config }); <Button onReset={handleReset} />;`,
+    ];
+    expect(check('X', page("exec('reset')"), [], options).errors).toEqual([]);
+    expect(check('X', page("exec('reset', { config })"), [], options).errors.join()).toContain(
+      'reset handler sends settings',
+    );
+    expect(check('X', page("exec('reset')", 'parseCommand, resetArgs'), [], options).errors.join()).toContain(
+      'has resetArgs',
+    );
+    expect(
+      check(
+        'X',
+        [page("exec('reset')")[0].replace('onReset={handleReset}', "onReset={() => exec('reset', { config })}")],
+        [],
+        options,
+      ).errors.join(),
+    ).toContain('reset button');
+  });
+
   it('keeps the pending list shrinking', () => {
     const pending = { ...none, pending: new Set(['X']) };
     const unwired = [`const cli = { parseCommand }; exec('reset', config);`];

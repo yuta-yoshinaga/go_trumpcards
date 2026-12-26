@@ -161,6 +161,29 @@ describe('DesmochePage', () => {
     expect((await screen.findByTestId('desmoche-meld-list')).className).toContain('flex-col');
   });
 
+  it('keeps the selected difficulty on CLI reset', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<DesmochePage />);
+      await screen.findByTestId('desmoche-meld');
+      mockExec.mockResolvedValue(makeState({ config: { cpuDifficulty: 2 } }));
+      fireEvent.change(screen.getByLabelText('CPU難易度'), { target: { value: '2' } });
+      await waitFor(() => expect(screen.getByLabelText('CPU難易度')).toHaveValue('2'));
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, undefined, undefined, {
+          cpuDifficulty: 2,
+        }),
+      );
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('sends a changed difficulty in the reset request', async () => {
     renderWithProviders(<DesmochePage />);
     await screen.findByTestId('desmoche-meld');

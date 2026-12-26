@@ -18,20 +18,16 @@ import { assertFloor } from './lib/floor.mjs';
 export const PENDING = new Set([
   'AllFours',
   'Anaconda',
-  'Bhabhi',
   'BigO',
   'BigOHiLo',
   'BlackJack',
   'Bourre',
-  'Carioca',
   'ContractRummy',
   'Courchevel',
   'CourchevelHiLo',
   'Cuarenta',
   'Cuckoo',
-  'Desmoche',
   'Durak',
-  'EgyptianRatscrew',
   'FiveCardStud',
   'Holdem',
   'Horse',
@@ -41,7 +37,6 @@ export const PENDING = new Set([
   'OldMaid',
   'Omaha',
   'OmahaHiLo',
-  'OpenFaceChinese',
   'PigsTail',
   'Pineapple',
   'Pishti',
@@ -53,7 +48,6 @@ export const PENDING = new Set([
   'SevenTwentySeven',
   'Shithead',
   'SixCardGolf',
-  'Slapjack',
   'SoloWhist',
   'Spider',
   'Spoons',
@@ -61,7 +55,12 @@ export const PENDING = new Set([
   'Truco',
   'TuSac',
   'Whitehead',
-  'Zwicker',
+]);
+
+/** These servers keep their current config when reset is called without arguments. */
+export const SERVER_KEEPS_SETTINGS = new Map([
+  ['EgyptianRatscrew', 'Reset preserves the domain config'],
+  ['Slapjack', 'Reset preserves the domain config'],
 ]);
 
 const parse = (text) => ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -160,7 +159,13 @@ export function declaredShape(apiText) {
  * Check one page. `api` is the text of its API client. `sources` holds the page and its own game hook; `parsers` its command parsers.
  * @returns {{ status: 'none' | 'pending' | 'wired', compared: number, errors: string[] }}
  */
-export function checkPage(name, sources, parsers, api, { pending = PENDING } = {}) {
+export function checkPage(
+  name,
+  sources,
+  parsers,
+  api,
+  { pending = PENDING, serverKeepsSettings = SERVER_KEEPS_SETTINGS } = {},
+) {
   const nodes = sources.flatMap((text) => collect(parse(text)));
   const calls = nodes.filter((n) => ts.isCallExpression(n));
   const direct = calls
@@ -185,6 +190,29 @@ export function checkPage(name, sources, parsers, api, { pending = PENDING } = {
   const cli = nodes.find(
     (n) => ts.isObjectLiteralExpression(n) && property(n, 'parseCommand') && property(n, 'resetArgs'),
   );
+  if (serverKeepsSettings.has(name)) {
+    const errors = [];
+    if (cli) errors.push('server-kept page has resetArgs');
+    if (pending.has(name)) errors.push('server-kept page is listed as pending');
+    const handler = nodes.find((n) => ts.isVariableDeclaration(n) && n.name.getText() === 'handleReset');
+    const buttons = nodes.filter((n) => ts.isJsxAttribute(n) && n.name.getText() === 'onReset');
+    if (buttons.length === 0 || buttons.some((n) => n.initializer?.expression?.getText() !== 'handleReset'))
+      errors.push('reset button must use the checked reset handler');
+    if (!handler) errors.push('cannot find reset handler');
+    else if (
+      collect(handler).some(
+        (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
+      )
+    )
+      errors.push('reset handler sends settings');
+    if (
+      parsers
+        .flatMap((text) => collect(parse(text)))
+        .some((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]) && shapeOf([...n.elements]))
+    )
+      errors.push('CLI reset sends settings');
+    return { status: 'none', compared: 0, errors };
+  }
   const isPending = pending.has(name);
   if (!cli) {
     if (sends && !isPending) return fail('none', 'the reset button sends settings but the CLI config has no resetArgs');

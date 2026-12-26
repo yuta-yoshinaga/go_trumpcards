@@ -18,10 +18,6 @@ export function useZwickerGame() {
     runApi('reset');
   }, [runApi]);
 
-  const handleReset = useCallback(() => {
-    runApi('reset');
-  }, [runApi]);
-
   /**
    * Plays `cardIndex` as `playedValue` and captures the selected table cards
    * and builds. The value is separate from the card because an ace or court
@@ -57,7 +53,6 @@ export function useZwickerGame() {
     loading,
     error,
     exec: runApi,
-    handleReset,
     handleTake,
     handleBuild,
     handleTrail,

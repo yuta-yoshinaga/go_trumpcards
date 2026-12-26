@@ -88,6 +88,25 @@ describe('BhabhiPage', () => {
     }
   });
 
+  it('keeps the selected player count on CLI reset', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<BhabhiPage />);
+      const select = await screen.findByTestId('bh-player-cnt');
+      mockExec.mockResolvedValue(makeState({ config: { playerCnt: 6 } }));
+      fireEvent.change(select, { target: { value: '6' } });
+      await waitFor(() => expect(select).toHaveValue('6'));
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { playerCnt: 6 }));
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('resets on mount', async () => {
     renderWithProviders(<BhabhiPage />);
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
@@ -187,7 +206,7 @@ describe('BhabhiPage', () => {
     mockExec.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
     fireEvent.click(await screen.findByRole('button', { name: '確認' }));
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, { playerCnt: 4 }));
     expect(await screen.findByTestId('bh-pile')).toBeEmptyDOMElement();
     expect(live).toHaveTextContent('場札は2枚です。');
 

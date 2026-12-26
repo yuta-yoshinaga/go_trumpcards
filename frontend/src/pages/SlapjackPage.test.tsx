@@ -286,6 +286,32 @@ describe('SlapjackPage', () => {
     await waitFor(() => expect(screen.getByTestId('step-button')).toBeDisabled());
   });
 
+  it('uses a bare CLI reset after changing the difficulty', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<SlapjackPage />);
+      await screen.findByTestId('step-button');
+      mockExec.mockResolvedValue({ ...baseState, cpuDifficulty: 2 });
+      fireEvent.change(screen.getByLabelText('CPU難易度'), { target: { value: '2' } });
+      mockUseCliMode.mockReturnValue({
+        cliEnabled: true,
+        toggleCli: vi.fn(),
+        logEntries: [],
+        addInput: vi.fn(),
+        addOutput: vi.fn(),
+        addError: vi.fn(),
+        clearLog: vi.fn(),
+      });
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset'));
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('renders CLI terminal when enabled', async () => {
     mockUseCliMode.mockReturnValue({
       cliEnabled: true,
