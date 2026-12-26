@@ -6,7 +6,7 @@ export function formatNarcoticState(state: NarcoticResponse): string {
   const lines: string[] = [];
 
   lines.push(formatHeader('Narcotic'));
-  lines.push(`stock: ${state.stockCount} | discard: ${state.discardCount} | redeals: ${state.redealCount}`);
+  lines.push(`stock: ${state.stockCount} | discard: ${state.discardCount} | redeals: ${state.redealCount ?? 0}`);
   lines.push('----------');
 
   state.columns.forEach((col, i) => {

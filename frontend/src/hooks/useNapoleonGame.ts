@@ -5,6 +5,9 @@ import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useHintRequest } from './useHintRequest';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const NAPOLEON_RESET_LEADING = ['reset', undefined, undefined, undefined, undefined, undefined, undefined] as const;
 
 /** Default Napoleon game configuration. */
 export const DEFAULT_NAPOLEON_CONFIG: NapoleonConfig = {
@@ -29,7 +32,11 @@ export const MIN_BID_OPTIONS = [12, 13, 14, 15] as const;
 /** Hook that manages Napoleon game state, bidding, declarations, and player actions. */
 export function useNapoleonGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: napoleonConfig, handleConfigChange } = useGameConfig<NapoleonConfig>(DEFAULT_NAPOLEON_CONFIG);
+  const {
+    config: napoleonConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<NapoleonConfig>(DEFAULT_NAPOLEON_CONFIG);
   const [hint, setHint] = useState<NapoleonHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -41,6 +48,11 @@ export function useNapoleonGame() {
   const { state, loading, error, exec: rawExec, retry } = useGameApi(napoleonApi.exec, { onSuccess });
 
   const apiExec = useCallback((...args: Parameters<typeof rawExec>) => rawExec(...args), [rawExec]);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof napoleonApi.exec>, NapoleonConfig>({
+    leading: NAPOLEON_RESET_LEADING,
+    config: napoleonConfig,
+    setConfig,
+  });
 
   useEffect(() => {
     apiExec('reset', undefined, undefined, undefined, undefined, undefined, undefined, DEFAULT_NAPOLEON_CONFIG);
@@ -101,6 +113,8 @@ export function useNapoleonGame() {
     hintLoading,
     apiExec,
     napoleonConfig,
+    resetArgs,
+    onResetArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

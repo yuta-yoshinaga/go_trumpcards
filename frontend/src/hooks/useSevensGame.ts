@@ -6,6 +6,7 @@ import { runReplay, shouldSkipReplay } from './gameReplay';
 import { isRejectedAction, useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useIsMounted } from './useIsMounted';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /**
  * Local config state shape for the Sevens settings panel. Mirrors the
@@ -13,6 +14,8 @@ import { useIsMounted } from './useIsMounted';
  * can pass `config` straight to the api call without per-field plumbing.
  */
 export type SevensConfigState = Required<SevensConfigInput>;
+
+const SEVENS_RESET_LEADING = ['reset', -1, 0, 0] as const;
 
 const DEFAULT_SEVENS_CONFIG: SevensConfigState = {
   tunnelEnabled: false,
@@ -164,6 +167,12 @@ export function useSevensGame() {
     [exec, jokerCardIdx],
   );
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof sevensApi.exec>, typeof config>({
+    leading: SEVENS_RESET_LEADING,
+    config,
+    setConfig,
+  });
+
   return {
     state: displayState,
     placedJoker,
@@ -173,6 +182,8 @@ export function useSevensGame() {
     jokerCardIdx,
     setJokerCardIdx,
     config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     handleToggle,
     handleCardPlay,

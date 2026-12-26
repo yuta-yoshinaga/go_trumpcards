@@ -336,7 +336,7 @@ function Board({ game, state, t, tc, view }: NapoleonContext) {
           {isHumanExchange && <div className="text-ds-warning text-center mb-2">{t('kittyExchangePhase')}</div>}
 
           {/* Kitty cards (during exchange phase) */}
-          {isKittyExchange && state.kitty.length > 0 && (
+          {isKittyExchange && state.kitty && state.kitty.length > 0 && (
             <div className="my-2 p-2 rounded bg-black/40" data-tutorial="np-kitty-cards">
               <div className="text-ds-text-muted text-sm mb-1">{t('kittyLabel')}</div>
               {isHumanExchange && <div className="text-ds-info text-xs mb-1">{t('kittyAcquireLabel')}</div>}
@@ -769,10 +769,12 @@ const napoleonDefinition: GameDefinition<
   useView: useNapoleonView,
   tutorial: NP_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 4, trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseNapoleonCommand,
     formatResponse: formatNapoleonState,
     helpText: NAPOLEON_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -792,11 +794,7 @@ const napoleonDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void game.apiExec('reset', undefined, undefined, undefined, undefined, undefined, undefined, {
-      cpuDifficulty: game.napoleonConfig.cpuDifficulty,
-      pointLimit: game.napoleonConfig.pointLimit,
-      minBid: game.napoleonConfig.minBid,
-    });
+    void game.apiExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

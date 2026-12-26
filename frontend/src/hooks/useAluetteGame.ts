@@ -3,6 +3,9 @@ import { type AluetteConfigInput, aluetteApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const ALUETTE_RESET_LEADING = ['reset'] as const;
 
 /** Default Aluette game configuration. */
 export const DEFAULT_ALUETTE_CONFIG: Required<AluetteConfigInput> = {
@@ -30,7 +33,7 @@ export const TARGET_POINTS_OPTIONS = [3, 5, 7] as const;
  */
 export function useAluetteGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<AluetteConfigInput>>(DEFAULT_ALUETTE_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<AluetteConfigInput>>(DEFAULT_ALUETTE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -38,10 +41,18 @@ export function useAluetteGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(aluetteApi.exec, { onSuccess });
 
-  /** Resets the game, applying the current config. */
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof aluetteApi.exec>,
+    Required<AluetteConfigInput>
+  >({
+    leading: ALUETTE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card. */
   const handlePlay = useCallback(() => {
@@ -71,6 +82,8 @@ export function useAluetteGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

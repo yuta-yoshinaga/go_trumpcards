@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baccaratbanqueApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeBaccaratBanqueState } from '../test/stateFactories';
@@ -39,7 +39,25 @@ beforeEach(() => {
   mockExec.mockResolvedValue(bankerState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-baccaratbanque'));
+
 describe('BaccaratBanquePage', () => {
+  it('sends the GUI reset tuple from CLI and retains its settings', async () => {
+    renderWithProviders(<BaccaratBanquePage />);
+    fireEvent.change(await screen.findByTestId('baccaratbanque-cpuDifficulty'), { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('baccaratbanque-startChips'), { target: { value: '5000' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', { cpuDifficulty: 2, startChips: 5000, betAmount: 50 }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByTestId('baccaratbanque-cpuDifficulty')).toHaveValue('2');
+  });
+
   it('sends selected difficulty and starting chips when resetting', async () => {
     mockExec.mockResolvedValue(makeBaccaratBanqueState({ gameEndFlag: true, phase: 'gameEnd' }));
     renderWithProviders(<BaccaratBanquePage />);

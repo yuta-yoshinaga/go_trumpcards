@@ -42,9 +42,11 @@ export interface TrickGameBaseResult<TState, TArgs extends unknown[], TConfig ex
   /** True while a hint request is in flight. */
   hintLoading: boolean;
   /** Raw exec function to dispatch arbitrary API commands. */
-  exec: (...args: TArgs) => Promise<void>;
+  exec: (...args: TArgs) => Promise<unknown>;
   /** Current game configuration. */
   config: TConfig;
+  /** Replaces the current game configuration. */
+  setConfig: React.Dispatch<React.SetStateAction<TConfig>>;
   /** Indices of currently selected cards. */
   selectedCardIndices: number[];
   /** Toggles selection of the card at the given index. */
@@ -88,7 +90,7 @@ export function useTrickGameBase<TState, TArgs extends unknown[], TConfig extend
   const { apiFn, defaultConfig, getHint } = options;
 
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange, handleToggle } = useGameConfig<TConfig>(defaultConfig);
+  const { config, setConfig, handleConfigChange, handleToggle } = useGameConfig<TConfig>(defaultConfig);
   const [hint, setHint] = useState<THint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -105,7 +107,7 @@ export function useTrickGameBase<TState, TArgs extends unknown[], TConfig extend
   // Trick-taking APIs all share the shape (command, arg1?, arg2?, config?).
   // The generic TArgs tuple prevents a direct call, so each dispatch casts
   // through this widened command signature. Casts are compile-time only.
-  type ExecCmd = (command: string, ...rest: unknown[]) => Promise<void>;
+  type ExecCmd = (command: string, ...rest: unknown[]) => Promise<unknown>;
   type ApiCmd = (command: string, ...rest: unknown[]) => Promise<TState>;
 
   useEffect(() => {
@@ -153,6 +155,7 @@ export function useTrickGameBase<TState, TArgs extends unknown[], TConfig extend
     hintLoading,
     exec,
     config,
+    setConfig,
     selectedCardIndices,
     toggleCard,
     clearSelection,

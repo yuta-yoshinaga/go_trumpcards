@@ -23,7 +23,7 @@ import { useGameApi } from './useGameApi';
 
 /** Renders a component using the hook and hands back its `exec` plus the unmount fn. */
 function mountHarness(apiFn: () => Promise<unknown>) {
-  const captured: { exec?: (...args: unknown[]) => Promise<void> } = {};
+  const captured: { exec?: (...args: unknown[]) => Promise<boolean> } = {};
   function Harness() {
     const { exec } = useGameApi(apiFn as (...args: unknown[]) => Promise<unknown>);
     captured.exec = exec;
@@ -35,7 +35,7 @@ function mountHarness(apiFn: () => Promise<unknown>) {
       <Harness />
     </QueryClientProvider>,
   );
-  return { exec: captured.exec as (...args: unknown[]) => Promise<void>, unmount };
+  return { exec: captured.exec as (...args: unknown[]) => Promise<boolean>, unmount };
 }
 
 describe('useGameApi unmount safety (#4444)', () => {
@@ -69,7 +69,7 @@ describe('useGameApi unmount safety (#4444)', () => {
       resolveApi?.({ message: '', messageCode: 'x' });
       // Without the mounted guard this rejects with
       // "ReferenceError: window is not defined" from React's dispatchSetState.
-      await expect(pending).resolves.toBeUndefined();
+      await expect(pending).resolves.toBe(false);
     } finally {
       globalThis.window = realWindow;
     }
@@ -83,7 +83,7 @@ describe('useGameApi unmount safety (#4444)', () => {
   // stay green, because they do not double-invoke effects.
   it('still updates state after a StrictMode mount/cleanup/remount cycle', async () => {
     const apiFn = vi.fn(() => Promise.resolve({ message: '', messageCode: 'ok' }));
-    const captured: { exec?: (...args: unknown[]) => Promise<void> } = {};
+    const captured: { exec?: (...args: unknown[]) => Promise<boolean> } = {};
     function Harness() {
       const { exec, state } = useGameApi(apiFn as (...args: unknown[]) => Promise<unknown>);
       captured.exec = exec;

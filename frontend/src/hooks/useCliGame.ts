@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { actionLogApi } from '../api/gameApi';
 import { formatActionLog } from '../utils/cli/formatActionLog';
+import { mergeResetArgs } from '../utils/cli/mergeResetArgs';
 import type { CliGameConfig } from '../utils/cli/types';
 
 /** Log callbacks provided by useCliMode. */
@@ -21,7 +22,7 @@ export interface CliLogCallbacks {
  * accepted it" (matching the web buttons, which also act after dispatch).
  */
 export function useCliGame<TState, TArgs extends unknown[]>(
-  exec: (...args: TArgs) => Promise<void>,
+  exec: (...args: TArgs) => Promise<unknown>,
   config: CliGameConfig<TState, TArgs>,
   state: TState | null,
   callbacks: CliLogCallbacks,
@@ -91,11 +92,17 @@ export function useCliGame<TState, TArgs extends unknown[]>(
         return;
       }
 
+      const args =
+        cfg.resetArgs && isResetRequest(parsed.args) ? mergeResetArgs(cfg.resetArgs(), parsed.args) : parsed.args;
+
       // Execute API call — state will be formatted in useEffect after re-render
       try {
         pendingCommandRef.current = true;
-        await execRef.current(...parsed.args);
-        optionsRef.current.onCommandSuccess?.(parsed.args);
+        const succeeded = await execRef.current(...args);
+        if (cfg.resetArgs && isResetRequest(parsed.args) && succeeded === true) {
+          cfg.onResetArgs?.(parsed.args);
+        }
+        optionsRef.current.onCommandSuccess?.(args);
       } catch (e) {
         pendingCommandRef.current = false;
         addError(e instanceof Error ? e.message : 'Error executing command');
@@ -112,5 +119,16 @@ function isLogRequest(args: unknown[]): boolean {
     args.length === 1 &&
     (args[0] === 'log' ||
       (typeof args[0] === 'object' && args[0] !== null && 'command' in args[0] && args[0].command === 'log'))
+  );
+}
+
+function isResetRequest(args: unknown[]): boolean {
+  return (
+    args[0] === 'reset' ||
+    (args.length === 1 &&
+      typeof args[0] === 'object' &&
+      args[0] !== null &&
+      'command' in args[0] &&
+      args[0].command === 'reset')
   );
 }

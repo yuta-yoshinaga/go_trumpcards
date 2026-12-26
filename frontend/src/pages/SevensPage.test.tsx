@@ -177,9 +177,35 @@ beforeEach(() => {
 afterEach(() => {
   Object.defineProperty(window, 'innerWidth', { value: originalInnerWidth, configurable: true, writable: true });
   window.dispatchEvent(new Event('resize'));
+  localStorage.removeItem('cli-mode-sevens');
 });
 
 describe('SevensPage', () => {
+  it('sends the GUI reset tuple from CLI', async () => {
+    renderWithProviders(<SevensPage />);
+    await screen.findByText('ルール設定 (リセット時に適用)');
+    fireEvent.click(screen.getByLabelText('トンネル'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'ジョーカー' }), { target: { value: '1' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', -1, 0, 0, {
+        tunnelEnabled: true,
+        tunnelSkipWidth: 0,
+        jokerCount: 1,
+        cpuStrategy: 0,
+        maxPasses: 5,
+        noJokerFinish: false,
+        jokerReclaim: false,
+        endStop: false,
+        jokerConsecutiveBanned: false,
+      }),
+    );
+  });
+
   it('uses server validPlays when they disagree with the client rule', async () => {
     mockExec.mockResolvedValue({ ...humanTurnState, validPlays: [1] });
     renderWithProviders(<SevensPage />);

@@ -51,7 +51,7 @@ export function parseBeloteCommand(input: string): CliParseResult<BeloteCliArgs>
       return { args: ['hint', undefined] };
     case 'r':
     case 'reset':
-      return { args: ['reset'] as unknown as BeloteCliArgs };
+      return { args: ['reset'] };
     default:
       return unknownCommand(cmd, VALID_COMMANDS);
   }

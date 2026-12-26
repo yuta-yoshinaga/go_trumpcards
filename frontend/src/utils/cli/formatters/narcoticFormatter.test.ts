@@ -26,6 +26,13 @@ describe('formatNarcoticState', () => {
     expect(out).toContain('moves: 3');
   });
 
+  it('defaults omitted redealCount to zero', () => {
+    const { redealCount: _redealCount, ...stateWithoutRedealCount } = base;
+    const out = formatNarcoticState(stateWithoutRedealCount);
+    expect(out).toContain('redeals: 0');
+    expect(out).not.toContain('undefined');
+  });
+
   it('marks empty columns and top cards', () => {
     const out = formatNarcoticState(base);
     expect(out).toContain('(empty)');

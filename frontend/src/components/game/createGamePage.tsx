@@ -33,7 +33,7 @@ import { withTutorial } from '../tutorial/withTutorial';
  *
  * `A` defaults to `never` so `GamePageContext` can accept any game hook without
  * repeating its CLI argument tuple: `exec` is parameter-contravariant, so every
- * concrete `exec` is assignable to `(...args: never) => Promise<void>`.
+ * concrete `exec` is assignable to `(...args: never) => Promise<unknown>`.
  */
 export interface GameHookBase<S, A extends unknown[] = never> {
   state: S | null;
@@ -43,7 +43,7 @@ export interface GameHookBase<S, A extends unknown[] = never> {
   retry: ErrorAlertProps['onRetry'];
   handleReset?: () => void;
   handleGiveUp?: () => void;
-  exec: (...args: A) => Promise<void>;
+  exec: (...args: A) => Promise<unknown>;
 }
 
 /** Values shared by the game-specific slots rendered by {@link createGamePage}. */

@@ -26,7 +26,7 @@ export const beloteApi = {
    */
   exec: (
     command: 'reset' | 'orderup' | 'pass' | 'calltrump' | 'play' | 'next' | 'nextround' | 'hint',
-    _arg1: number | undefined,
+    _arg1?: number,
     arg2?: number,
     config?: BeloteConfigInput,
   ) =>

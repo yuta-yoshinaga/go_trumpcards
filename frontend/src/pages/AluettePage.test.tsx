@@ -45,6 +45,42 @@ afterEach(() => {
 });
 
 describe('AluettePage', () => {
+  it('keeps CLI reset settings in the panel only after an accepted reset', async () => {
+    localStorage.setItem('cli-mode-aluette', 'true');
+    renderWithProviders(<AluettePage />);
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'sd 2' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', {
+        config: { cpuDifficulty: 2, targetPoints: 5 },
+      }),
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('combobox', { name: 'CPU難易度' })).toHaveValue('2');
+    fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+    const cliPrompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    mockExec.mockClear();
+    fireEvent.change(cliPrompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(cliPrompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetPoints: 5 } }),
+    );
+  });
+
+  it('does not apply a CLI reset setting when the API request fails', async () => {
+    localStorage.setItem('cli-mode-aluette', 'true');
+    renderWithProviders(<AluettePage />);
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    mockExec.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.change(prompt, { target: { value: 'sd 2' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('通信エラーが発生しました。もう一度お試しください。');
+    expect(await screen.findByRole('combobox', { name: 'CPU難易度' })).toHaveValue('1');
+  });
+
   it('shows the action log in CLI mode without sending log to the game formatter', async () => {
     localStorage.setItem('cli-mode-aluette', 'true');
     mockActionLog.mockResolvedValueOnce({

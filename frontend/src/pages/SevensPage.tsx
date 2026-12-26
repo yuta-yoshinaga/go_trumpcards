@@ -79,6 +79,8 @@ function SevensPageContent() {
     jokerCardIdx,
     setJokerCardIdx,
     config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     handleToggle,
     handleCardPlay,
@@ -97,9 +99,11 @@ function SevensPageContent() {
       parseCommand: parseSevensCommand,
       formatResponse: formatSevensState,
       helpText: SEVENS_HELP,
+      resetArgs,
+      onResetArgs,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -132,8 +136,8 @@ function SevensPageContent() {
   const runAction = exec;
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void runAction('reset', -1, 0, 0, config);
-  }, [runAction, hideActionLog, config]);
+    void runAction(...resetArgs());
+  }, [runAction, hideActionLog, resetArgs]);
 
   // Auto-place: when the player has just selected a joker and the board offers
   // exactly one legal slot, skip the redundant click and dispatch the placement
