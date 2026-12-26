@@ -1053,3 +1053,20 @@ it('confirms a CLI configuration change before resetting', async () => {
     localStorage.removeItem('cli-mode-mrsmop');
   }
 });
+
+it('reflects CLI reset difficulty in GUI settings', async () => {
+  localStorage.removeItem('cli-mode-mrsmop');
+  try {
+    renderWithProviders(<MrsMopPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+    mockExec.mockResolvedValue({ ...playingState, difficulty: 4 });
+    const prompt = screen.getByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset 4' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, { difficulty: 4 }));
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByLabelText('難易度')).toHaveValue('4');
+  } finally {
+    localStorage.removeItem('cli-mode-mrsmop');
+  }
+});

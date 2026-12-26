@@ -89,6 +89,47 @@ describe('check-cli-reset-args', () => {
     ).toContain('reset button');
   });
 
+  it('checks server-kept pages whose CLI can set config and manual reset delegates', () => {
+    const options = {
+      pending: new Set(),
+      serverKeepsSettings: new Map([['X', { reason: 'server retains config', cliSetsFromState: true }]]),
+    };
+    const page = `const cli = { parseCommand }; const handleReset = () => exec('reset'); const handleManualReset = () => handleReset(); <Button onReset={handleManualReset} />;`;
+    const parser = [`return { args: ['reset', undefined, { config }] };`];
+    expect(check('X', [page], parser, options).errors).toEqual([]);
+    expect(
+      check('X', [page + 'const [drawSetting, setDrawSetting] = useState(1);'], parser, options).errors.join(),
+    ).toContain('setting useState');
+    expect(
+      check('X', [page.replace("exec('reset')", "exec('reset', { config })")], parser, options).errors.join(),
+    ).toContain('reset handler sends settings');
+    expect(
+      check(
+        'X',
+        [page.replace('handleReset(); <Button', "exec('reset', { config }); <Button")],
+        parser,
+        options,
+      ).errors.join(),
+    ).toContain('reset handler sends settings');
+  });
+
+  it.each(['Klondike', 'Whitehead', 'Spider', 'MrsMop'])('accepts server-kept page %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(checkPage(name, sources, parsers, api).errors).toEqual([]);
+  });
+
+  it.each(['Klondike', 'Whitehead'])('checks state-backed settings on %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(checkPage(name, sources, parsers, api)).toMatchObject({ status: 'wired', errors: [] });
+    expect(broken(name, 'sources', 'parseCommand:', 'onResetArgs, parseCommand:')).toContain('unnecessary onResetArgs');
+    expect(
+      broken(name, 'sources', 'const resetArgs =', 'const [drawSetting] = useState(1); const resetArgs ='),
+    ).toContain('setting useState');
+    expect(
+      broken(name, 'sources', "'reset',\n      undefined,\n      undefined,", "'reset',\n      undefined,"),
+    ).toContain('position');
+  });
+
   it('keeps the pending list shrinking', () => {
     const pending = { ...none, pending: new Set(['X']) };
     const unwired = [`const cli = { parseCommand }; exec('reset', config);`];

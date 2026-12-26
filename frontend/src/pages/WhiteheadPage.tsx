@@ -137,14 +137,24 @@ function WhiteheadPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('whitehead');
+  const resetArgs = useCallback(
+    (): Parameters<typeof whiteheadApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      { drawCount: state?.drawCount, scoringMode: state?.scoringMode },
+    ],
+    [state?.drawCount, state?.scoringMode],
+  );
   const whiteheadCliConfig: CliGameConfig<WhiteheadResponse, Parameters<typeof whiteheadApi.exec>> = useMemo(
     () => ({
       gameName: 'whitehead',
       parseCommand: parseWhiteheadCommand,
+      resetArgs,
       formatResponse: formatWhiteheadState,
       helpText: WHITEHEAD_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, whiteheadCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -172,9 +182,6 @@ function WhiteheadPageContent() {
 
   const isPlayingForKbd = state?.phase === WhiteheadPhase.PLAYING;
   const { elapsedSeconds, resetTimer, timeBonus } = useWhiteheadTimer(isPlayingForKbd);
-
-  const [drawCountSetting, setDrawCountSetting] = useState(1);
-  const [scoringModeSetting, setScoringModeSetting] = useState(0);
 
   // Per-variant (drawCount × scoringMode) play statistics persisted in localStorage (#3031).
   const { getStat, recordResult } = useWhiteheadStats();
@@ -221,8 +228,6 @@ function WhiteheadPageContent() {
   const handleManualReset = useCallback(() => {
     hideActionLog();
     resetTimer();
-    setDrawCountSetting(1);
-    setScoringModeSetting(0);
     handleReset();
   }, [handleReset, hideActionLog, resetTimer]);
 
@@ -293,8 +298,7 @@ function WhiteheadPageContent() {
   const changeDrawMode = (value: string) => {
     const n = Number(value);
     const apply = () => {
-      setDrawCountSetting(n);
-      handleResetWithConfig({ drawCount: n, scoringMode: scoringModeSetting });
+      handleResetWithConfig({ drawCount: n, scoringMode: state.scoringMode });
       resetTimer();
     };
     if (isEnded || state.moveCount === 0) apply();
@@ -303,8 +307,7 @@ function WhiteheadPageContent() {
   const changeScoringMode = (value: string) => {
     const n = Number(value);
     const apply = () => {
-      setScoringModeSetting(n);
-      handleResetWithConfig({ drawCount: drawCountSetting, scoringMode: n });
+      handleResetWithConfig({ drawCount: state.drawCount, scoringMode: n });
       resetTimer();
     };
     if (isEnded || state.moveCount === 0) apply();
@@ -324,7 +327,7 @@ function WhiteheadPageContent() {
                     type: 'select' as const,
                     id: 'cli-draw-mode-select',
                     label: t('drawMode'),
-                    value: drawCountSetting,
+                    value: state.drawCount,
                     options: drawOptions,
                     onSelect: changeDrawMode,
                   },
@@ -332,7 +335,7 @@ function WhiteheadPageContent() {
                     type: 'select' as const,
                     id: 'cli-scoring-mode-select',
                     label: t('scoringMode'),
-                    value: scoringModeSetting,
+                    value: state.scoringMode,
                     options: scoringOptions,
                     onSelect: changeScoringMode,
                   },
@@ -783,7 +786,7 @@ function WhiteheadPageContent() {
               </label>
               <select
                 id="draw-mode-select"
-                value={drawCountSetting}
+                value={state.drawCount}
                 onChange={(e) => changeDrawMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1"
                 aria-label={t('drawMode')}
@@ -800,7 +803,7 @@ function WhiteheadPageContent() {
               </label>
               <select
                 id="scoring-mode-select"
-                value={scoringModeSetting}
+                value={state.scoringMode}
                 onChange={(e) => changeScoringMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1"
                 aria-label={t('scoringMode')}

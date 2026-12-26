@@ -80,6 +80,7 @@ function ShitheadPageContent() {
     handlePlay,
     handlePickup,
     handleReset,
+    resetArgs,
     retry,
     dispatch,
     shitheadConfig,
@@ -94,11 +95,12 @@ function ShitheadPageContent() {
     () => ({
       gameName: 'shithead',
       parseCommand: parseShitheadCommand,
+      resetArgs,
       formatResponse: formatShitheadState,
       helpText: SHITHEAD_HELP,
       localCommand: hintLocalCommand(hint),
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, {
     addInput: cliMode.addInput,

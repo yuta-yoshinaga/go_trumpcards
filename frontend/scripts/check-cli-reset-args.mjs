@@ -15,25 +15,22 @@ import ts from 'typescript';
 import { assertFloor } from './lib/floor.mjs';
 
 /** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
-export const PENDING = new Set([
-  'BlackJack',
-  'Bourre',
-  'Horse',
-  'Klondike',
-  'MrsMop',
-  'OldMaid',
-  'PigsTail',
-  'Shithead',
-  'SixCardGolf',
-  'Spider',
-  'Tichu',
-  'Whitehead',
-]);
+export const PENDING = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
 
 /** These servers keep their current config when reset is called without arguments. */
 export const SERVER_KEEPS_SETTINGS = new Map([
   ['EgyptianRatscrew', 'Reset preserves the domain config'],
   ['Slapjack', 'Reset preserves the domain config'],
+  ...['Spider', 'MrsMop'].map((name) => [
+    name,
+    { reason: 'Reset preserves the domain config', cliSetsFromState: true },
+  ]),
+]);
+
+/** Pages whose controls read the current configuration directly from server state. */
+export const STATE_BACKED_SETTINGS = new Map([
+  ['Klondike', 'Settings controls read server state'],
+  ['Whitehead', 'Settings controls read server state'],
 ]);
 
 const parse = (text) => ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -76,6 +73,17 @@ function shapeOf(args) {
 
 const describeShape = (s) => `position ${s.index}${s.wrap ? ' inside { config }' : ''}`;
 const sameShape = (a, b) => a.index === b.index && a.wrap === b.wrap;
+
+function hasSettingState(nodes) {
+  return nodes.some(
+    (n) =>
+      ts.isVariableDeclaration(n) &&
+      ts.isArrayBindingPattern(n.name) &&
+      n.name.elements.some((element) => /Setting$/.test(element.name?.getText() ?? '')) &&
+      ts.isCallExpression(n.initializer) &&
+      n.initializer.expression.getText() === 'useState',
+  );
+}
 
 function inEffect(node) {
   for (let p = node.parent; p; p = p.parent)
@@ -177,18 +185,27 @@ export function checkPage(
     const errors = [];
     if (cli) errors.push('server-kept page has resetArgs');
     if (pending.has(name)) errors.push('server-kept page is listed as pending');
-    const handler = nodes.find((n) => ts.isVariableDeclaration(n) && n.name.getText() === 'handleReset');
     const buttons = nodes.filter((n) => ts.isJsxAttribute(n) && n.name.getText() === 'onReset');
-    if (buttons.length === 0 || buttons.some((n) => n.initializer?.expression?.getText() !== 'handleReset'))
+    const names = buttons.map((n) => n.initializer?.expression?.getText());
+    if (names.length === 0 || names.some((n) => !['handleReset', 'handleManualReset'].includes(n)))
       errors.push('reset button must use the checked reset handler');
-    if (!handler) errors.push('cannot find reset handler');
+    const handlers = nodes.filter(
+      (n) => ts.isVariableDeclaration(n) && (names.includes(n.name.getText()) || n.name.getText() === 'handleReset'),
+    );
+    if (handlers.length === 0 || names.some((name) => !handlers.some((h) => h.name.getText() === name)))
+      errors.push('cannot find reset handler');
     else if (
-      collect(handler).some(
-        (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
+      handlers.some((handler) =>
+        collect(handler).some(
+          (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
+        ),
       )
     )
       errors.push('reset handler sends settings');
-    if (
+    const cliSetsFromState = serverKeepsSettings.get(name)?.cliSetsFromState;
+    if (cliSetsFromState) {
+      if (hasSettingState(nodes)) errors.push('server-kept page has setting useState');
+    } else if (
       parsers
         .flatMap((text) => collect(parse(text)))
         .some((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]) && shapeOf([...n.elements]))
@@ -234,7 +251,10 @@ export function checkPage(
     );
   if (dynamicArgs.length) errors.push('cannot tell whether dynamic CLI arguments send reset settings');
   // Only a parser that sends settings needs the way back to the page's own controls.
-  if (parsed.length > 0 && !property(cli, 'onResetArgs'))
+  if (STATE_BACKED_SETTINGS.has(name)) {
+    if (property(cli, 'onResetArgs')) errors.push('state-backed page has unnecessary onResetArgs');
+    if (hasSettingState(nodes)) errors.push('state-backed page has setting useState');
+  } else if (parsed.length > 0 && !property(cli, 'onResetArgs'))
     errors.push('a CLI command sends settings with reset but there is no onResetArgs');
   const declared = (Array.isArray(api) ? api : [api]).map((text) => (text ? declaredShape(text) : null));
   if (declared.length === 0 || declared.some((shape) => !shape))

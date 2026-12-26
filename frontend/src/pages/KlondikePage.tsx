@@ -133,14 +133,24 @@ function KlondikePageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('klondike');
+  const resetArgs = useCallback(
+    (): Parameters<typeof klondikeApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      { drawCount: state?.drawCount, scoringMode: state?.scoringMode },
+    ],
+    [state?.drawCount, state?.scoringMode],
+  );
   const klondikeCliConfig: CliGameConfig<KlondikeResponse, Parameters<typeof klondikeApi.exec>> = useMemo(
     () => ({
       gameName: 'klondike',
       parseCommand: parseKlondikeCommand,
+      resetArgs,
       formatResponse: formatKlondikeState,
       helpText: KLONDIKE_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, klondikeCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -168,9 +178,6 @@ function KlondikePageContent() {
 
   const isPlayingForKbd = state?.phase === KlondikePhase.PLAYING;
   const { elapsedSeconds, resetTimer, timeBonus } = useKlondikeTimer(isPlayingForKbd);
-
-  const [drawCountSetting, setDrawCountSetting] = useState(1);
-  const [scoringModeSetting, setScoringModeSetting] = useState(0);
 
   // Per-variant (drawCount × scoringMode) play statistics persisted in localStorage (#3031).
   const { getStat, recordResult } = useKlondikeStats();
@@ -217,8 +224,6 @@ function KlondikePageContent() {
   const handleManualReset = useCallback(() => {
     hideActionLog();
     resetTimer();
-    setDrawCountSetting(1);
-    setScoringModeSetting(0);
     handleReset();
   }, [handleReset, hideActionLog, resetTimer]);
 
@@ -288,8 +293,7 @@ function KlondikePageContent() {
   const changeDrawMode = (value: string) => {
     const n = Number(value);
     const apply = () => {
-      setDrawCountSetting(n);
-      handleResetWithConfig({ drawCount: n, scoringMode: scoringModeSetting });
+      handleResetWithConfig({ drawCount: n, scoringMode: state.scoringMode });
       resetTimer();
     };
     if (isEnded || state.moveCount === 0) apply();
@@ -298,8 +302,7 @@ function KlondikePageContent() {
   const changeScoringMode = (value: string) => {
     const n = Number(value);
     const apply = () => {
-      setScoringModeSetting(n);
-      handleResetWithConfig({ drawCount: drawCountSetting, scoringMode: n });
+      handleResetWithConfig({ drawCount: state.drawCount, scoringMode: n });
       resetTimer();
     };
     if (isEnded || state.moveCount === 0) apply();
@@ -319,7 +322,7 @@ function KlondikePageContent() {
                     type: 'select' as const,
                     id: 'cli-draw-mode-select',
                     label: t('drawMode'),
-                    value: drawCountSetting,
+                    value: state.drawCount,
                     options: drawOptions,
                     onSelect: changeDrawMode,
                   },
@@ -327,7 +330,7 @@ function KlondikePageContent() {
                     type: 'select' as const,
                     id: 'cli-scoring-mode-select',
                     label: t('scoringMode'),
-                    value: scoringModeSetting,
+                    value: state.scoringMode,
                     options: scoringOptions,
                     onSelect: changeScoringMode,
                   },
@@ -752,7 +755,7 @@ function KlondikePageContent() {
               </label>
               <select
                 id="draw-mode-select"
-                value={drawCountSetting}
+                value={state.drawCount}
                 onChange={(e) => changeDrawMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1 min-h-[44px]"
                 aria-label={t('drawMode')}
@@ -769,7 +772,7 @@ function KlondikePageContent() {
               </label>
               <select
                 id="scoring-mode-select"
-                value={scoringModeSetting}
+                value={state.scoringMode}
                 onChange={(e) => changeScoringMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1 min-h-[44px]"
                 aria-label={t('scoringMode')}
