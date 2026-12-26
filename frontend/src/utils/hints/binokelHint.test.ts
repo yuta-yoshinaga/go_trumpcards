@@ -73,10 +73,10 @@ describe('getBinokelHint', () => {
     expect(hint?.reason).toBe('hintReason.hint_trump');
   });
 
-  it('maps Dabb phase hint to discard action', () => {
+  it('maps Dabb phase hint to discard action without an unused reason mapping', () => {
     const hint = getBinokelHint(makeState({ phase: BinokelPhase.DABB, hint: { reason: 'hint_dabb' } }));
     expect(hint?.targetAction).toBe('discard');
-    expect(hint?.reason).toBe('hintReason.hint_dabb');
+    expect(hint?.reason).toBe('hint_dabb');
   });
 
   it('falls back to the raw reason for unknown keys', () => {

@@ -90,5 +90,15 @@
     "resetButton": "Press the reset button to start a new game."
   },
   "scoringExplanation": "Card points: trump J=20, 9=14, A=11, 10=10, K=4, Q=3; other suits A=11, 10=10, K=4, Q=3, J=2 (152 card points total). The last trick adds +{{dixDeDer}} points (10 by default). When enabled, holding both trump K and Q earns a Belote/Rebelote bonus of +20. If the maker makes the contract, each team adds its points to its total; otherwise defenders take the card points and the declaring team keeps its Belote bonus. Taking all 8 tricks earns +90.",
-  "rules": "Rules"
+  "rules": "Rules",
+  "hint": {
+    "passWeak": "No suit is strong enough to be trump, so pass",
+    "orderUpStrong": "With the face-up card your trumps are strong enough, so take it",
+    "callStrongSuit": "Call the strongest suit in your hand as trump",
+    "leadTrump": "Lead trump because you hold a trump card",
+    "leadOffSuit": "Lead another suit because you hold no trump",
+    "followSuit": "Follow the led suit because you hold it",
+    "trumpCut": "You are void in the led suit but hold trump, so cut with trump",
+    "discardWeakest": "You are void in both the led suit and trump, so discard your weakest card"
+  }
 }

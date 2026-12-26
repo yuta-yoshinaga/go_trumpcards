@@ -114,5 +114,10 @@
     "selectControls": "Tap the card you want to discard from your 6 cards.",
     "forceQualify": "When the dealer doesn't qualify, you can pay 1x ante to force exchange the dealer's highest card.",
     "results": "Review your result and payouts."
+  },
+  "hint": {
+    "pairOrBetter": "Play because your hand has at least a pair",
+    "aceKingHigh": "Play because you hold Ace-King high without a made hand",
+    "weakHand": "Fold because your hand has neither a pair nor Ace-King high"
   }
 }

@@ -724,6 +724,8 @@ describe('MemoryPage', () => {
 
     const log = screen.getByRole('log');
     await waitFor(() => expect(log).toHaveTextContent('[確度: 高]'));
+    expect(log).toHaveTextContent('マス10で同じカードを見ています — そこをめくればペアです');
+    expect(log).not.toHaveTextContent('frontendHint.knownMatch');
     expect(log).not.toHaveTextContent('ヒントはありません');
     localStorage.removeItem('cli-mode-memory');
   });

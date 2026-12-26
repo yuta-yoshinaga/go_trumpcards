@@ -106,7 +106,8 @@
     "suitedBroadway": "スーテッドブロードウェイ — プレイ 4× を検討",
     "broadwayCards": "ブロードウェイ — プレイ 3× を検討",
     "madeHandRiver": "出来役 — リバーでプレイ 1×",
-    "weakHand": "弱い手札"
+    "weakHand": "弱い手札",
+    "pairOrBetter": "ワンペア以上ができているため、2倍ベットします"
   },
   "madeHand": "現在の役: {{hand}}"
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '../../i18n';
 import type { BeloteResponse, Card } from '../../types/card';
 import { BelotePhase } from '../../types/phases';
 import { getBeloteHint } from './beloteHint';
@@ -85,6 +86,12 @@ describe('getBeloteHint', () => {
       const hint = getBeloteHint(state);
       expect(hint?.targetAction).toBe('orderUp');
       expect(hint?.confidence).toBe('strong');
+      expect(i18n.t(hint?.reason ?? '', { ns: 'belote', lng: 'ja' })).toBe(
+        '表向きの札を加えると切り札が十分に強くなるので、取りましょう',
+      );
+      expect(i18n.t(hint?.reason ?? '', { ns: 'belote', lng: 'en' })).toBe(
+        'With the face-up card your trumps are strong enough, so take it',
+      );
     });
 
     it('suggests pass with weak trump-suit hand', () => {
@@ -96,6 +103,12 @@ describe('getBeloteHint', () => {
       state.players[0].cards = [card('CLOVER', 8), card('HEART', 7)];
       const hint = getBeloteHint(state);
       expect(hint?.targetAction).toBe('pass');
+      expect(i18n.t(hint?.reason ?? '', { ns: 'belote', lng: 'ja' })).toBe(
+        '切り札にできるほど強いスートがないので、パスしましょう',
+      );
+      expect(i18n.t(hint?.reason ?? '', { ns: 'belote', lng: 'en' })).toBe(
+        'No suit is strong enough to be trump, so pass',
+      );
     });
 
     it('returns pass when faceUpCard is null', () => {

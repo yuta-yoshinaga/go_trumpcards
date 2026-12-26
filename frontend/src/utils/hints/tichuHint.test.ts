@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '../../i18n';
 import type { TichuResponse } from '../../types/card';
 import { getTichuHint } from './tichuHint';
 
@@ -56,6 +57,10 @@ describe('getTichuHint', () => {
     );
     expect(hint?.reason).toBe('hintReason.pass');
     expect(hint?.confidence).toBe('strong');
+    expect(i18n.t(hint?.reason ?? '', { ns: 'tichu', lng: 'ja' })).toBe('無理に競らず、ここはパスして様子を見ましょう');
+    expect(i18n.t(hint?.reason ?? '', { ns: 'tichu', lng: 'en' })).toBe(
+      'Hold back and pass here instead of contesting the trick',
+    );
   });
 
   it('suggests passing with moderate confidence when an opponent controls the table', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '../../i18n';
 import type { SkatResponse } from '../../types/card';
 import { getSkatHint } from './skatHint';
 
@@ -47,7 +48,7 @@ describe('getSkatHint', () => {
   it('maps bid phase to bid action', () => {
     const r = getSkatHint(makeState({ phase: 0, hint: { reason: 'r', bid: 18 } }));
     expect(r?.targetAction).toBe('bid');
-    expect(r?.reason).toBe('r');
+    expect(r?.reason).toBe('hint.bid');
   });
 
   it('maps bid pass when no bid value', () => {
@@ -78,6 +79,36 @@ describe('getSkatHint', () => {
   it('maps play phase', () => {
     const r = getSkatHint(makeState({ phase: 4, hint: { reason: 'r', cardIndex: 2 } }));
     expect(r?.targetAction).toBe('play');
+  });
+
+  it.each([
+    [true, 'bid', 'pass'],
+    [false, 'pass', 'bid'],
+  ])('uses action-specific bid text (bid=%s)', (accepted, positiveKey, negativeKey) => {
+    const hint = getSkatHint(makeState({ phase: 0, hint: { reason: 'ignored', bid: accepted ? 18 : 0 } }));
+    expect(hint?.reason).toBe(`hint.${positiveKey}`);
+    for (const lng of ['ja', 'en']) {
+      const positive = i18n.t(hint?.reason ?? '', { ns: 'skat', lng });
+      const negative = i18n.t(`hint.${negativeKey}`, { ns: 'skat', lng });
+      expect(positive).not.toBe(hint?.reason);
+      expect(negative).not.toBe(`hint.${negativeKey}`);
+      expect(positive).not.toBe(negative);
+    }
+  });
+
+  it.each([
+    [true, 'pickSkat', 'handGame'],
+    [false, 'handGame', 'pickSkat'],
+  ])('uses action-specific pickup text (pickSkat=%s)', (pickSkat, positiveKey, negativeKey) => {
+    const hint = getSkatHint(makeState({ phase: 1, hint: { reason: 'ignored', pickSkat } }));
+    expect(hint?.reason).toBe(`hint.${positiveKey}`);
+    for (const lng of ['ja', 'en']) {
+      const positive = i18n.t(hint?.reason ?? '', { ns: 'skat', lng });
+      const negative = i18n.t(`hint.${negativeKey}`, { ns: 'skat', lng });
+      expect(positive).not.toBe(hint?.reason);
+      expect(negative).not.toBe(`hint.${negativeKey}`);
+      expect(positive).not.toBe(negative);
+    }
   });
 
   it('returns null for non-interactive phases', () => {

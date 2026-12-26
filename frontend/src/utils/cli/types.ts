@@ -31,5 +31,5 @@ export interface CliGameConfig<TState, TArgs extends unknown[]> {
    * lists the columns a card may move onto from response state (#4792). Routing those through the server would add an API
    * action that computes nothing new.
    */
-  localCommand?: (input: string) => string | null;
+  localCommand?: (input: string, gameName: Game) => string | null;
 }
