@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { BlackJackBetOptions, BlackJackConfigInput } from '../api/gameApi';
+import type { BlackJackBetOptions } from '../api/gameApi';
 import { blackjackApi, doubleexposureApi, spanish21Api } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { ActionShortcutsPanel } from '../components/ActionShortcutsPanel';
@@ -288,16 +288,42 @@ function BlackJackPageContent({ variant = 'blackjack' }: BlackJackPageProps) {
   const { state, loading, error, exec, retry } = useGameApi(apiClient.exec, { onSuccess });
   previousStateRef.current = state;
 
+  const resetArgs = useCallback(
+    (): Parameters<typeof apiClient.exec> => [
+      'reset',
+      undefined,
+      {
+        dealerHitsSoft17,
+        cpuPlayerCount,
+        countingEnabled,
+        doubleAfterSplit,
+        countingSystem,
+        deckPenetration,
+        surrenderRule,
+      },
+    ],
+    [
+      dealerHitsSoft17,
+      cpuPlayerCount,
+      countingEnabled,
+      doubleAfterSplit,
+      countingSystem,
+      deckPenetration,
+      surrenderRule,
+    ],
+  );
+
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(variant);
   const bjCliConfig: CliGameConfig<BlackJackResponse, Parameters<typeof apiClient.exec>> = useMemo(
     () => ({
       gameName: variant,
       parseCommand: parseBlackjackCommand,
+      resetArgs,
       formatResponse: formatBlackjackState,
       helpText: BLACKJACK_HELP,
     }),
-    [variant],
+    [variant, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, bjCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -398,27 +424,8 @@ function BlackJackPageContent({ variant = 'blackjack' }: BlackJackPageProps) {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    const config: BlackJackConfigInput = {
-      dealerHitsSoft17,
-      cpuPlayerCount,
-      countingEnabled,
-      doubleAfterSplit,
-      countingSystem,
-      deckPenetration,
-      surrenderRule,
-    };
-    exec('reset', undefined, config);
-  }, [
-    exec,
-    dealerHitsSoft17,
-    cpuPlayerCount,
-    countingEnabled,
-    doubleAfterSplit,
-    countingSystem,
-    deckPenetration,
-    surrenderRule,
-    hideActionLog,
-  ]);
+    exec(...resetArgs());
+  }, [exec, resetArgs, hideActionLog]);
 
   // Manual "Next Game" clicks route through the shared reset-confirm dialog so a stray tap
   // does not discard the session. The auto-advance countdown keeps firing handleReset directly

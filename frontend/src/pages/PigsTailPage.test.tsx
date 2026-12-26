@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pigtailApi } from '../api/gameApi';
 import { useIsMobile } from '../hooks/useCardDimensions';
 import { useCliMode } from '../hooks/useCliMode';
@@ -90,6 +90,8 @@ beforeEach(() => {
   });
   mockUseIsMobile.mockReturnValue(true);
 });
+
+afterEach(() => localStorage.removeItem('cli-mode-pigtail'));
 
 describe('PigsTailPage', () => {
   it('collapses CPU seats on mobile while keeping the human seat visible', async () => {
@@ -599,6 +601,19 @@ describe('PigsTailPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
     // Mount reset carries no explicit player count (server uses the default).
     expect(mockExec.mock.calls[0]).toEqual(['reset']);
+  });
+
+  it('keeps the selected player count on CLI reset', async () => {
+    const actual = await vi.importActual<typeof import('../hooks/useCliMode')>('../hooks/useCliMode');
+    mockUseCliMode.mockImplementation(actual.useCliMode);
+    localStorage.removeItem('cli-mode-pigtail');
+    renderWithProviders(<PigsTailPage />);
+    fireEvent.change(await screen.findByTestId('pigtail-player-count'), { target: { value: '6' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, 6));
   });
 
   it('applies the selected player count on the next reset', async () => {

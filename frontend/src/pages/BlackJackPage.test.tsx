@@ -170,9 +170,38 @@ beforeEach(() => {
 
 afterEach(() => {
   localStorage.removeItem('cli-mode-blackjack');
+  localStorage.removeItem('cli-mode-spanish21');
+  localStorage.removeItem('cli-mode-doubleexposure');
 });
 
 describe('BlackJackPage', () => {
+  it.each(['blackjack', 'spanish21', 'doubleexposure'] as const)('keeps %s settings on CLI reset', async (variant) => {
+    localStorage.removeItem(`cli-mode-${variant}`);
+    const api =
+      variant === 'blackjack' ? mockExec : variant === 'spanish21' ? mockSpanish21Exec : mockDoubleExposureExec;
+    api.mockResolvedValue(betPhaseState);
+    renderWithProviders(<BlackJackPage variant={variant} />);
+    const select = await screen.findByLabelText('CPU人数:');
+    api.mockResolvedValue({ ...betPhaseState, cpuPlayerCount: 2 });
+    fireEvent.change(select, { target: { value: '2' } });
+    await waitFor(() => expect(select).toHaveValue('2'));
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    api.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(api).toHaveBeenLastCalledWith('reset', undefined, {
+        dealerHitsSoft17: false,
+        cpuPlayerCount: 2,
+        countingEnabled: false,
+        doubleAfterSplit: true,
+        countingSystem: 0,
+        deckPenetration: 75,
+        surrenderRule: 0,
+      }),
+    );
+  });
   it('shows table settings in CLI during betting and sends deck changes through the shared command', async () => {
     localStorage.setItem('cli-mode-blackjack', 'true');
     mockExec.mockResolvedValueOnce(betPhaseState);

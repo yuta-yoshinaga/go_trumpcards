@@ -398,7 +398,8 @@ const oldMaidDefinition: GameDefinition<
     footerHandSize: 5,
     footerButton: 'wide',
   },
-  cli: ({ frontendHint }) => ({
+  cli: ({ frontendHint, game }) => ({
+    resetArgs: game.resetArgs,
     parseCommand: parseOldmaidCommand,
     formatResponse: formatOldmaidState,
     helpText: OLDMAID_HELP,

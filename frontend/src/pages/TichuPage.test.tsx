@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tichuApi } from '../api/gameApi';
 import i18n from '../i18n';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -59,7 +59,33 @@ beforeEach(() => {
   mockExec.mockResolvedValue(makeState());
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-tichu'));
+
 describe('TichuPage', () => {
+  it('keeps GUI and CLI difficulty in sync on reset', async () => {
+    localStorage.removeItem('cli-mode-tichu');
+    renderWithProviders(<TichuPage />);
+    fireEvent.click(await screen.findByText('設定'));
+    fireEvent.change(screen.getByLabelText('CPUの難易度'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    const send = (command: string) => {
+      fireEvent.change(input, { target: { value: command } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+    };
+    mockExec.mockClear();
+    send('reset');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 1 } }));
+    mockExec.mockClear();
+    send('sd 2');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 2 } }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    mockExec.mockClear();
+    send('reset');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 2 } }));
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(screen.getByLabelText('CPUの難易度')).toHaveValue('2');
+  });
   it('shows each CPU play and pass with the acting player and cards', async () => {
     mockExec.mockResolvedValue(
       makeState({

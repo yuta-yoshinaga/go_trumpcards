@@ -59,6 +59,15 @@ describe('useOldMaidGame onSuccess replay skip', () => {
     mockExec.mockResolvedValue(baseState);
   });
 
+  it('shares started settings between reset arguments and GUI reset', async () => {
+    const { result } = renderHook(() => useOldMaidGame(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.gameSettings).not.toBeNull());
+    expect(result.current.resetArgs()).toEqual(['reset', undefined, 0, false, undefined, false, false, false]);
+    mockExec.mockClear();
+    act(() => result.current.handleReset());
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(...result.current.resetArgs()));
+  });
+
   it('calls runReplay on auto-start', async () => {
     renderHook(() => useOldMaidGame(), { wrapper: createWrapper() });
     // Auto-start triggers reset on mount

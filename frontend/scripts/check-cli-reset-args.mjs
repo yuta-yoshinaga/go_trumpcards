@@ -14,9 +14,6 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { assertFloor } from './lib/floor.mjs';
 
-/** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
-export const PENDING = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
-
 /** These servers keep their current config when reset is called without arguments. */
 export const SERVER_KEEPS_SETTINGS = new Map([
   ['EgyptianRatscrew', 'Reset preserves the domain config'],
@@ -146,17 +143,79 @@ export function declaredShape(apiText) {
   return null;
 }
 
+// These forms have multiple settings or object requests, so there is no single position to compare.
+// The page tests pin the exact arguments.
+const TYPE_CHECKED_FORMS = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
+
+function checkTypeCheckedForm(sources, parsers) {
+  const nodes = sources.flatMap((text) => collect(parse(text)));
+  const config = nodes.find(
+    (n) =>
+      ts.isObjectLiteralExpression(n) &&
+      property(n, 'resetArgs') &&
+      (property(n, 'parseCommand') || n.properties.some(ts.isSpreadAssignment)),
+  );
+  if (!config) return fail('none', 'the CLI config has no resetArgs');
+  const errors = [];
+  if (
+    !nodes.some(
+      (n) =>
+        ts.isCallExpression(n) &&
+        n.arguments.some((a) => ts.isSpreadElement(a) && /\bresetArgs\(\)$/.test(a.getText())),
+    )
+  )
+    errors.push('GUI reset does not use resetArgs');
+  const parsedSettings = [...nodes, ...parsers.flatMap((text) => collect(parse(text)))].some((n) => {
+    if (!ts.isPropertyAssignment(n) || n.name.getText() !== 'args') return false;
+    const args = unwrap(n.initializer);
+    if (!ts.isArrayLiteralExpression(args) || !args.elements[0]) return false;
+    const first = unwrap(args.elements[0]);
+    if (ts.isObjectLiteralExpression(first))
+      return isResetLiteral(property(first, 'command')?.initializer) && property(first, 'config');
+    return isResetLiteral(first) && args.elements.slice(1).some((e) => !isUndefined(e));
+  });
+  if (parsedSettings && !property(config, 'onResetArgs')) errors.push('CLI settings require onResetArgs');
+  return { status: 'wired', compared: 0, errors };
+}
+
+function checkServerKeepsSettings(name, nodes, parsers, cli, serverKeepsSettings) {
+  const errors = [];
+  if (cli) errors.push('server-kept page has resetArgs');
+  const buttons = nodes.filter((n) => ts.isJsxAttribute(n) && n.name.getText() === 'onReset');
+  const names = buttons.map((n) => n.initializer?.expression?.getText());
+  if (names.length === 0 || names.some((n) => !['handleReset', 'handleManualReset'].includes(n)))
+    errors.push('reset button must use the checked reset handler');
+  const handlers = nodes.filter(
+    (n) => ts.isVariableDeclaration(n) && (names.includes(n.name.getText()) || n.name.getText() === 'handleReset'),
+  );
+  if (handlers.length === 0 || names.some((name) => !handlers.some((h) => h.name.getText() === name)))
+    errors.push('cannot find reset handler');
+  else if (
+    handlers.some((handler) =>
+      collect(handler).some(
+        (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
+      ),
+    )
+  )
+    errors.push('reset handler sends settings');
+  const cliSetsFromState = serverKeepsSettings.get(name)?.cliSetsFromState;
+  if (cliSetsFromState) {
+    if (hasSettingState(nodes)) errors.push('server-kept page has setting useState');
+  } else if (
+    parsers
+      .flatMap((text) => collect(parse(text)))
+      .some((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]) && shapeOf([...n.elements]))
+  )
+    errors.push('CLI reset sends settings');
+  return { status: 'none', compared: 0, errors };
+}
+
 /**
  * Check one page. `api` is the text of its API client. `sources` holds the page and its own game hook; `parsers` its command parsers.
- * @returns {{ status: 'none' | 'pending' | 'wired', compared: number, errors: string[] }}
+ * @returns {{ status: 'none' | 'wired', compared: number, errors: string[] }}
  */
-export function checkPage(
-  name,
-  sources,
-  parsers,
-  api,
-  { pending = PENDING, serverKeepsSettings = SERVER_KEEPS_SETTINGS } = {},
-) {
+export function checkPage(name, sources, parsers, api, { serverKeepsSettings = SERVER_KEEPS_SETTINGS } = {}) {
+  if (TYPE_CHECKED_FORMS.has(name)) return checkTypeCheckedForm(sources, parsers);
   const nodes = sources.flatMap((text) => collect(parse(text)));
   const calls = nodes.filter((n) => ts.isCallExpression(n));
   const direct = calls
@@ -181,47 +240,13 @@ export function checkPage(
   const cli = nodes.find(
     (n) => ts.isObjectLiteralExpression(n) && property(n, 'parseCommand') && property(n, 'resetArgs'),
   );
-  if (serverKeepsSettings.has(name)) {
-    const errors = [];
-    if (cli) errors.push('server-kept page has resetArgs');
-    if (pending.has(name)) errors.push('server-kept page is listed as pending');
-    const buttons = nodes.filter((n) => ts.isJsxAttribute(n) && n.name.getText() === 'onReset');
-    const names = buttons.map((n) => n.initializer?.expression?.getText());
-    if (names.length === 0 || names.some((n) => !['handleReset', 'handleManualReset'].includes(n)))
-      errors.push('reset button must use the checked reset handler');
-    const handlers = nodes.filter(
-      (n) => ts.isVariableDeclaration(n) && (names.includes(n.name.getText()) || n.name.getText() === 'handleReset'),
-    );
-    if (handlers.length === 0 || names.some((name) => !handlers.some((h) => h.name.getText() === name)))
-      errors.push('cannot find reset handler');
-    else if (
-      handlers.some((handler) =>
-        collect(handler).some(
-          (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
-        ),
-      )
-    )
-      errors.push('reset handler sends settings');
-    const cliSetsFromState = serverKeepsSettings.get(name)?.cliSetsFromState;
-    if (cliSetsFromState) {
-      if (hasSettingState(nodes)) errors.push('server-kept page has setting useState');
-    } else if (
-      parsers
-        .flatMap((text) => collect(parse(text)))
-        .some((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]) && shapeOf([...n.elements]))
-    )
-      errors.push('CLI reset sends settings');
-    return { status: 'none', compared: 0, errors };
-  }
-  const isPending = pending.has(name);
+  if (serverKeepsSettings.has(name)) return checkServerKeepsSettings(name, nodes, parsers, cli, serverKeepsSettings);
   if (!cli) {
-    if (sends && !isPending) return fail('none', 'the reset button sends settings but the CLI config has no resetArgs');
-    if (!sends && isPending) return fail('none', 'listed as pending but its reset sends no settings');
-    return { status: isPending ? 'pending' : 'none', compared: 0, errors: [] };
+    if (sends) return fail('none', 'the reset button sends settings but the CLI config has no resetArgs');
+    return { status: 'none', compared: 0, errors: [] };
   }
 
   const errors = [];
-  if (isPending) errors.push('listed as pending but already wired; remove it from PENDING');
   if (!sends) errors.push('the CLI config has resetArgs but no reset in the page sends settings');
   const shape = wiredShape(nodes, property(cli, 'resetArgs'));
   if (!shape)
@@ -344,10 +369,9 @@ if (import.meta.main) {
   const names = readdirSync(join(root, 'src/pages'))
     .filter((f) => f.endsWith('Page.tsx'))
     .map((f) => f.slice(0, -'Page.tsx'.length));
-  const counts = { none: [], pending: [], wired: [] };
+  const counts = { none: [], wired: [] };
   let compared = 0;
   const errors = [];
-  for (const name of PENDING) if (!names.includes(name)) errors.push(`${name}: listed in this script but has no page`);
   for (const name of names) {
     const { sources, parsers, api } = loadPage(root, name);
     if (!sources[0].includes('parseCommand')) continue;
@@ -357,7 +381,7 @@ if (import.meta.main) {
     errors.push(...result.errors.map((e) => `${name}: ${e}`));
   }
   if (process.argv.includes('--list')) console.log(JSON.stringify(counts));
-  const inspected = counts.none.length + counts.pending.length + counts.wired.length;
+  const inspected = counts.none.length + counts.wired.length;
   assertFloor('cli-reset-args', inspected, 240, 'pages with a CLI inspected');
   assertFloor('cli-reset-args', counts.wired.length, 20, 'wired pages');
   assertFloor('cli-reset-args', compared, 20, 'argument positions compared');
@@ -365,7 +389,5 @@ if (import.meta.main) {
     console.error(`cli-reset-args: ${errors.length} violation(s):\n${errors.map((e) => `  - ${e}`).join('\n')}`);
     process.exit(1);
   }
-  console.log(
-    `cli-reset-args: OK (${inspected} pages, ${counts.wired.length} wired, ${counts.pending.length} pending, ${compared} positions compared).`,
-  );
+  console.log(`cli-reset-args: OK (${inspected} pages, ${counts.wired.length} wired, ${compared} positions compared).`);
 }

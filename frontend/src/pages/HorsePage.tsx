@@ -156,21 +156,26 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
 
   useMountReset(callApi);
 
+  const resetArgs = useCallback(
+    (): Parameters<typeof HorseApi.exec> => ['reset', { config: { seats, handsPerDiscipline } }],
+    [seats, handsPerDiscipline],
+  );
   const resetWithConfig = useCallback(() => {
-    callApi('reset', { config: { seats, handsPerDiscipline } });
-  }, [callApi, seats, handsPerDiscipline]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
   const cliConfig: CliGameConfig<HorseResponse, Parameters<typeof HorseApi.exec>> = useMemo(
     () => ({
       gameName: gameKey,
       parseCommand: parseHorseCommand,
+      resetArgs,
       formatResponse: formatHorseState,
       // **引き直しの案内は 8 種目のほうにだけ出す。** H.O.R.S.E. にドロー系の
       // 種目は無いので、載せると打てない手を勧めることになる。
       helpText: gameKey === 'eightgame' ? EIGHT_GAME_HELP : HORSE_HELP,
     }),
-    [gameKey],
+    [gameKey, resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

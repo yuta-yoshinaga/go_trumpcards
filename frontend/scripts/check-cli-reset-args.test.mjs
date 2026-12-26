@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkPage, declaredShape, loadPage } from './check-cli-reset-args.mjs';
 
 const ROOT = process.cwd();
-const none = { pending: new Set() };
+const none = {};
 const API = `export const xApi = { exec: (command: string, cardIndex?: number, config?: XConfig) => post(command) };`;
 const check = (name, sources, parsers = [], options = none, api = API) =>
   checkPage(name, sources, parsers, api, options);
@@ -33,6 +33,31 @@ describe('check-cli-reset-args', () => {
     const { sources, parsers, api } = loadPage(ROOT, name);
     expect(api).toBeTruthy();
     expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
+  });
+
+  it.each(['PigsTail', 'Bourre', 'Tichu', 'SixCardGolf', 'OldMaid', 'Horse', 'BlackJack'])(
+    'checks the special reset form of %s',
+    (name) => {
+      const { sources, parsers, api } = loadPage(ROOT, name);
+      expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
+    },
+  );
+
+  it('requires the GUI reset to share the special page resetArgs', () => {
+    expect(
+      broken(
+        'Bourre',
+        'sources',
+        'apiCall(...resetArgs())',
+        "apiCall({ command: 'reset', config: { cpuDifficulty } })",
+      ),
+    ).toContain('GUI reset');
+  });
+
+  it('requires both CLI properties on special pages when the parser sends config', () => {
+    expect(broken('Bourre', 'sources', '      resetArgs,', '')).toContain('no resetArgs');
+    expect(broken('Bourre', 'sources', '      onResetArgs,', '')).toContain('onResetArgs');
+    expect(broken('PigsTail', 'parsers', "args: ['reset']", "args: ['reset', undefined, 6]")).toContain('onResetArgs');
   });
 
   it('fails a real page that loses either CLI property', () => {
@@ -68,7 +93,7 @@ describe('check-cli-reset-args', () => {
   });
 
   it('enforces server-kept settings on reset handlers', () => {
-    const options = { pending: new Set(), serverKeepsSettings: new Map([['X', 'server retains config']]) };
+    const options = { serverKeepsSettings: new Map([['X', 'server retains config']]) };
     const page = (handler, cli = 'parseCommand') => [
       `const cli = { ${cli} }; const handleReset = useCallback(() => ${handler}, []); const setting = () => exec('reset', { config }); <Button onReset={handleReset} />;`,
     ];
@@ -91,7 +116,6 @@ describe('check-cli-reset-args', () => {
 
   it('checks server-kept pages whose CLI can set config and manual reset delegates', () => {
     const options = {
-      pending: new Set(),
       serverKeepsSettings: new Map([['X', { reason: 'server retains config', cliSetsFromState: true }]]),
     };
     const page = `const cli = { parseCommand }; const handleReset = () => exec('reset'); const handleManualReset = () => handleReset(); <Button onReset={handleManualReset} />;`;
@@ -128,14 +152,6 @@ describe('check-cli-reset-args', () => {
     expect(
       broken(name, 'sources', "'reset',\n      undefined,\n      undefined,", "'reset',\n      undefined,"),
     ).toContain('position');
-  });
-
-  it('keeps the pending list shrinking', () => {
-    const pending = { ...none, pending: new Set(['X']) };
-    const unwired = [`const cli = { parseCommand }; exec('reset', config);`];
-    expect(check('X', unwired, [], pending)).toEqual({ status: 'pending', compared: 0, errors: [] });
-    expect(check('X', [wired], [], pending).errors.join()).toContain('already wired');
-    expect(check('X', ['const cli = { parseCommand };'], [], pending).errors.join()).toContain('sends no settings');
   });
 
   it('reads the position from a resetArgs callback', () => {

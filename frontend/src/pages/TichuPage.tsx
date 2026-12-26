@@ -128,14 +128,21 @@ function TichuPageContent() {
   } = useGameApi<TichuResponse, [ApiArgs]>((...args) => tichuApi.exec(...args));
   const { hint, hintEnabled, setHintEnabled } = useGameHint('tichu', state);
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('tichu');
+  const [cpuDifficulty, setCpuDifficulty] = useState(0);
+  const resetArgs = useCallback((): [ApiArgs] => [{ command: 'reset', config: { cpuDifficulty } }], [cpuDifficulty]);
+  const onResetArgs = useCallback(([args]: [ApiArgs]) => {
+    if (args.config?.cpuDifficulty !== undefined) setCpuDifficulty(args.config.cpuDifficulty);
+  }, []);
   // The module-level config cannot see `hint`: hints are computed per render.
   // Layer the local answer on here rather than restructuring the shared const.
   const cliConfigWithHint = useMemo(
     () => ({
       ...cliConfig,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
+      onResetArgs,
     }),
-    [hint],
+    [hint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame<TichuResponse, [ApiArgs]>(apiCall, cliConfigWithHint, state, {
     addInput,
@@ -146,7 +153,6 @@ function TichuPageContent() {
   const { cardWidth } = useCardDimensions();
 
   const [selectedCards, setSelectedCards] = useState<Set<number>>(new Set());
-  const [cpuDifficulty, setCpuDifficulty] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only reset
   useEffect(() => {
@@ -201,10 +207,7 @@ function TichuPageContent() {
     setSelectedCards(new Set());
   }, [apiCall, loading]);
 
-  const handleReset = useCallback(
-    () => apiCall({ command: 'reset', config: { cpuDifficulty } }),
-    [apiCall, cpuDifficulty],
-  );
+  const handleReset = useCallback(() => apiCall(...resetArgs()), [apiCall, resetArgs]);
 
   const handleDifficultyChange = useCallback(
     (value: number) => {

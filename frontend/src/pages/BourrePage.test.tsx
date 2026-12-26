@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bourreApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { BourrePlayerData, BourreResponse } from '../types/card';
@@ -66,7 +66,33 @@ beforeEach(() => {
   mockExec.mockResolvedValue(makeState());
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-bourre'));
+
 describe('BourrePage', () => {
+  it('keeps GUI and CLI difficulty in sync on reset', async () => {
+    localStorage.removeItem('cli-mode-bourre');
+    renderWithProviders(<BourrePage />);
+    fireEvent.change(await screen.findByTestId('bourre-difficulty'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    const send = (command: string) => {
+      fireEvent.change(input, { target: { value: command } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+    };
+    mockExec.mockClear();
+    send('reset');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 1 } }));
+    mockExec.mockClear();
+    send('sd 2');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 2 } }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    mockExec.mockClear();
+    send('reset');
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith({ command: 'reset', config: { cpuDifficulty: 2 } }));
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByTestId('bourre-difficulty')).toHaveValue('2');
+  });
   it('guides the tutorial through the hand exchange target', async () => {
     mockExec.mockResolvedValue(
       makeState({

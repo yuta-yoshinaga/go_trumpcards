@@ -108,7 +108,10 @@ function SixCardGolfPageContent() {
     void apiCall({ command: 'reset' });
   }, []);
 
-  const { handleCommand } = useCliGame(apiCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
+  const [config, setConfig] = useState<SixCardGolfConfig>({ playerCount: 2, cpuDifficulty: 1, rounds: 9 });
+  const resetArgs = useCallback((): ApiArgs => [{ command: 'reset', config }], [config]);
+  const configuredCli = useMemo(() => ({ ...cliConfig, resetArgs }), [resetArgs]);
+  const { handleCommand } = useCliGame(apiCall, configuredCli, state, { addInput, addOutput, addError, clearLog });
 
   const phase = state?.phase ?? -1;
   const isGameEnd = state?.gameEndFlag ?? false;
@@ -129,7 +132,6 @@ function SixCardGolfPageContent() {
 
   // CUI の sd/sp/sr と同じ 3 つを Web でも選べるようにする。設定は「適用」を
   // 押したときだけ送る -- 選んだ瞬間に配り直すと、進行中の局が黙って消える。
-  const [config, setConfig] = useState<SixCardGolfConfig>({ playerCount: 2, cpuDifficulty: 1, rounds: 9 });
   const setConfigField = useCallback(
     (key: keyof SixCardGolfConfig, value: string) =>
       setConfig((prev) => ({ ...prev, [key]: Number.parseInt(value, 10) })),
@@ -139,7 +141,7 @@ function SixCardGolfPageContent() {
   // 設定を選んだあとにフッタの「リセット/次のゲーム」を押しても、選んだ設定で
   // 配り直す。ここで config を落とすと、選択が**黙って**既定に戻る -- この
   // ページが避けようとしているのがまさにそれ。
-  const handleReset = useCallback(() => apiCall({ command: 'reset', config }), [apiCall, config]);
+  const handleReset = useCallback(() => apiCall(...resetArgs()), [apiCall, resetArgs]);
 
   const phaseName = useMemo(() => {
     if (!state) return '';
