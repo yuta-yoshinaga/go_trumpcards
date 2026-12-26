@@ -290,6 +290,31 @@ function EgyptianRatscrewPageContent() {
   const lastEvent = state.lastEventKind;
   const chanceSeconds = Math.max(0, Math.ceil((state.pendingDeadlineMs - clockNow) / 1000));
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(state.cpuDifficulty),
+              options: [
+                { value: '0', label: t('settings.difficulty.easy') },
+                { value: '1', label: t('settings.difficulty.normal') },
+                { value: '2', label: t('settings.difficulty.hard') },
+              ],
+              onSelect: (v: string) => execApi('reset', { config: { cpuDifficulty: Number.parseInt(v, 10) } }),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.egyptianratscrew')}
@@ -306,7 +331,10 @@ function EgyptianRatscrewPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -475,28 +503,7 @@ function EgyptianRatscrewPageContent() {
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(state.cpuDifficulty),
-                    options: [
-                      { value: '0', label: t('settings.difficulty.easy') },
-                      { value: '1', label: t('settings.difficulty.normal') },
-                      { value: '2', label: t('settings.difficulty.hard') },
-                    ],
-                    onSelect: (v: string) => execApi('reset', { config: { cpuDifficulty: Number.parseInt(v, 10) } }),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.egyptianratscrew.footer} px-4 py-2.5`}>
             <div className="flex gap-2 justify-center">

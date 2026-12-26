@@ -217,6 +217,25 @@ function KaiserPageContent() {
     <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox',
+              id: 'kaiser-allow-no-trump',
+              label: t('settings.allowNoTrump'),
+              checked: allowNoTrump,
+              onToggle: setAllowNoTrump,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.kaiser')}
@@ -233,7 +252,10 @@ function KaiserPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -416,22 +438,7 @@ function KaiserPageContent() {
               showActionLog={showActionLog}
               hideActionLog={hideActionLog}
             />
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox',
-                      id: 'kaiser-allow-no-trump',
-                      label: t('settings.allowNoTrump'),
-                      checked: allowNoTrump,
-                      onToggle: setAllowNoTrump,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <p className="px-4 text-xs text-ds-text-muted">{t('settings.newHandNotice')}</p>
           </div>
 

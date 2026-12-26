@@ -241,6 +241,38 @@ function Rummy500PageContent() {
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: rummy500Config.cpuDifficulty,
+              options: RUMMY500_CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'select',
+              id: 'pointLimit',
+              label: t('settings.pointLimit'),
+              value: rummy500Config.pointLimit,
+              options: RUMMY500_POINT_LIMIT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('pointLimit', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.rummy500')}
@@ -256,38 +288,13 @@ function Rummy500PageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: rummy500Config.cpuDifficulty,
-                    options: RUMMY500_CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'pointLimit',
-                    label: t('settings.pointLimit'),
-                    value: rummy500Config.pointLimit,
-                    options: RUMMY500_POINT_LIMIT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('pointLimit', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
             <div className="text-ds-text-primary text-center mb-2">

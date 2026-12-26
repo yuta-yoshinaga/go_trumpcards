@@ -131,6 +131,25 @@ function BlackJackSwitchPageContent() {
       ? blackjackSwitchPreviewScores(state.hands[0].cards, state.hands[1].cards)
       : null;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox' as const,
+              id: 'blackjackswitch-always-preview',
+              label: t('label.alwaysPreview'),
+              checked: alwaysPreview,
+              onToggle: setAlwaysPreview,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.blackjackswitch')}
@@ -153,7 +172,10 @@ function BlackJackSwitchPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -325,22 +347,7 @@ function BlackJackSwitchPageContent() {
 
           <GameFooter className={`${gameTheme.blackjackswitch.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox' as const,
-                      id: 'blackjackswitch-always-preview',
-                      label: t('label.alwaysPreview'),
-                      checked: alwaysPreview,
-                      onToggle: setAlwaysPreview,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2">
                 <ChipBetInput

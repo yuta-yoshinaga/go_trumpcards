@@ -133,6 +133,38 @@ function SevenBridgePageContent() {
   const layoffPlayers = state?.players ?? [];
   const layoffMelds = layoffPlayers[layoffTarget]?.melds ?? [];
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: sevenBridgeConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'select',
+              id: 'pointLimit',
+              label: t('settings.pointLimit'),
+              value: sevenBridgeConfig.pointLimit,
+              options: POINT_LIMIT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('pointLimit', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.sevenbridge')}
@@ -149,38 +181,13 @@ function SevenBridgePageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: sevenBridgeConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'pointLimit',
-                    label: t('settings.pointLimit'),
-                    value: sevenBridgeConfig.pointLimit,
-                    options: POINT_LIMIT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('pointLimit', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
             <div className="text-ds-text-primary text-center mb-2">

@@ -314,6 +314,17 @@ function EightOffPageContent() {
   const isHintSourceFreecell = (cell: number) => hint != null && hint.fromZone === 'freecell' && hint.fromCol === cell;
   const isHintTarget = (zone: string, col: number) => hint != null && hint.toZone === zone && hint.toCol === col;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.eightoff')}
@@ -348,7 +359,10 @@ function EightOffPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -687,14 +701,7 @@ function EightOffPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.eightoff.footer} px-4 py-2.5`}>
             <ErrorAlert message={error ?? hintError} onRetry={retry} />

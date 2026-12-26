@@ -129,6 +129,38 @@ function RamschPageContent() {
   const dealerName = dealerPlayer?.isHuman ? t('you') : `CPU ${state.dealerIdx}`;
   const isHumanTurn = isPlay && state.players[state.currentPlayerIdx]?.isHuman === true;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: ramschConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'select',
+              id: 'targetScore',
+              label: t('settings.targetScore'),
+              value: ramschConfig.targetScore,
+              options: TARGET_SCORE_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('targetScore', v),
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.ramsch')}
@@ -144,38 +176,13 @@ function RamschPageContent() {
       headerExtra={<CliToggle cliEnabled={cliMode.cliEnabled} onToggle={cliMode.toggleCli} />}
     >
       {cliMode.cliEnabled ? (
-        <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: ramschConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'targetScore',
-                    label: t('settings.targetScore'),
-                    value: ramschConfig.targetScore,
-                    options: TARGET_SCORE_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('targetScore', v),
-                  },
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-4">
             {error && <ErrorAlert message={error} onRetry={retry} />}
 

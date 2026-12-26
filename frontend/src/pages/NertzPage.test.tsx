@@ -91,6 +91,18 @@ afterEach(() => {
 });
 
 describe('NertzPage', () => {
+  it('shows editable settings in CLI mode', async () => {
+    renderWithProviders(<NertzPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    const speed = screen.getByTestId('nertz-cpu-speed-select');
+    fireEvent.change(speed, { target: { value: 'fast' } });
+    expect(speed).toHaveValue('fast');
+    localStorage.removeItem('cli-mode-nertz');
+  });
+
   it('hides the playing phase message by code and keeps distinct guidance', async () => {
     mockExec.mockResolvedValue({ ...playingState, messageCode: 'nertz.playing', message: '任意のバックエンド文言' });
     const { unmount } = renderWithProviders(

@@ -318,6 +318,8 @@ function SevensPageContent() {
     })
     .join(t('listSeparator'));
 
+  const settingsPanel = <SettingsPanel title={t('config.title')} groups={settingsGroups} />;
+
   return (
     <GamePageShell
       title={tc('nav.sevens')}
@@ -333,7 +335,10 @@ function SevensPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -456,7 +461,7 @@ function SevensPageContent() {
               hideActionLog={hideActionLog}
             />
             <div data-tutorial="sv-settings">
-              <SettingsPanel title={t('config.title')} groups={settingsGroups} />
+              {settingsPanel}
               <ReplaySpeedSettingsPanel />
             </div>
 

@@ -318,7 +318,7 @@ function GrandfathersClockPageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
       <span id={selectSourceHintId} className="sr-only">
         {tc('label.selectSourceFirst')}
       </span>
@@ -328,7 +328,10 @@ function GrandfathersClockPageContent() {
       </div>
 
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* 12 x 80 + 11 x 4 = 1004px; keep enough content width for the clock row. */}

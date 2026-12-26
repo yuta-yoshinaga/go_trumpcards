@@ -153,6 +153,13 @@ function DoubleAttackPageContent() {
   );
   const resultKeyOf = (r: number) => Object.entries(DOUBLE_ATTACK_RESULT).find(([, v]) => v === r)?.[0] ?? 'none';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.doubleattack')}
@@ -178,7 +185,10 @@ function DoubleAttackPageContent() {
         {activeHandAnnouncement}
       </span>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div data-testid="card-area" className={`overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -319,10 +329,7 @@ function DoubleAttackPageContent() {
             {actionLog && <ActionLogPanel entries={actionLog} onClose={hideActionLog} />}
 
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-            />
+            {settingsPanel}
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
             <div className="flex gap-2">

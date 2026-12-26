@@ -161,6 +161,37 @@ function CucumberPageContent() {
     return state.winnerIdx === 0 ? t('result.you', { n }) : t('result.cpu', { name: seatName(state.winnerIdx), n });
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cucumber-players',
+              label: t('actions.players'),
+              value: String(playerCnt),
+              options: [3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
+              onSelect: (v: string) => setPlayerCnt(Number(v)),
+              testId: 'cu-players-select',
+            },
+            {
+              type: 'select',
+              id: 'cucumber-target',
+              label: t('actions.target'),
+              value: String(targetScore),
+              options: [20, 30, 50].map((n) => ({ value: String(n), label: String(n) })),
+              onSelect: (v: string) => setTargetScore(Number(v)),
+              testId: 'cu-target-select',
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.cucumber')}
@@ -178,7 +209,10 @@ function CucumberPageContent() {
     >
       <LiveAnnouncement key={turnAnnouncementNonce} message={turnAnnouncement} testId="cu-turn-announcement" />
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -413,34 +447,7 @@ function CucumberPageContent() {
               )}
             </div>
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'cucumber-players',
-                      label: t('actions.players'),
-                      value: String(playerCnt),
-                      options: [3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
-                      onSelect: (v: string) => setPlayerCnt(Number(v)),
-                      testId: 'cu-players-select',
-                    },
-                    {
-                      type: 'select',
-                      id: 'cucumber-target',
-                      label: t('actions.target'),
-                      value: String(targetScore),
-                      options: [20, 30, 50].map((n) => ({ value: String(n), label: String(n) })),
-                      onSelect: (v: string) => setTargetScore(Number(v)),
-                      testId: 'cu-target-select',
-                    },
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
           </div>
 
           <ActionLogSection

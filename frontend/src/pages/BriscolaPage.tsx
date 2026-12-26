@@ -179,6 +179,13 @@ function BriscolaPageContent() {
     return t('result.tie', params);
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.briscola')}
@@ -195,7 +202,10 @@ function BriscolaPageContent() {
       cancelReset={cancelReset}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -358,10 +368,7 @@ function BriscolaPageContent() {
            */}
           {!serverHint && <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />}
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-          />
+          {settingsPanel}
 
           <ActionLogSection
             isEndPhase={isGameEnd}

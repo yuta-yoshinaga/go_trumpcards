@@ -227,6 +227,38 @@ function MarjapussiPageContent() {
     <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: marjapussiConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'select',
+              id: 'targetPoints',
+              label: t('settings.targetPoints'),
+              value: marjapussiConfig.targetPoints,
+              options: TARGET_POINTS_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('targetPoints', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.marjapussi')}
@@ -243,38 +275,13 @@ function MarjapussiPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: marjapussiConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'targetPoints',
-                    label: t('settings.targetPoints'),
-                    value: marjapussiConfig.targetPoints,
-                    options: TARGET_POINTS_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('targetPoints', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
             <div className="text-ds-text-primary text-center mb-2 flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs sm:gap-x-4 sm:text-base">

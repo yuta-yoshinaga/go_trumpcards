@@ -226,6 +226,51 @@ function PokerPageContent() {
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'pokerBettingLimit',
+              label: tc('betting.bettingLimit'),
+              value: bettingLimit,
+              options: [
+                { value: 0, label: tc('betting.fixed') },
+                { value: 1, label: tc('betting.potLimit') },
+                { value: 2, label: tc('betting.noLimit') },
+              ],
+              onSelect: (v) => setBettingLimit(Number(v)),
+            },
+            {
+              type: 'checkbox',
+              id: 'pokerLowball',
+              label: t('lowball'),
+              checked: isLowball,
+              onToggle: setIsLowball,
+            },
+            {
+              type: 'checkbox',
+              id: 'pokerCpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+            {
+              type: 'checkbox',
+              id: 'pokerHint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.poker')}
@@ -293,7 +338,10 @@ function PokerPageContent() {
         {exchangeLiveAnnouncement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players + logs */}
@@ -432,48 +480,7 @@ function PokerPageContent() {
               </div>
             )}
             {/* Settings (collapsible) + Reset */}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'pokerBettingLimit',
-                      label: tc('betting.bettingLimit'),
-                      value: bettingLimit,
-                      options: [
-                        { value: 0, label: tc('betting.fixed') },
-                        { value: 1, label: tc('betting.potLimit') },
-                        { value: 2, label: tc('betting.noLimit') },
-                      ],
-                      onSelect: (v) => setBettingLimit(Number(v)),
-                    },
-                    {
-                      type: 'checkbox',
-                      id: 'pokerLowball',
-                      label: t('lowball'),
-                      checked: isLowball,
-                      onToggle: setIsLowball,
-                    },
-                    {
-                      type: 'checkbox',
-                      id: 'pokerCpuMetaAI',
-                      label: t('settings.cpuMetaAI'),
-                      checked: cpuMetaAI,
-                      onToggle: setCpuMetaAI,
-                    },
-                    {
-                      type: 'checkbox',
-                      id: 'pokerHint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <div className="text-center mt-2">
               <GameResetButton
                 isGameEnd={isEnd}

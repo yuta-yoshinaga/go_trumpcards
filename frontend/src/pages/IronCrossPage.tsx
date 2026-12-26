@@ -217,6 +217,13 @@ function IronCrossPageContent() {
 
   const lineLabel = (line: number) => (line === 1 ? t('label.vertical') : line === 2 ? t('label.horizontal') : '');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.ironcross')}
@@ -240,7 +247,10 @@ function IronCrossPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -388,10 +398,7 @@ function IronCrossPageContent() {
 
           <GameFooter className={`${gameTheme.ironcross.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-            />
+            {settingsPanel}
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
             <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="ic-actions">

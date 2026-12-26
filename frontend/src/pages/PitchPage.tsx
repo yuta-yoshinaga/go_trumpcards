@@ -266,6 +266,38 @@ function PitchPageContent() {
         })
       : '';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: cpuDifficulty,
+              options: [
+                { value: 0, label: t('settings.easy') },
+                { value: 1, label: t('settings.normal') },
+                { value: 2, label: t('settings.hard') },
+              ],
+              onSelect: (v) => handleConfigChange('cpuDifficulty', Number(v)),
+            },
+            {
+              type: 'select',
+              id: 'pointLimit',
+              label: t('settings.pointLimit'),
+              value: pointLimit,
+              options: [5, 7, 9, 11, 15, 21].map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('pointLimit', Number(v)),
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.pitch')}
@@ -285,7 +317,10 @@ function PitchPageContent() {
         {trickResultAnnouncement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="overflow-y-auto pt-3 px-4 lg:px-8 flex-1">
@@ -571,35 +606,7 @@ function PitchPageContent() {
 
           <GameFooter className={`${gameTheme.pitch.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'cpuDifficulty',
-                      label: t('settings.cpuDifficulty'),
-                      value: cpuDifficulty,
-                      options: [
-                        { value: 0, label: t('settings.easy') },
-                        { value: 1, label: t('settings.normal') },
-                        { value: 2, label: t('settings.hard') },
-                      ],
-                      onSelect: (v) => handleConfigChange('cpuDifficulty', Number(v)),
-                    },
-                    {
-                      type: 'select',
-                      id: 'pointLimit',
-                      label: t('settings.pointLimit'),
-                      value: pointLimit,
-                      options: [5, 7, 9, 11, 15, 21].map((v) => ({ value: v, label: String(v) })),
-                      onSelect: (v) => handleConfigChange('pointLimit', Number(v)),
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
 
             {isBidPhase && (
               <div data-tutorial="pt-bid-controls" className="flex flex-wrap gap-2 items-center justify-center pb-2">

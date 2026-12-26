@@ -236,7 +236,17 @@ function FourteenOutPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <SettingsPanel
+            title={tc('settings.title', { ns: 'common' })}
+            groups={[
+              {
+                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+              },
+            ]}
+          />
+        </>
       ) : !state ? (
         <>
           <GameSkeleton

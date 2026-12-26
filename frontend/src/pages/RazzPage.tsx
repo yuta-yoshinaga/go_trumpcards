@@ -283,6 +283,49 @@ function RazzPageContent() {
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'razzAnte',
+              label: t('settings.ante'),
+              tooltip: t('settings.anteHelp'),
+              value: ante,
+              options: [
+                { value: 1, label: '1' },
+                { value: 2, label: '2' },
+                { value: 5, label: '5' },
+                { value: 10, label: '10' },
+              ],
+              onSelect: (v) => setAnte(Number(v)),
+              testId: 'razz-ante-select',
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'razzTournamentMode',
+              label: t('settings.tournamentMode'),
+              tooltip: t('settings.tournamentModeHelp'),
+              checked: tournamentMode,
+              onToggle: setTournamentMode,
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+            {
+              type: 'checkbox' as const,
+              id: 'cpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.razz')}
@@ -317,7 +360,10 @@ function RazzPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players */}
@@ -511,46 +557,7 @@ function RazzPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'razzAnte',
-                    label: t('settings.ante'),
-                    tooltip: t('settings.anteHelp'),
-                    value: ante,
-                    options: [
-                      { value: 1, label: '1' },
-                      { value: 2, label: '2' },
-                      { value: 5, label: '5' },
-                      { value: 10, label: '10' },
-                    ],
-                    onSelect: (v) => setAnte(Number(v)),
-                    testId: 'razz-ante-select',
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'razzTournamentMode',
-                    label: t('settings.tournamentMode'),
-                    tooltip: t('settings.tournamentModeHelp'),
-                    checked: tournamentMode,
-                    onToggle: setTournamentMode,
-                  },
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  {
-                    type: 'checkbox' as const,
-                    id: 'cpuMetaAI',
-                    label: t('settings.cpuMetaAI'),
-                    checked: cpuMetaAI,
-                    onToggle: setCpuMetaAI,
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Sticky footer: player hand + buttons */}
           <GameFooter

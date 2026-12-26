@@ -233,6 +233,24 @@ function BrusquembillePageContent() {
         headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
       >
         <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <SettingsPanel
+          title={tc('settings.title')}
+          groups={[
+            {
+              items: [
+                {
+                  type: 'select',
+                  id: 'playerCnt',
+                  label: t('settings.playerCount'),
+                  value: playerCnt,
+                  options: BRUSQUEMBILLE_SEAT_OPTIONS.map((n) => ({ value: n, label: String(n) })),
+                  onSelect: handlePlayerCountChange,
+                },
+                hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+              ],
+            },
+          ]}
+        />
       </GamePageShell>
     );
   }

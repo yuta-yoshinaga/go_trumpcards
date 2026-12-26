@@ -349,6 +349,47 @@ function ContractRummyPageContent() {
     );
   }
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: state.config.cpuDifficulty,
+              options: CONTRACT_RUMMY_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label}`),
+              })),
+              // 難易度は配り直しでしか効かないので、reset に載せて渡す。
+              onSelect: (v) =>
+                handleConfigChange({
+                  cpuDifficulty: Number(v),
+                  failContractPenalty: state.config.failContractPenalty,
+                }),
+            },
+            {
+              type: 'select',
+              id: 'failContractPenalty',
+              label: t('settings.failContractPenalty'),
+              value: state.config.failContractPenalty,
+              options: [0, 25, 50, 100].map((value) => ({ value, label: String(value) })),
+              onSelect: (v) =>
+                handleConfigChange({
+                  cpuDifficulty: state.config.cpuDifficulty,
+                  failContractPenalty: Number(v),
+                }),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.contractrummy')}
@@ -365,7 +406,10 @@ function ContractRummyPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -380,44 +424,7 @@ function ContractRummyPageContent() {
           {/* **CUI だけが難易度を変えられる状態だった** (`sd` コマンド)。設定は
               ドメインにもレスポンス型にもあるのに、Web からは触れなかった (#5588)。
               数値は CUI と同じ 0/1/2。 */}
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: state.config.cpuDifficulty,
-                    options: CONTRACT_RUMMY_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label}`),
-                    })),
-                    // 難易度は配り直しでしか効かないので、reset に載せて渡す。
-                    onSelect: (v) =>
-                      handleConfigChange({
-                        cpuDifficulty: Number(v),
-                        failContractPenalty: state.config.failContractPenalty,
-                      }),
-                  },
-                  {
-                    type: 'select',
-                    id: 'failContractPenalty',
-                    label: t('settings.failContractPenalty'),
-                    value: state.config.failContractPenalty,
-                    options: [0, 25, 50, 100].map((value) => ({ value, label: String(value) })),
-                    onSelect: (v) =>
-                      handleConfigChange({
-                        cpuDifficulty: state.config.cpuDifficulty,
-                        failContractPenalty: Number(v),
-                      }),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {error && <ErrorAlert message={error} onRetry={retry} />}
 

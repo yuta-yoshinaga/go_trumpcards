@@ -228,6 +228,27 @@ function EscobaPageContent() {
       : tc('player.cpu', { id: lastCapturer.id })
     : '';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'targetScore',
+              label: t('settings.targetScore'),
+              value: String(configInput.targetScore ?? 10),
+              options: TARGET_SCORE_OPTIONS,
+              onSelect: (v: string) => handleConfigChange('targetScore', Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.escoba')}
@@ -244,7 +265,10 @@ function EscobaPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -467,24 +491,7 @@ function EscobaPageContent() {
             )}
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'targetScore',
-                    label: t('settings.targetScore'),
-                    value: String(configInput.targetScore ?? 10),
-                    options: TARGET_SCORE_OPTIONS,
-                    onSelect: (v: string) => handleConfigChange('targetScore', Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter
             className={`${gameTheme.escoba.footer} px-4 py-2.5`}

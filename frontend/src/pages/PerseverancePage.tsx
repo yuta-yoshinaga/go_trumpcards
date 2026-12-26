@@ -264,6 +264,17 @@ function PerseverancePageContent() {
     selectedSource.col === col &&
     selectedSource.cardIndex === cardIndex;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.perseverance')}
@@ -291,13 +302,16 @@ function PerseverancePageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
       <span id={selectSourceHintId} className="sr-only">
         {tc('label.selectSourceFirst')}
       </span>
 
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable area */}
@@ -534,14 +548,7 @@ function PerseverancePageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Footer */}
           <GameFooter className={`${gameTheme.perseverance.footer} px-4 py-2.5`}>

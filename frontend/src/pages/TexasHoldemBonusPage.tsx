@@ -208,6 +208,8 @@ function TexasHoldemBonusPageContent() {
           ? t('phase.turn')
           : t('phase.end');
 
+  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+
   return (
     <GamePageShell
       title={tc('nav.texasholdembonus')}
@@ -231,7 +233,10 @@ function TexasHoldemBonusPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -500,7 +505,7 @@ function TexasHoldemBonusPageContent() {
 
           <GameFooter className={`${gameTheme.texasholdembonus.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel title={t('settings.title')} groups={[]} />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="thb-bet-controls">
                 <p className="text-ds-text-primary text-sm tabular-nums" data-testid="thb-bet-summary">

@@ -74,6 +74,19 @@ afterEach(() => {
 });
 
 describe('MonteCarloPage', () => {
+  it('shows editable settings while the CLI terminal is active', async () => {
+    const setHintEnabled = vi.fn();
+    vi.mocked(useGameHint).mockReturnValue({ hint: null, hintEnabled: false, setHintEnabled });
+    renderWithProviders(<MonteCarloPage />);
+    await screen.findByTestId('mc-cell-0-0');
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    expect(await screen.findByRole('textbox', { name: 'コマンドを入力...' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(setHintEnabled).toHaveBeenCalledWith(true);
+    localStorage.removeItem('cli-mode-montecarlo');
+  });
+
   it('shows the terminal when CLI mode is enabled', async () => {
     renderWithProviders(<MonteCarloPage />);
     await screen.findByTestId('mc-cell-0-0');

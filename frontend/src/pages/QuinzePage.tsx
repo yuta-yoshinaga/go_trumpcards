@@ -178,7 +178,7 @@ function QuinzePageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
 
       {cliEnabled ? (
         <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />

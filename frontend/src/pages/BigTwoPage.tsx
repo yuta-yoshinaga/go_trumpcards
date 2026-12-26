@@ -175,6 +175,27 @@ function BigTwoPageContent() {
   };
   const cpuActionDescriptions = state.cpuActions.map((action) => actionDescription(state.players, action));
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(configInput.cpuDifficulty ?? 1),
+              options: difficultyOptions,
+              onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.bigtwo')}
@@ -191,7 +212,10 @@ function BigTwoPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <span data-testid="bt-table-play-announcement" aria-live="polite" aria-atomic="true" className="sr-only">
@@ -339,24 +363,7 @@ function BigTwoPageContent() {
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(configInput.cpuDifficulty ?? 1),
-                    options: difficultyOptions,
-                    onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           <ReplaySpeedSettingsPanel />
 
           <GameFooter className={`${gameTheme.bigtwo.footer} px-4 py-2.5`}>

@@ -175,6 +175,26 @@ function PutPageContent() {
     return state.winnerIdx === humanIdx ? t('result.youWin', params) : t('result.cpuWin', params);
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'matchTarget',
+              label: t('settings.matchTarget'),
+              value: matchTarget,
+              options: PUT_MATCH_TARGET_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => setMatchTarget(Number(v)),
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.put')}
@@ -191,7 +211,10 @@ function PutPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -375,23 +398,7 @@ function PutPageContent() {
             showActionLog={showActionLog}
             hideActionLog={hideActionLog}
           />
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'matchTarget',
-                    label: t('settings.matchTarget'),
-                    value: matchTarget,
-                    options: PUT_MATCH_TARGET_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => setMatchTarget(Number(v)),
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           <ActionShortcutsPanel bindings={actionBindings} data-testid="put-kbd-shortcuts" />
         </>
       )}

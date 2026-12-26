@@ -157,6 +157,13 @@ function CasinoWarPageContent() {
           ? t('phase.warDealt')
           : t('phase.end');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.casinowar')}
@@ -180,7 +187,10 @@ function CasinoWarPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -334,10 +344,7 @@ function CasinoWarPageContent() {
 
           <GameFooter className={`${gameTheme.casinowar.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="cw-bet-controls">
                 <ChipBetInput

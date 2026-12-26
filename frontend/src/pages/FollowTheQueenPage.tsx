@@ -316,6 +316,26 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+            {
+              type: 'checkbox' as const,
+              id: 'cpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc(`nav.${gameKey}`)}
@@ -356,7 +376,10 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players */}
@@ -561,23 +584,7 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  {
-                    type: 'checkbox' as const,
-                    id: 'cpuMetaAI',
-                    label: t('settings.cpuMetaAI'),
-                    checked: cpuMetaAI,
-                    onToggle: setCpuMetaAI,
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Sticky footer: player hand + buttons */}
           <GameFooter

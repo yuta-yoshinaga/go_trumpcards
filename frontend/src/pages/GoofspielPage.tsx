@@ -197,6 +197,42 @@ function GoofspielPageContent() {
     );
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'goofspiel-players',
+              label: t('actions.players'),
+              value: String(playerCnt),
+              options: [2, 3].map((n) => ({ value: String(n), label: String(n) })),
+              onSelect: (v: string) => setPlayerCnt(Number(v)),
+              testId: 'gs-players-select',
+            },
+            {
+              type: 'select',
+              id: 'goofspiel-tie',
+              label: t('actions.tieRule'),
+              value: String(tieRule),
+              description: hasPendingSettings ? t('actions.pendingReset') : undefined,
+              options: [
+                { value: '0', label: t('actions.tieDiscard') },
+                { value: '1', label: t('actions.tieCarry') },
+              ],
+              tooltip: t('actions.tieRuleTip'),
+              onSelect: (v: string) => setTieRule(Number(v)),
+              testId: 'gs-tie-select',
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.goofspiel')}
@@ -213,7 +249,10 @@ function GoofspielPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div role="status" data-testid="gs-reveal-announcement" className="sr-only">
@@ -443,39 +482,7 @@ function GoofspielPageContent() {
               )}
             </div>
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'goofspiel-players',
-                      label: t('actions.players'),
-                      value: String(playerCnt),
-                      options: [2, 3].map((n) => ({ value: String(n), label: String(n) })),
-                      onSelect: (v: string) => setPlayerCnt(Number(v)),
-                      testId: 'gs-players-select',
-                    },
-                    {
-                      type: 'select',
-                      id: 'goofspiel-tie',
-                      label: t('actions.tieRule'),
-                      value: String(tieRule),
-                      description: hasPendingSettings ? t('actions.pendingReset') : undefined,
-                      options: [
-                        { value: '0', label: t('actions.tieDiscard') },
-                        { value: '1', label: t('actions.tieCarry') },
-                      ],
-                      tooltip: t('actions.tieRuleTip'),
-                      onSelect: (v: string) => setTieRule(Number(v)),
-                      testId: 'gs-tie-select',
-                    },
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
           </div>
 
           <ActionLogSection

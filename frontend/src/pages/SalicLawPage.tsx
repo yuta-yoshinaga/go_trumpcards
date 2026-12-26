@@ -307,6 +307,13 @@ function SalicLawPageContent() {
     );
   };
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.saliclaw')}
@@ -331,10 +338,13 @@ function SalicLawPageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
 
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <span id={selectSourceHintId} className="sr-only">
@@ -532,10 +542,7 @@ function SalicLawPageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-          />
+          {settingsPanel}
 
           <GameFooter
             className={`${gameTheme.saliclaw.footer} px-4 py-2.5`}

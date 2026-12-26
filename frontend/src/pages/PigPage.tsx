@@ -131,6 +131,42 @@ function PigPageContent() {
     return state.winnerIdx === 0 ? t('result.you') : t('result.cpu', { name: seatName(state.winnerIdx) });
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'pig-players',
+              label: t('actions.players'),
+              value: String(playerCnt),
+              options: [3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
+              onSelect: (v: string) => setPlayerCnt(Number(v)),
+              testId: 'pig-players-select',
+            },
+            {
+              type: 'select',
+              id: 'pig-difficulty',
+              label: t('actions.difficulty'),
+              tooltip: t('actions.difficultyTip'),
+              value: String(difficulty),
+              options: [
+                { value: '0', label: t('actions.difficultyEasy') },
+                { value: '1', label: t('actions.difficultyNormal') },
+                { value: '2', label: t('actions.difficultyHard') },
+              ],
+              onSelect: (v: string) => setDifficulty(Number(v)),
+              testId: 'pig-difficulty-select',
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.pig')}
@@ -147,7 +183,10 @@ function PigPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -268,39 +307,7 @@ function PigPageContent() {
               </div>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'pig-players',
-                      label: t('actions.players'),
-                      value: String(playerCnt),
-                      options: [3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
-                      onSelect: (v: string) => setPlayerCnt(Number(v)),
-                      testId: 'pig-players-select',
-                    },
-                    {
-                      type: 'select',
-                      id: 'pig-difficulty',
-                      label: t('actions.difficulty'),
-                      tooltip: t('actions.difficultyTip'),
-                      value: String(difficulty),
-                      options: [
-                        { value: '0', label: t('actions.difficultyEasy') },
-                        { value: '1', label: t('actions.difficultyNormal') },
-                        { value: '2', label: t('actions.difficultyHard') },
-                      ],
-                      onSelect: (v: string) => setDifficulty(Number(v)),
-                      testId: 'pig-difficulty-select',
-                    },
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

@@ -212,6 +212,8 @@ function MississippiStudPageContent() {
     </details>
   );
 
+  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+
   return (
     <GamePageShell
       title={tc('nav.mississippistud')}
@@ -234,7 +236,10 @@ function MississippiStudPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="ms-chips-live">
@@ -388,7 +393,7 @@ function MississippiStudPageContent() {
 
           <GameFooter className={`${gameTheme.mississippistud.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel title={t('settings.title')} groups={[]} />
+            {settingsPanel}
             {isAntePhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="ms-bet-controls">
                 <ChipBetInput

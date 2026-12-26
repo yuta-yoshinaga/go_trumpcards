@@ -63,6 +63,19 @@ afterEach(() => {
 });
 
 describe('FourteenOutPage', () => {
+  it('shows editable settings in CLI mode', async () => {
+    const setHintEnabled = vi.fn();
+    vi.mocked(useGameHint).mockReturnValue({ hint: null, hintEnabled: false, setHintEnabled });
+    renderWithProviders(<FourteenOutPage />);
+    await screen.findByTestId('mc-col-0');
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(setHintEnabled).toHaveBeenCalledWith(true);
+    localStorage.removeItem('cli-mode-fourteenout');
+  });
+
   it('switches to the CLI terminal', async () => {
     renderWithProviders(<FourteenOutPage />);
     await screen.findByTestId('mc-col-0');

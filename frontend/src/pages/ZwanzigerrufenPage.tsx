@@ -167,6 +167,38 @@ function ZwanzigerrufenPageContent() {
     ? t('turnAnnouncement', { name: seatName(activeTurn.playerIdx), action: activeTurn.action })
     : '';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(cpuDifficulty),
+              options: CPU_DIFFICULTY_OPTIONS.map((v) => ({
+                value: String(v),
+                label: t(`settings.difficulty${v}`),
+              })),
+              onSelect: (v: string) => setCpuDifficulty(Number.parseInt(v, 10)),
+            },
+            {
+              type: 'select' as const,
+              id: 'targetDeals',
+              label: t('settings.targetDeals'),
+              value: String(targetDeals),
+              options: TARGET_DEALS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
+              onSelect: (v: string) => setTargetDeals(Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.zwanzigerrufen')}
@@ -188,7 +220,10 @@ function ZwanzigerrufenPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -346,35 +381,7 @@ function ZwanzigerrufenPageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(cpuDifficulty),
-                    options: CPU_DIFFICULTY_OPTIONS.map((v) => ({
-                      value: String(v),
-                      label: t(`settings.difficulty${v}`),
-                    })),
-                    onSelect: (v: string) => setCpuDifficulty(Number.parseInt(v, 10)),
-                  },
-                  {
-                    type: 'select' as const,
-                    id: 'targetDeals',
-                    label: t('settings.targetDeals'),
-                    value: String(targetDeals),
-                    options: TARGET_DEALS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
-                    onSelect: (v: string) => setTargetDeals(Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.zwanzigerrufen.footer} px-4 py-2.5`}>
             <div className="flex gap-2 justify-center flex-wrap items-center" data-tutorial="zw-actions">

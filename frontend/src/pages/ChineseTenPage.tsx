@@ -145,7 +145,7 @@ function ChineseTenPageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
 
       <SettingsPanel
         title={tc('settings.title')}

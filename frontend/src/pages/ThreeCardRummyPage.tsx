@@ -145,6 +145,25 @@ function ThreeCardRummyPageContent() {
   const betShortfall = Math.max(0, betTotal - state.chips);
   const playShortfall = Math.max(0, betTotal + anteAmount - state.chips);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox',
+              id: 'threecardrummy-hint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.threecardrummy')}
@@ -168,7 +187,10 @@ function ThreeCardRummyPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -322,22 +344,7 @@ function ThreeCardRummyPageContent() {
           <GameFooter className={`${gameTheme.threecardrummy.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox',
-                      id: 'threecardrummy-hint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="tcr-bet-controls">
                 <ChipBetInput

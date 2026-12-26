@@ -280,6 +280,17 @@ function PokerSquaresPageContent() {
     handleReset();
   }, [handleReset, hideActionLog]);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.pokersquares')}
@@ -307,7 +318,10 @@ function PokerSquaresPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite" data-testid="ps-preview-live">
@@ -316,14 +330,7 @@ function PokerSquaresPageContent() {
           <div className="sr-only" role="status" aria-live="polite" data-testid="ps-confirmed-live">
             {confirmedAnnouncement}
           </div>
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {isPlaying && (
             <details className="px-4 pt-2">

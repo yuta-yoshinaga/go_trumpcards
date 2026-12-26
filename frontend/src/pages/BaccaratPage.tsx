@@ -441,6 +441,25 @@ function BaccaratPageContentInner({ onRevealAnnouncement }: { onRevealAnnounceme
   };
   const chipChange = state.chips - (sessionStartChips.current ?? state.chips);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox',
+              id: 'baccarat-hint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.baccarat')}
@@ -461,7 +480,10 @@ function BaccaratPageContentInner({ onRevealAnnouncement }: { onRevealAnnounceme
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -568,22 +590,7 @@ function BaccaratPageContentInner({ onRevealAnnouncement }: { onRevealAnnounceme
           <GameFooter className={`${gameTheme.baccarat.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox',
-                      id: 'baccarat-hint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="bac-bet-controls">
                 <ChipBetInput

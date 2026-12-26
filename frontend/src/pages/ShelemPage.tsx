@@ -217,6 +217,13 @@ function ShelemPageContent() {
     return t('result.tie', params);
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.shelem')}
@@ -233,7 +240,10 @@ function ShelemPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 min-h-0 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -380,10 +390,7 @@ function ShelemPageContent() {
               </div>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

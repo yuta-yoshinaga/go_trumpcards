@@ -160,6 +160,43 @@ function ContinentalRummyPageContent() {
     rank: finalPlayers.findIndex((candidate) => candidate.score === player.score) + 1,
   }));
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'continentalrummy-cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: config.cpuDifficulty,
+              options: CONTINENTAL_RUMMY_DIFFICULTY_OPTIONS.map((value) => ({
+                value,
+                label: t(`settings.difficulty.${value}`),
+              })),
+              onSelect: (value) => handleConfigChange('cpuDifficulty', value),
+              testId: 'continentalrummy-cpuDifficulty',
+            },
+            {
+              type: 'select',
+              id: 'continentalrummy-totalRounds',
+              label: t('settings.totalRounds'),
+              value: config.totalRounds,
+              options: Array.from(
+                { length: CONTINENTAL_RUMMY_MAX_ROUNDS - CONTINENTAL_RUMMY_MIN_ROUNDS + 1 },
+                (_, index) => index + CONTINENTAL_RUMMY_MIN_ROUNDS,
+              ).map((value) => ({ value, label: String(value) })),
+              onSelect: (value) => handleConfigChange('totalRounds', value),
+              testId: 'continentalrummy-totalRounds',
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.continentalrummy')}
@@ -182,7 +219,10 @@ function ContinentalRummyPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div data-testid="card-area" className={`overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -374,40 +414,7 @@ function ContinentalRummyPageContent() {
             {actionLog && <ActionLogPanel entries={actionLog} onClose={hideActionLog} />}
 
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'continentalrummy-cpuDifficulty',
-                      label: t('settings.cpuDifficulty'),
-                      value: config.cpuDifficulty,
-                      options: CONTINENTAL_RUMMY_DIFFICULTY_OPTIONS.map((value) => ({
-                        value,
-                        label: t(`settings.difficulty.${value}`),
-                      })),
-                      onSelect: (value) => handleConfigChange('cpuDifficulty', value),
-                      testId: 'continentalrummy-cpuDifficulty',
-                    },
-                    {
-                      type: 'select',
-                      id: 'continentalrummy-totalRounds',
-                      label: t('settings.totalRounds'),
-                      value: config.totalRounds,
-                      options: Array.from(
-                        { length: CONTINENTAL_RUMMY_MAX_ROUNDS - CONTINENTAL_RUMMY_MIN_ROUNDS + 1 },
-                        (_, index) => index + CONTINENTAL_RUMMY_MIN_ROUNDS,
-                      ).map((value) => ({ value, label: String(value) })),
-                      onSelect: (value) => handleConfigChange('totalRounds', value),
-                      testId: 'continentalrummy-totalRounds',
-                    },
-                    hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
             <div className="flex flex-col items-center gap-2 pb-2">

@@ -281,6 +281,26 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
       ? state.anteLevelHands - ((state.handCount - 1) % state.anteLevelHands)
       : state.anteLevelHands;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox' as const,
+              id: 'cpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc(`nav.${gameKey}`)}
@@ -323,7 +343,10 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players */}
@@ -550,23 +573,7 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'checkbox' as const,
-                    id: 'cpuMetaAI',
-                    label: t('settings.cpuMetaAI'),
-                    checked: cpuMetaAI,
-                    onToggle: setCpuMetaAI,
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Sticky footer: player hand + buttons */}
           <GameFooter

@@ -282,6 +282,17 @@ function MrsMopPageContent() {
   // 伏せ札の有無だけ ── そしてそれも配り直後から常に無い。
   const autoCompleteReady = isTableauAllFaceUp(state.tableau);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.mrsmop')}
@@ -322,7 +333,10 @@ function MrsMopPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -539,14 +553,7 @@ function MrsMopPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Footer */}
           <GameFooter className={`${gameTheme.mrsmop.footer} px-4 py-2.5`}>

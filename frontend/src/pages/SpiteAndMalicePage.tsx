@@ -286,6 +286,33 @@ function SpiteAndMalicePageContent() {
   const isHintTarget = (action: string) => hintEnabled && currentHint?.targetAction === action;
   const selectionIsHand = selection?.kind === 'hand';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[
+        {
+          items: [
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+            {
+              type: 'select' as const,
+              id: 'samCpuSpeed',
+              testId: 'sam-cpu-speed-select',
+              label: t('settings.cpuSpeed'),
+              tooltip: t('settings.cpuSpeedHelp'),
+              value: cpuSpeed,
+              options: [
+                { value: 'slow', label: t('settings.speedSlow') },
+                { value: 'normal', label: t('settings.speedNormal') },
+                { value: 'fast', label: t('settings.speedFast') },
+              ],
+              onSelect: handleSelectCpuSpeed,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.spiteandmalice')}
@@ -308,33 +335,13 @@ function SpiteAndMalicePageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  {
-                    type: 'select' as const,
-                    id: 'samCpuSpeed',
-                    testId: 'sam-cpu-speed-select',
-                    label: t('settings.cpuSpeed'),
-                    tooltip: t('settings.cpuSpeedHelp'),
-                    value: cpuSpeed,
-                    options: [
-                      { value: 'slow', label: t('settings.speedSlow') },
-                      { value: 'normal', label: t('settings.speedNormal') },
-                      { value: 'fast', label: t('settings.speedFast') },
-                    ],
-                    onSelect: handleSelectCpuSpeed,
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           {hintEnabled && currentHint ? (
             <HintTooltip reason={t(currentHint.reason)} confidence={currentHint.confidence} />
           ) : null}
