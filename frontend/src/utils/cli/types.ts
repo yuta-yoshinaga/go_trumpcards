@@ -1,3 +1,5 @@
+import type { Game } from '../../api/gameApi';
+
 /** A single entry in the CLI terminal log. */
 export interface CliLogEntry {
   /** Entry type: input (user command), output (game state), or error. */
@@ -14,7 +16,7 @@ export type CliParseResult<TArgs extends unknown[]> = { args: TArgs } | { error:
 /** Configuration for CLI mode in a specific game. */
 export interface CliGameConfig<TState, TArgs extends unknown[]> {
   /** Game identifier (e.g., 'blackjack'). */
-  gameName: string;
+  gameName: Game;
   /** Parse user input into API exec arguments or an error. */
   parseCommand: (input: string) => CliParseResult<TArgs>;
   /** Format the game state into terminal text. */

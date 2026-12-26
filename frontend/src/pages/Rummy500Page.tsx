@@ -110,7 +110,7 @@ function Rummy500PageContent() {
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('rummy500');
   const cliConfig = useMemo(
     () => ({
-      gameName: 'rummy500',
+      gameName: 'rummy500' as const,
       parseCommand: (input: string) =>
         state ? parseRummy500Command(input, state) : { error: 'Game state is not ready.' },
       formatResponse: formatRummy500State,

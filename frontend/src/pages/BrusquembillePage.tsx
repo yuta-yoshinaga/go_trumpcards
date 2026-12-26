@@ -139,7 +139,7 @@ function BrusquembillePageContent() {
 
   const cliConfig = useMemo(
     () => ({
-      gameName: 'brusquembille',
+      gameName: 'brusquembille' as const,
       parseCommand: parseBrusquembilleCommand,
       formatResponse: formatBrusquembilleState,
       helpText: BRUSQUEMBILLE_HELP,
