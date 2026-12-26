@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { karnoffelApi } from '../api/gameApi';
 import { CardImage } from '../components/CardImage';
 import { CpuAccordion } from '../components/CpuAccordion';
@@ -10,6 +10,7 @@ import { useBreakpoint, useCardDimensions } from '../hooks/useCardDimensions';
 import { useGameApi } from '../hooks/useGameApi';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { badgeWarningColors } from '../styles/badgeStyles';
 import { btnSuccess } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -66,6 +67,8 @@ type KarnoffelGame = ReturnType<typeof useKarnoffelGame>;
 type KarnoffelView = ReturnType<typeof useKarnoffelView>;
 type KarnoffelContext = GamePageContext<KarnoffelResponse, KarnoffelGame, KarnoffelView>;
 
+const KARNOFFEL_RESET_LEADING = ['reset'] as const;
+
 function isGameEnded(state: KarnoffelResponse): boolean {
   return state.phase === KarnoffelPhase.GAME_END || state.gameEndFlag;
 }
@@ -80,6 +83,18 @@ function useKarnoffelGame() {
 
   const [selected, setSelected] = useState<number | null>(null);
   const [targetHands, setTargetHands] = useState(3);
+  const config = useMemo(() => ({ targetHands }), [targetHands]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setTargetHands((current) =>
+      typeof next === 'function' ? next({ targetHands: current }).targetHands : next.targetHands,
+    );
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof karnoffelApi.exec>, typeof config>({
+    leading: KARNOFFEL_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   useMountReset(exec);
 
@@ -91,8 +106,8 @@ function useKarnoffelGame() {
 
   const handleReset = useCallback(() => {
     setSelected(null);
-    void exec('reset', { config: { targetHands } });
-  }, [exec, targetHands]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   return {
     state,
@@ -106,6 +121,8 @@ function useKarnoffelGame() {
     setTargetHands,
     handlePlay,
     handleReset,
+    resetArgs,
+    onResetArgs,
   };
 }
 
@@ -442,10 +459,12 @@ const karnoffelDefinition: GameDefinition<
   useView: useKarnoffelView,
   tutorial: KARNOFFEL_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseKarnoffelCommand,
     formatResponse: formatKarnoffelState,
     helpText: KARNOFFEL_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => {

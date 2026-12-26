@@ -469,10 +469,12 @@ const viraDefinition: GameDefinition<ViraResponse, ViraGame, Parameters<typeof v
   useView: useViraView,
   tutorial: PREFERENCE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 10 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseViraCommand,
     formatResponse: formatViraState,
     helpText: PREFERENCE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === ViraPhase.GAME_END || state.gameEndFlag;

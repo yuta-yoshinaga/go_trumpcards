@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { killeApi } from '../api/gameApi';
 import { CardImage } from '../components/CardImage';
 import { CpuAccordion } from '../components/CpuAccordion';
@@ -10,6 +10,7 @@ import { useCardDimensions } from '../hooks/useCardDimensions';
 import { useGameApi } from '../hooks/useGameApi';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { badgeWarningColors } from '../styles/badgeStyles';
 import { btnPrimary, btnSuccess, btnWarning } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -97,10 +98,22 @@ type KilleGame = ReturnType<typeof useKilleGame>;
 type KilleView = ReturnType<typeof useKilleView>;
 type KilleContext = GamePageContext<KilleResponse, KilleGame, KilleView>;
 
+const KILLE_RESET_LEADING = ['reset'] as const;
+
 function useKilleGame() {
   const { state, loading, error, exec, retry } = useGameApi(killeApi.exec);
 
   const [stake, setStake] = useState(1);
+  const config = useMemo(() => ({ stake }), [stake]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setStake((current) => (typeof next === 'function' ? next({ stake: current }).stake : next.stake));
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof killeApi.exec>, typeof config>({
+    leading: KILLE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   useMountReset(exec);
 
@@ -111,7 +124,7 @@ function useKilleGame() {
   };
 
   const handleReset = () => {
-    void exec('reset', { config: { stake } });
+    void exec(...resetArgs());
   };
 
   return {
@@ -123,6 +136,8 @@ function useKilleGame() {
     stake,
     handleStakeChange,
     handleReset,
+    resetArgs,
+    onResetArgs,
   };
 }
 
@@ -436,10 +451,12 @@ const killeDefinition: GameDefinition<KilleResponse, KilleGame, Parameters<typeo
   useView: useKilleView,
   tutorial: KILLE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 1 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseKilleCommand,
     formatResponse: formatKilleState,
     helpText: KILLE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => {

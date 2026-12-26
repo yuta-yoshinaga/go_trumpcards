@@ -3,6 +3,9 @@ import { type UnsunKarutaConfigInput, unsunKarutaApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const UNSUN_KARUTA_RESET_LEADING = ['reset'] as const;
 
 /** Default Unsun Karuta (八人メリ) configuration. */
 export const DEFAULT_UNSUN_KARUTA_CONFIG: Required<UnsunKarutaConfigInput> = {
@@ -31,7 +34,8 @@ export const UNSUN_TARGET_DEALS_OPTIONS = [1, 2, 4, 8] as const;
  */
 export function useUnsunKarutaGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<UnsunKarutaConfigInput>>(DEFAULT_UNSUN_KARUTA_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<UnsunKarutaConfigInput>>(DEFAULT_UNSUN_KARUTA_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -39,10 +43,20 @@ export function useUnsunKarutaGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(unsunKarutaApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof unsunKarutaApi.exec>,
+    Required<UnsunKarutaConfigInput>
+  >({
+    leading: UNSUN_KARUTA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Plays the selected card.
@@ -80,6 +94,8 @@ export function useUnsunKarutaGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

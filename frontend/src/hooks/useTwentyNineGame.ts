@@ -3,6 +3,9 @@ import { type TwentyNineConfigInput, twentyNineApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const TWENTY_NINE_RESET_LEADING = ['reset'] as const;
 
 /** Default Twenty-Nine (29) game configuration. */
 export const DEFAULT_TWENTY_NINE_CONFIG: Required<TwentyNineConfigInput> = {
@@ -34,7 +37,8 @@ export const TARGET_POINTS_OPTIONS = [4, 6, 8] as const;
  */
 export function useTwentyNineGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<TwentyNineConfigInput>>(DEFAULT_TWENTY_NINE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<TwentyNineConfigInput>>(DEFAULT_TWENTY_NINE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -42,10 +46,20 @@ export function useTwentyNineGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(twentyNineApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof twentyNineApi.exec>,
+    Required<TwentyNineConfigInput>
+  >({
+    leading: TWENTY_NINE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Submits a bid (0=Pass 16 20 24 28). */
   const handleBid = useCallback(
@@ -83,6 +97,8 @@ export function useTwentyNineGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,

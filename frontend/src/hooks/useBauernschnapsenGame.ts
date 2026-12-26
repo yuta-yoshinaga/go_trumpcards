@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { bauernschnapsenApi } from '../api/gameApi';
 import type { BauernschnapsenConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const BAUERNSCHNAPSEN_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Bauernschnapsen game configuration. */
 export const DEFAULT_BAUERNSCHNAPSEN_CONFIG: BauernschnapsenConfig = {
@@ -26,10 +29,18 @@ export const TARGET_SCORE_OPTIONS = [24, 36, 48] as const;
 
 /** Hook that manages Bauernschnapsen game state and player actions. */
 export function useBauernschnapsenGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: bauernschnapsenApi.exec,
     defaultConfig: DEFAULT_BAUERNSCHNAPSEN_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof bauernschnapsenApi.exec>,
+    BauernschnapsenConfig
+  >({
+    leading: BAUERNSCHNAPSEN_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleMarriage = useCallback(
@@ -58,5 +69,5 @@ export function useBauernschnapsenGame() {
     [exec],
   );
 
-  return { ...rest, exec, bauernschnapsenConfig: config, handleMarriage, handleContract };
+  return { ...rest, exec, bauernschnapsenConfig: config, resetArgs, onResetArgs, handleMarriage, handleContract };
 }

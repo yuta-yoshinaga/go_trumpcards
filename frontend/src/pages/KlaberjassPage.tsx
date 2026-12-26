@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { klaberjassApi } from '../api/gameApi';
 import { CardImage } from '../components/CardImage';
 import { GameMessageBox } from '../components/GameMessageBox';
@@ -8,6 +8,7 @@ import { useCardDimensions } from '../hooks/useCardDimensions';
 import { useGameApi } from '../hooks/useGameApi';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { badgeWarningColors } from '../styles/badgeStyles';
 import { btnPrimary, btnSuccess, btnWarning } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -96,12 +97,29 @@ type KlaberjassGame = ReturnType<typeof useKlaberjassGame>;
 type KlaberjassView = ReturnType<typeof useKlaberjassView>;
 type KlaberjassContext = GamePageContext<KlaberjassResponse, KlaberjassGame, KlaberjassView>;
 
+const KLABERJASS_RESET_LEADING = ['reset'] as const;
+
 function useKlaberjassGame() {
   const { state, loading, error, exec, retry } = useGameApi(klaberjassApi.exec);
 
   const [targetScore, setTargetScore] = useState(501);
   const [allowSchmeiss, setAllowSchmeiss] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
+  const config = useMemo(() => ({ targetScore, allowSchmeiss }), [allowSchmeiss, targetScore]);
+  const setConfig = useCallback(
+    (next: typeof config | ((current: typeof config) => typeof config)) => {
+      const updated = typeof next === 'function' ? next({ targetScore, allowSchmeiss }) : next;
+      setTargetScore(updated.targetScore);
+      setAllowSchmeiss(updated.allowSchmeiss);
+    },
+    [allowSchmeiss, targetScore],
+  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof klaberjassApi.exec>, typeof config>({
+    leading: KLABERJASS_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   useMountReset(exec);
 
@@ -124,7 +142,7 @@ function useKlaberjassGame() {
 
   const handleReset = () => {
     setSelected(null);
-    exec('reset', { config: { targetScore, allowSchmeiss } });
+    void exec(...resetArgs());
   };
 
   return {
@@ -141,6 +159,8 @@ function useKlaberjassGame() {
     handleReset,
     handleTargetChange,
     handleAllowSchmeissChange,
+    resetArgs,
+    onResetArgs,
   };
 }
 
@@ -514,10 +534,12 @@ const klaberjassDefinition: GameDefinition<
   useView: useKlaberjassView,
   tutorial: KLABERJASS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseKlaberjassCommand,
     formatResponse: formatKlaberjassState,
     helpText: KLABERJASS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => {

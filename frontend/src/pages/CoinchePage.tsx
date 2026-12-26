@@ -494,10 +494,12 @@ const coincheDefinition: GameDefinition<
   useView: useCoincheView,
   tutorial: COINCHE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseCoincheCommand,
     formatResponse: formatCoincheState,
     helpText: COINCHE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -513,14 +515,7 @@ const coincheDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void (
-      game.exec as unknown as (
-        command: string,
-        ci?: number,
-        s?: number,
-        cfg?: typeof game.coincheConfig,
-      ) => Promise<void>
-    )('reset', undefined, undefined, game.coincheConfig);
+    void game.exec(...game.resetArgs());
   },
   settingsPlacement: 'top',
   settings: ({ game, t, tc, frontendHint }) => [
