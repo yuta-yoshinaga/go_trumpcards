@@ -191,21 +191,27 @@ export function useOldMaidGame() {
     }
   }, [handleStart]);
 
+  const resetArgs = useCallback(
+    (): Parameters<typeof oldmaidApi.exec> =>
+      gameSettings
+        ? [
+            'reset',
+            undefined,
+            gameSettings.mode,
+            gameSettings.cpuPlacementStrategy,
+            undefined,
+            gameSettings.cpuMemoryAI,
+            gameSettings.cpuHesitationEnabled,
+            gameSettings.cpuMetaAI,
+          ]
+        : ['reset'],
+    [gameSettings],
+  );
+
   const handleReset = useCallback(() => {
     setSuspectPins(new Set());
-    if (gameSettings) {
-      gameExec(
-        'reset',
-        undefined,
-        gameSettings.mode,
-        gameSettings.cpuPlacementStrategy,
-        undefined,
-        gameSettings.cpuMemoryAI,
-        gameSettings.cpuHesitationEnabled,
-        gameSettings.cpuMetaAI,
-      );
-    }
-  }, [gameExec, gameSettings]);
+    if (gameSettings) gameExec(...resetArgs());
+  }, [gameExec, gameSettings, resetArgs]);
 
   const handleReorder = useCallback(
     (indices: number[]) => {
@@ -230,6 +236,7 @@ export function useOldMaidGame() {
     error,
     gameExec,
     handleStart,
+    resetArgs,
     handleReset,
     handleReorder,
     setSetupMode,

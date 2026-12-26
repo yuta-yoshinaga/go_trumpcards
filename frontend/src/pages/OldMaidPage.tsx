@@ -399,19 +399,7 @@ const oldMaidDefinition: GameDefinition<
     footerButton: 'wide',
   },
   cli: ({ frontendHint, game }) => ({
-    resetArgs: () =>
-      game.gameSettings
-        ? [
-            'reset',
-            undefined,
-            game.gameSettings.mode,
-            game.gameSettings.cpuPlacementStrategy,
-            undefined,
-            game.gameSettings.cpuMemoryAI,
-            game.gameSettings.cpuHesitationEnabled,
-            game.gameSettings.cpuMetaAI,
-          ]
-        : ['reset'],
+    resetArgs: game.resetArgs,
     parseCommand: parseOldmaidCommand,
     formatResponse: formatOldmaidState,
     helpText: OLDMAID_HELP,
