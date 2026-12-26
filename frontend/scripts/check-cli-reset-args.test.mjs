@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkPage, declaredShape, loadPage } from './check-cli-reset-args.mjs';
 
 const ROOT = process.cwd();
-const none = { pending: new Set(), noCallback: new Map() };
+const none = { pending: new Set() };
 const API = `export const xApi = { exec: (command: string, cardIndex?: number, config?: XConfig) => post(command) };`;
 const check = (name, sources, parsers = [], options = none, api = API) =>
   checkPage(name, sources, parsers, api, options);
@@ -31,7 +31,7 @@ describe('check-cli-reset-args', () => {
 
   it('fails a real page that loses either CLI property', () => {
     expect(broken('Belote', 'sources', 'resetArgs: game.resetArgs,', '')).toContain('no resetArgs');
-    expect(broken('Belote', 'sources', 'onResetArgs: game.onResetArgs,', '')).toContain('without onResetArgs');
+    expect(broken('Aluette', 'sources', 'onResetArgs: game.onResetArgs,', '')).toContain('no onResetArgs');
   });
 
   it('fails a real page whose hook puts the settings elsewhere', () => {
@@ -69,10 +69,12 @@ describe('check-cli-reset-args', () => {
     expect(check('X', ['const cli = { parseCommand };'], [], pending).errors.join()).toContain('sends no settings');
   });
 
-  it('allows a missing onResetArgs only for listed pages', () => {
+  it('needs onResetArgs only when a CLI command sends settings', () => {
     const source = wired.replace('resetArgs, onResetArgs };', 'resetArgs };');
-    expect(check('X', [source]).errors).toEqual(['resetArgs without onResetArgs']);
-    expect(check('X', [source], [], { ...none, noCallback: new Map([['X', 'reason']]) }).errors).toEqual([]);
+    expect(check('X', [source], [`return { args: ['reset'] };`]).errors).toEqual([]);
+    expect(check('X', [source], [`return { args: ['reset', undefined, { cpuDifficulty: n }] };`]).errors).toEqual([
+      'a CLI command sends settings with reset but there is no onResetArgs',
+    ]);
   });
 
   it('fails when it cannot tell where the settings go', () => {
