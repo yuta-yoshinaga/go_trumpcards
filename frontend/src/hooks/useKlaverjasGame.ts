@@ -3,6 +3,9 @@ import { type KlaverjasConfigInput, klaverjasApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const KLAVERJAS_RESET_LEADING = ['reset'] as const;
 
 /** Default Klaverjas game configuration. */
 export const DEFAULT_KLAVERJAS_CONFIG: Required<KlaverjasConfigInput> = {
@@ -30,7 +33,8 @@ export const TARGET_POINTS_OPTIONS = [1001, 1501, 2001] as const;
  */
 export function useKlaverjasGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<KlaverjasConfigInput>>(DEFAULT_KLAVERJAS_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<KlaverjasConfigInput>>(DEFAULT_KLAVERJAS_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -38,10 +42,19 @@ export function useKlaverjasGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(klaverjasApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof klaverjasApi.exec>,
+    Required<KlaverjasConfigInput>
+  >({
+    leading: KLAVERJAS_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -71,6 +84,8 @@ export function useKlaverjasGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

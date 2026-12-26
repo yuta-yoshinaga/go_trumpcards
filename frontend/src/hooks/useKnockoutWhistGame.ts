@@ -3,6 +3,9 @@ import { type KnockoutWhistConfigInput, knockoutWhistApi } from '../api/gameApi'
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const KNOCKOUT_WHIST_RESET_LEADING = ['reset'] as const;
 
 /** Default Knockout Whist game configuration (CPU difficulty only). */
 export const DEFAULT_KNOCKOUT_WHIST_CONFIG: Required<KnockoutWhistConfigInput> = {
@@ -29,7 +32,7 @@ export const CPU_DIFFICULTY_OPTIONS = [
  */
 export function useKnockoutWhistGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } =
+  const { config, setConfig, handleConfigChange } =
     useGameConfig<Required<KnockoutWhistConfigInput>>(DEFAULT_KNOCKOUT_WHIST_CONFIG);
 
   const onSuccess = useCallback(() => {
@@ -38,10 +41,19 @@ export function useKnockoutWhistGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(knockoutWhistApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof knockoutWhistApi.exec>,
+    Required<KnockoutWhistConfigInput>
+  >({
+    leading: KNOCKOUT_WHIST_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -79,6 +91,8 @@ export function useKnockoutWhistGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

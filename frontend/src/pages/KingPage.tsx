@@ -473,10 +473,12 @@ const kingDefinition: GameDefinition<KingResponse, KingGame, Parameters<typeof k
   useView: useKingView,
   tutorial: KING_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 13 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseKingCommand,
     formatResponse: formatKingState,
     helpText: KING_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === 'gameEnd' || state.gameEndFlag;

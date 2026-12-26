@@ -414,10 +414,12 @@ const napDefinition: GameDefinition<NapResponse, NapGame, Parameters<typeof napA
   useView: useNapView,
   tutorial: NAP_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseNapCommand,
     formatResponse: formatNapState,
     helpText: NAP_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === NapPhase.GAME_END || state.gameEndFlag;

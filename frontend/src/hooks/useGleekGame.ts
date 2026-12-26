@@ -3,6 +3,9 @@ import { type GleekConfigInput, gleekApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const GLEEK_RESET_LEADING = ['reset'] as const;
 
 /** Default Gleek game configuration. */
 export const DEFAULT_GLEEK_CONFIG: Required<GleekConfigInput> = {
@@ -32,7 +35,7 @@ export const TARGET_ROUNDS_OPTIONS = [3, 5, 7] as const;
  */
 export function useGleekGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<GleekConfigInput>>(DEFAULT_GLEEK_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<GleekConfigInput>>(DEFAULT_GLEEK_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +43,16 @@ export function useGleekGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(gleekApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof gleekApi.exec>, Required<GleekConfigInput>>({
+    leading: GLEEK_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Bids in the auction. `0` drops out; any other amount must be the server's
@@ -95,6 +104,8 @@ export function useGleekGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handleDiscard,
     handlePlay,

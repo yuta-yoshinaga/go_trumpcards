@@ -3,6 +3,9 @@ import { type KingConfigInput, kingApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const KING_RESET_LEADING = ['reset'] as const;
 
 /** Default King game configuration. */
 export const DEFAULT_KING_CONFIG: Required<KingConfigInput> = {
@@ -27,7 +30,7 @@ export const CPU_DIFFICULTY_OPTIONS = [
  */
 export function useKingGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<KingConfigInput>>(DEFAULT_KING_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<KingConfigInput>>(DEFAULT_KING_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -35,10 +38,16 @@ export function useKingGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(kingApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof kingApi.exec>, Required<KingConfigInput>>({
+    leading: KING_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Selects the deal's contract (0..6). For contract 6 ("King (Trump)") a trump
@@ -79,6 +88,8 @@ export function useKingGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     selectContract,
     handlePlay,
     handleNextDeal,

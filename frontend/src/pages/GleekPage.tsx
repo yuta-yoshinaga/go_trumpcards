@@ -378,10 +378,12 @@ const gleekDefinition: GameDefinition<GleekResponse, GleekGame, Parameters<typeo
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 12 },
   settingsPlacement: 'top',
   contentClassName: `pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`,
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseGleekCommand,
     formatResponse: formatGleekState,
     helpText: GLEEK_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === GleekPhase.GAME_END || state.gameEndFlag;

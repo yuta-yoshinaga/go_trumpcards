@@ -394,10 +394,12 @@ const knockoutWhistDefinition: GameDefinition<
   useView: useKnockoutWhistView,
   tutorial: KNOCKOUT_WHIST_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 7 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseKnockoutWhistCommand,
     formatResponse: formatKnockoutWhistState,
     helpText: KNOCKOUT_WHIST_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === KnockoutWhistPhase.GAME_END || state.gameEndFlag;

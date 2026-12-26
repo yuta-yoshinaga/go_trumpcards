@@ -3,6 +3,9 @@ import { type MariasConfigInput, mariasApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const MARIAS_RESET_LEADING = ['reset'] as const;
 
 /** Default Mariáš game configuration. */
 export const DEFAULT_MARIAS_CONFIG: Required<MariasConfigInput> = {
@@ -32,7 +35,7 @@ export const TARGET_POINTS_OPTIONS = [5, 10, 15] as const;
  */
 export function useMariasGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<MariasConfigInput>>(DEFAULT_MARIAS_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<MariasConfigInput>>(DEFAULT_MARIAS_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +43,18 @@ export function useMariasGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(mariasApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof mariasApi.exec>, Required<MariasConfigInput>>(
+    {
+      leading: MARIAS_RESET_LEADING,
+      config,
+      setConfig,
+      wrap: true,
+    },
+  );
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -73,6 +84,8 @@ export function useMariasGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

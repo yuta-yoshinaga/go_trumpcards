@@ -3,6 +3,9 @@ import { type NapConfigInput, napApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const NAP_RESET_LEADING = ['reset'] as const;
 
 /** Default Nap (Napoleon) game configuration. */
 export const DEFAULT_NAP_CONFIG: Required<NapConfigInput> = {
@@ -32,7 +35,7 @@ export const TARGET_POINTS_OPTIONS = [10, 20, 30] as const;
  */
 export function useNapGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<NapConfigInput>>(DEFAULT_NAP_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<NapConfigInput>>(DEFAULT_NAP_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +43,16 @@ export function useNapGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(napApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof napApi.exec>, Required<NapConfigInput>>({
+    leading: NAP_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Submits a bid (0=Pass 2=Two 3=Three 4=Four 5=Nap). */
   const handleBid = useCallback(
@@ -81,6 +90,8 @@ export function useNapGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,

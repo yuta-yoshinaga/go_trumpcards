@@ -3,6 +3,9 @@ import { type LooConfigInput, looApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const LOO_RESET_LEADING = ['reset'] as const;
 
 /** Default Loo (Lanterloo) game configuration. */
 export const DEFAULT_LOO_CONFIG: Required<LooConfigInput> = {
@@ -32,7 +35,7 @@ export const ANTE_OPTIONS = [1, 3, 5] as const;
  */
 export function useLooGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<LooConfigInput>>(DEFAULT_LOO_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<LooConfigInput>>(DEFAULT_LOO_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +43,16 @@ export function useLooGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(looApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof looApi.exec>, Required<LooConfigInput>>({
+    leading: LOO_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares the participation decision in the Decide phase (true=play, false=pass). */
   const handleDecide = useCallback(
@@ -76,6 +85,8 @@ export function useLooGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleDecide,
     handlePlay,
     handleNextDeal,

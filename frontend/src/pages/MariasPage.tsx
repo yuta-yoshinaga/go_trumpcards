@@ -378,10 +378,12 @@ const mariasDefinition: GameDefinition<MariasResponse, MariasGame, Parameters<ty
   useView: useMariasView,
   tutorial: MARIAS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 10 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseMariasCommand,
     formatResponse: formatMariasState,
     helpText: MARIAS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === MariasPhase.GAME_END || state.gameEndFlag;

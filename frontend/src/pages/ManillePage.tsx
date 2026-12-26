@@ -362,10 +362,12 @@ const manilleDefinition: GameDefinition<
   useView: useManilleView,
   tutorial: MANILLE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseManilleCommand,
     formatResponse: formatManilleState,
     helpText: MANILLE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanIdx = state.players.findIndex((p) => p.isHuman);
