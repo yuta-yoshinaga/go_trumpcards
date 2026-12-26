@@ -61,7 +61,7 @@ export interface NapoleonResponse extends BaseGameResponse {
   adjutantRevealed: boolean;
   highestBid: number;
   highestBidder: number;
-  kitty: Card[];
+  kitty?: Card[];
   gameEndFlag: boolean;
   winnerTeam: number;
   config: NapoleonConfig;

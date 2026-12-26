@@ -2,6 +2,9 @@ import { useCallback, useEffect } from 'react';
 import { baccaratbanqueApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const BACCARAT_BANQUE_RESET_LEADING = ['reset'] as const;
 
 /** Default Baccarat Banque settings. */
 export const DEFAULT_BACCARAT_BANQUE_CONFIG = { cpuDifficulty: 1, startChips: 1000, betAmount: 50 };
@@ -22,15 +25,13 @@ export function useBaccaratBanqueGame() {
   useEffect(() => {
     void game.exec('reset');
   }, [game.exec]);
-  const resetArgs = useCallback(() => ['reset', config] as Parameters<typeof baccaratbanqueApi.exec>, [config]);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof baccaratbanqueApi.exec>, typeof config>({
+    leading: BACCARAT_BANQUE_RESET_LEADING,
+    config,
+    setConfig,
+  });
   const handleResetWithConfig = useCallback(() => {
     void game.exec(...resetArgs());
   }, [game.exec, resetArgs]);
-  const onResetArgs = useCallback(
-    (args: Parameters<typeof baccaratbanqueApi.exec>) => {
-      if (args[1]) setConfig((current) => ({ ...current, ...args[1] }));
-    },
-    [setConfig],
-  );
   return { ...game, config, handleConfigChange, handleResetWithConfig, resetArgs, onResetArgs };
 }

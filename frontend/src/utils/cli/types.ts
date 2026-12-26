@@ -25,7 +25,7 @@ export interface CliGameConfig<TState, TArgs extends unknown[]> {
   helpText: string[];
   /** Arguments the GUI reset button sends, used to complete CLI reset arguments. */
   resetArgs?: () => TArgs;
-  /** Called with the merged reset arguments after the server accepts a CLI reset. */
+  /** Called with parsed CLI reset arguments after the server accepts the reset. */
   onResetArgs?: (args: TArgs) => void;
   /**
    * Answer a command locally, without calling the API. Return `null` to fall

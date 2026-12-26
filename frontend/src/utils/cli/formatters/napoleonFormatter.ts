@@ -35,7 +35,7 @@ export function formatNapoleonState(state: NapoleonResponse): string {
   }
   lines.push('----------');
 
-  if (state.kitty.length > 0 && state.phase === 2) {
+  if (state.kitty && state.kitty.length > 0 && state.phase === 2) {
     lines.push(`kitty: ${formatCardList(state.kitty)}`);
   }
 

@@ -3,6 +3,9 @@ import { type AluetteConfigInput, aluetteApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const ALUETTE_RESET_LEADING = ['reset'] as const;
 
 /** Default Aluette game configuration. */
 export const DEFAULT_ALUETTE_CONFIG: Required<AluetteConfigInput> = {
@@ -38,18 +41,18 @@ export function useAluetteGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(aluetteApi.exec, { onSuccess });
 
-  /** Resets the game, applying the current config. */
-  const resetArgs = useCallback(() => ['reset', { config }] as Parameters<typeof aluetteApi.exec>, [config]);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof aluetteApi.exec>,
+    Required<AluetteConfigInput>
+  >({
+    leading: ALUETTE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   const reset = useCallback(() => {
     void exec(...resetArgs());
   }, [exec, resetArgs]);
-  const onResetArgs = useCallback(
-    (args: Parameters<typeof aluetteApi.exec>) => {
-      const payload = args[1];
-      if (payload?.config) setConfig((current) => ({ ...current, ...payload.config }));
-    },
-    [setConfig],
-  );
 
   /** Plays the single currently-selected card. */
   const handlePlay = useCallback(() => {

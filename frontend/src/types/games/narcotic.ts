@@ -32,7 +32,7 @@ export interface NarcoticResponse extends BaseGameResponse {
   /** The most recently discarded card; absent when nothing has been discarded. */
   discardTop?: Card | null;
   /** How many times the table has been gathered and re-dealt. **Unbounded.** */
-  redealCount: number;
+  redealCount?: number;
   phase: number;
   moveCount: number;
   canUndo: boolean;

@@ -470,10 +470,7 @@ const beloteDefinition: GameDefinition<BeloteResponse, BeloteGame, Parameters<ty
     formatResponse: formatBeloteState,
     helpText: BELOTE_HELP,
     resetArgs: game.resetArgs,
-    onResetArgs: (args) => {
-      const config = args[3];
-      if (config) game.setBeloteConfig((current) => ({ ...current, ...config }));
-    },
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],

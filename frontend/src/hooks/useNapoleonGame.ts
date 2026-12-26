@@ -5,6 +5,9 @@ import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useHintRequest } from './useHintRequest';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const NAPOLEON_RESET_LEADING = ['reset', undefined, undefined, undefined, undefined, undefined, undefined] as const;
 
 /** Default Napoleon game configuration. */
 export const DEFAULT_NAPOLEON_CONFIG: NapoleonConfig = {
@@ -45,19 +48,11 @@ export function useNapoleonGame() {
   const { state, loading, error, exec: rawExec, retry } = useGameApi(napoleonApi.exec, { onSuccess });
 
   const apiExec = useCallback((...args: Parameters<typeof rawExec>) => rawExec(...args), [rawExec]);
-  const resetArgs = useCallback(
-    () =>
-      ['reset', undefined, undefined, undefined, undefined, undefined, undefined, napoleonConfig] as Parameters<
-        typeof napoleonApi.exec
-      >,
-    [napoleonConfig],
-  );
-  const onResetArgs = useCallback(
-    (args: Parameters<typeof napoleonApi.exec>) => {
-      if (args[7]) setConfig((current) => ({ ...current, ...args[7] }));
-    },
-    [setConfig],
-  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof napoleonApi.exec>, NapoleonConfig>({
+    leading: NAPOLEON_RESET_LEADING,
+    config: napoleonConfig,
+    setConfig,
+  });
 
   useEffect(() => {
     apiExec('reset', undefined, undefined, undefined, undefined, undefined, undefined, DEFAULT_NAPOLEON_CONFIG);

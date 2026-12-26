@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { beloteApi } from '../api/gameApi';
 import type { BeloteConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const BELOTE_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Belote game configuration. */
 export const DEFAULT_BELOTE_CONFIG: BeloteConfig = {
@@ -28,10 +31,11 @@ export function useBeloteGame() {
     defaultConfig: DEFAULT_BELOTE_CONFIG,
     getHint: (state) => state.hint ?? null,
   });
-  const resetArgs = useCallback(
-    () => ['reset', undefined, undefined, config] as Parameters<typeof beloteApi.exec>,
-    [config],
-  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof beloteApi.exec>, BeloteConfig>({
+    leading: BELOTE_RESET_LEADING,
+    config,
+    setConfig,
+  });
 
   const handleOrderUp = useCallback(() => {
     void (exec as unknown as (command: string) => Promise<void>)('orderup');
@@ -56,8 +60,8 @@ export function useBeloteGame() {
     ...rest,
     exec,
     beloteConfig: config,
-    setBeloteConfig: setConfig,
     resetArgs,
+    onResetArgs,
     handleOrderUp,
     handlePass,
     handleCallTrump,

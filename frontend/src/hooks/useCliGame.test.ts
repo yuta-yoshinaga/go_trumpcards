@@ -131,7 +131,7 @@ describe('useCliGame', () => {
     expect(exec).toHaveBeenCalledWith('hit');
   });
 
-  it('merges reset arguments and reports the effective arguments after dispatch', async () => {
+  it('merges reset arguments for exec and reports parsed arguments to reset config', async () => {
     const exec = vi.fn().mockResolvedValue(true);
     const onCommandSuccess = vi.fn();
     const onResetArgs = vi.fn();
@@ -154,7 +154,24 @@ describe('useCliGame', () => {
     const expected = ['reset', { config: { cpuDifficulty: 0, targetPoints: 7 } }];
     expect(exec).toHaveBeenCalledWith(...(expected as MockArgs));
     expect(onCommandSuccess).toHaveBeenCalledWith(expected);
-    expect(onResetArgs).toHaveBeenCalledWith(expected);
+    expect(onResetArgs).toHaveBeenCalledWith(['reset', { config: { cpuDifficulty: 0 } }]);
+  });
+
+  it('recognizes object-form reset commands', async () => {
+    const exec = vi.fn().mockResolvedValue(true);
+    const onResetArgs = vi.fn();
+    const parsed = [{ command: 'reset', cpuDifficulty: 2 }] as unknown as MockArgs;
+    const { result } = renderHook(() =>
+      useCliGame(
+        exec,
+        makeConfig({ resetArgs: () => ['reset', 0] as MockArgs, parseCommand: () => ({ args: parsed }), onResetArgs }),
+        null,
+        { addInput: vi.fn(), addOutput: vi.fn(), addError: vi.fn() },
+      ),
+    );
+    await act(async () => result.current.handleCommand('reset'));
+    expect(exec).toHaveBeenCalledWith({ command: 'reset', cpuDifficulty: 2 }, 0);
+    expect(onResetArgs).toHaveBeenCalledWith(parsed);
   });
 
   it.each([false, undefined])('does not call onResetArgs when reset exec returns %s', async (resultValue) => {

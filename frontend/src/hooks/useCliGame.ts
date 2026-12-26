@@ -93,14 +93,14 @@ export function useCliGame<TState, TArgs extends unknown[]>(
       }
 
       const args =
-        cfg.resetArgs && parsed.args[0] === 'reset' ? mergeResetArgs(cfg.resetArgs(), parsed.args) : parsed.args;
+        cfg.resetArgs && isResetRequest(parsed.args) ? mergeResetArgs(cfg.resetArgs(), parsed.args) : parsed.args;
 
       // Execute API call — state will be formatted in useEffect after re-render
       try {
         pendingCommandRef.current = true;
         const succeeded = await execRef.current(...args);
-        if (cfg.resetArgs && parsed.args[0] === 'reset' && succeeded === true) {
-          cfg.onResetArgs?.(args);
+        if (cfg.resetArgs && isResetRequest(parsed.args) && succeeded === true) {
+          cfg.onResetArgs?.(parsed.args);
         }
         optionsRef.current.onCommandSuccess?.(args);
       } catch (e) {
@@ -119,5 +119,16 @@ function isLogRequest(args: unknown[]): boolean {
     args.length === 1 &&
     (args[0] === 'log' ||
       (typeof args[0] === 'object' && args[0] !== null && 'command' in args[0] && args[0].command === 'log'))
+  );
+}
+
+function isResetRequest(args: unknown[]): boolean {
+  return (
+    args[0] === 'reset' ||
+    (args.length === 1 &&
+      typeof args[0] === 'object' &&
+      args[0] !== null &&
+      'command' in args[0] &&
+      args[0].command === 'reset')
   );
 }

@@ -63,6 +63,12 @@ describe('formatNapoleonState', () => {
     expect(out).not.toContain('adjutant:');
   });
 
+  it('renders the hand when the response omits kitty', () => {
+    const { kitty: _kitty, ...stateWithoutKitty } = makeState();
+    const out = formatNapoleonState(stateWithoutKitty);
+    expect(out).toContain('[0]♠A');
+  });
+
   it('renders the trump, bid and adjutant once they are decided', () => {
     const out = formatNapoleonState(makeState());
     expect(out).toContain('trump:');
