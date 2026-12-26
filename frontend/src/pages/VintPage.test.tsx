@@ -545,3 +545,24 @@ describe('VintPage', () => {
     expect(within(playArea as HTMLElement).getByText('ヒント表示')).toBeInTheDocument();
   });
 });
+
+describe('VintPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-vint', 'true');
+    localStorage.removeItem('hint_enabled_vint');
+    const view = renderWithProviders(<VintPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-vint');
+      localStorage.removeItem('hint_enabled_vint');
+    }
+  });
+});

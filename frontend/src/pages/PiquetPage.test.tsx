@@ -559,3 +559,24 @@ describe('PiquetPage', () => {
     await waitFor(() => expect(screen.getByText('次の宣言: ?')).toBeInTheDocument());
   });
 });
+
+describe('PiquetPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-piquet', 'true');
+    localStorage.removeItem('hint_enabled_piquet');
+    const view = renderWithProviders(<PiquetPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-piquet');
+      localStorage.removeItem('hint_enabled_piquet');
+    }
+  });
+});

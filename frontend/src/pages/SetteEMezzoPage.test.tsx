@@ -378,3 +378,24 @@ describe('SetteEMezzoPage stand threshold', () => {
     expect(line).not.toHaveTextContent('5.5');
   });
 });
+
+describe('SetteEMezzoPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-settemezzo', 'true');
+    localStorage.removeItem('hint_enabled_settemezzo');
+    const view = renderWithProviders(<SetteEMezzoPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-settemezzo');
+      localStorage.removeItem('hint_enabled_settemezzo');
+    }
+  });
+});

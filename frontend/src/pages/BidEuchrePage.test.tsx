@@ -523,3 +523,24 @@ describe('BidEuchrePage', () => {
     }
   });
 });
+
+describe('BidEuchrePage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-bideuchre', 'true');
+    localStorage.removeItem('hint_enabled_bideuchre');
+    const view = renderWithProviders(<BidEuchrePage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-bideuchre');
+      localStorage.removeItem('hint_enabled_bideuchre');
+    }
+  });
+});

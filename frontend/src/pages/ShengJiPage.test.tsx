@@ -732,3 +732,24 @@ describe('ShengJiPage hint', () => {
     expect(screen.getByTestId('hint-tooltip')).toBeInTheDocument();
   });
 });
+
+describe('ShengJiPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-shengji', 'true');
+    localStorage.removeItem('hint_enabled_shengji');
+    const view = renderWithProviders(<ShengJiPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-shengji');
+      localStorage.removeItem('hint_enabled_shengji');
+    }
+  });
+});

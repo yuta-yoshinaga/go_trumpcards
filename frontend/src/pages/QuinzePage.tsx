@@ -5,6 +5,7 @@ import { ActionShortcutsPanel } from '../components/ActionShortcutsPanel';
 import { CardBack } from '../components/CardImage';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
+import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
 import { GameMessageBox } from '../components/GameMessageBox';
@@ -32,6 +33,7 @@ import { formatQuinzeState } from '../utils/cli/formatters/quinzeFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 const BET_OPTIONS = [10, 50, 100, 500];
 /** Mirrors `QuinzeMinBet` / `QuinzeMaxBet` in internal/domain/Quinze.go; keep them in sync. */
@@ -181,7 +183,13 @@ function QuinzePageContent() {
       {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
 
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <SettingsPanel
+            title={tc('settings.title')}
+            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+          />
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-2 sm:px-4 lg:px-8">
