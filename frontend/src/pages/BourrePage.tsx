@@ -167,14 +167,21 @@ function BourrePageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('bourre', state);
+  const [cpuDifficulty, setCpuDifficulty] = useState(0);
+  const resetArgs = useCallback((): [ApiArgs] => [{ command: 'reset', config: { cpuDifficulty } }], [cpuDifficulty]);
+  const onResetArgs = useCallback(([args]: [ApiArgs]) => {
+    if (args.config?.cpuDifficulty !== undefined) setCpuDifficulty(args.config.cpuDifficulty);
+  }, []);
   // The module-level config cannot see `frontendHint`: hints are computed per render.
   // Layer the local answer on here rather than restructuring the shared const.
   const cliConfigWithHint = useMemo(
     () => ({
       ...cliConfig,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
+      onResetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame<BourreResponse, [ApiArgs]>(apiCall, cliConfigWithHint, state, {
     addInput,
@@ -185,7 +192,6 @@ function BourrePageContent() {
   const { cardWidth } = useCardDimensions();
 
   const [selectedCards, setSelectedCards] = useState<Set<number>>(new Set());
-  const [cpuDifficulty, setCpuDifficulty] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only reset
   useEffect(() => {
@@ -237,8 +243,8 @@ function BourrePageContent() {
     void apiCall({ command: 'next' });
   }, [apiCall]);
   const handleReset = useCallback(() => {
-    void apiCall({ command: 'reset', config: { cpuDifficulty } });
-  }, [apiCall, cpuDifficulty]);
+    void apiCall(...resetArgs());
+  }, [apiCall, resetArgs]);
 
   const handleDifficultyChange = useCallback(
     (value: number) => {

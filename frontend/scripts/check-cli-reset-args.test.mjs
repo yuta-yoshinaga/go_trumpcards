@@ -35,6 +35,52 @@ describe('check-cli-reset-args', () => {
     expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
   });
 
+  it.each(['PigsTail', 'Bourre', 'Tichu', 'SixCardGolf', 'OldMaid', 'Horse', 'BlackJack'])(
+    'checks the special reset form of %s',
+    (name) => {
+      const { sources, parsers, api } = loadPage(ROOT, name);
+      expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
+    },
+  );
+
+  it('rejects a special page left in PENDING', () => {
+    const { sources, parsers, api } = loadPage(ROOT, 'PigsTail');
+    expect(check('PigsTail', sources, parsers, { pending: new Set(['PigsTail']) }, api).errors.join()).toContain(
+      'already wired',
+    );
+  });
+
+  it('requires synchronization and every selected API for special pages', () => {
+    expect(broken('Bourre', 'sources', '      onResetArgs,', '')).toContain('onResetArgs');
+    const { sources, parsers, api } = loadPage(ROOT, 'Horse');
+    expect(check('Horse', sources, parsers, none, [api[0], undefined]).errors.join()).toContain('cannot read API');
+  });
+
+  it('rejects broken real object and positional reset arguments', () => {
+    expect(
+      broken(
+        'Bourre',
+        'sources',
+        "[{ command: 'reset', config: { cpuDifficulty } }]",
+        "[{ command: 'reset', difficulty: cpuDifficulty }]",
+      ),
+    ).toContain('config');
+    expect(
+      broken('PigsTail', 'sources', "['reset', undefined, playerCount]", "['reset', playerCount, undefined]"),
+    ).toContain('API parameter');
+    expect(
+      broken('OldMaid', 'sources', 'game.gameSettings.cpuPlacementStrategy,', 'game.gameSettings.mode,'),
+    ).toContain('API parameter');
+    expect(
+      broken(
+        'Horse',
+        'sources',
+        "['reset', { config: { seats, handsPerDiscipline } }]",
+        "['reset', { seats, handsPerDiscipline }]",
+      ),
+    ).toContain('cannot read');
+  });
+
   it('fails a real page that loses either CLI property', () => {
     expect(broken('Belote', 'sources', 'resetArgs: game.resetArgs,', '')).toContain('no resetArgs');
     expect(broken('Aluette', 'sources', 'onResetArgs: game.onResetArgs,', '')).toContain('no onResetArgs');

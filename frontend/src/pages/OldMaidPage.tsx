@@ -398,7 +398,20 @@ const oldMaidDefinition: GameDefinition<
     footerHandSize: 5,
     footerButton: 'wide',
   },
-  cli: ({ frontendHint }) => ({
+  cli: ({ frontendHint, game }) => ({
+    resetArgs: () =>
+      game.gameSettings
+        ? [
+            'reset',
+            undefined,
+            game.gameSettings.mode,
+            game.gameSettings.cpuPlacementStrategy,
+            undefined,
+            game.gameSettings.cpuMemoryAI,
+            game.gameSettings.cpuHesitationEnabled,
+            game.gameSettings.cpuMetaAI,
+          ]
+        : ['reset'],
     parseCommand: parseOldmaidCommand,
     formatResponse: formatOldmaidState,
     helpText: OLDMAID_HELP,

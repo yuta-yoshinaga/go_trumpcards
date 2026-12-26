@@ -15,7 +15,7 @@ import ts from 'typescript';
 import { assertFloor } from './lib/floor.mjs';
 
 /** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
-export const PENDING = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
+export const PENDING = new Set([]);
 
 /** These servers keep their current config when reset is called without arguments. */
 export const SERVER_KEEPS_SETTINGS = new Map([
@@ -146,6 +146,120 @@ export function declaredShape(apiText) {
   return null;
 }
 
+// These pages use object requests or multiple positional settings, so the single
+// config-slot comparison below is insufficient. Check each supplied slot against
+// the API declaration and the GUI reset call instead.
+const SPECIAL_FORMS = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
+
+function checkSpecial(name, sources, api, pending) {
+  const nodes = sources.flatMap((text) => collect(parse(text)));
+  const errors = [];
+  if (pending.has(name)) errors.push('listed as pending but already wired; remove it from PENDING');
+  const configs = nodes.filter((n) => ts.isObjectLiteralExpression(n) && property(n, 'resetArgs'));
+  const config = configs.find((n) => property(n, 'parseCommand') || n.properties.some(ts.isSpreadAssignment));
+  if (!config) return fail('none', 'the CLI config has no resetArgs');
+  const value = unwrap(property(config, 'resetArgs').initializer);
+  const declaration = nodes.find((n) => ts.isVariableDeclaration(n) && n.name.getText() === 'resetArgs');
+  const init = declaration && unwrap(declaration.initializer);
+  const callback =
+    value && ts.isArrowFunction(value) ? value : init && ts.isCallExpression(init) ? unwrap(init.arguments[0]) : null;
+  if (!callback || !ts.isArrowFunction(callback)) return fail('wired', 'cannot read resetArgs callback');
+  const arrays = collect(callback.body).filter(
+    (n) =>
+      ts.isArrayLiteralExpression(n) &&
+      (isResetLiteral(n.elements[0]) ||
+        (ts.isObjectLiteralExpression(n.elements[0]) &&
+          isResetLiteral(property(n.elements[0], 'command')?.initializer))),
+  );
+  const list = arrays.find((n) => n.elements.length > 1 || ts.isObjectLiteralExpression(n.elements[0]));
+  if (!list) return fail('wired', 'cannot read resetArgs settings');
+  const clients = Array.isArray(api) ? api : [api];
+  if (!clients.length || clients.some((text) => !text)) errors.push('cannot read API client');
+  let compared = 0;
+  for (const text of clients.filter(Boolean)) {
+    const apiNodes = collect(parse(text));
+    const exec = apiNodes.find((n) => ts.isPropertyAssignment(n) && n.name.getText() === 'exec');
+    const fn = exec && unwrap(exec.initializer);
+    if (!fn || !ts.isArrowFunction(fn)) {
+      errors.push('cannot read API exec');
+      continue;
+    }
+    const first = unwrap(list.elements[0]);
+    if (ts.isObjectLiteralExpression(first)) {
+      const param = fn.parameters[0];
+      if (
+        !property(first, 'config') ||
+        !param?.type ||
+        !ts.isTypeLiteralNode(param.type) ||
+        !param.type.members.some((m) => m.name?.getText() === 'config')
+      )
+        errors.push('object reset must put settings in config accepted by API');
+      compared++;
+    } else {
+      for (const [index, element] of [...list.elements].entries()) {
+        if (index === 0 || isUndefined(element)) continue;
+        const parameter = fn.parameters[index];
+        if (!parameter) {
+          errors.push(`API has no parameter at position ${index}`);
+          continue;
+        }
+        const arg = unwrap(element);
+        const name = parameter.name.getText();
+        if (ts.isObjectLiteralExpression(arg) && property(arg, 'config')) {
+          if (
+            !parameter.type ||
+            !ts.isTypeLiteralNode(parameter.type) ||
+            !parameter.type.members.some((m) => m.name?.getText() === 'config')
+          )
+            errors.push(`API parameter ${index} has no config`);
+        } else if (ts.isObjectLiteralExpression(arg) && /config/i.test(name)) {
+          if (!arg.properties.length) errors.push(`empty config at position ${index}`);
+        } else if (ts.isIdentifier(arg) || ts.isPropertyAccessExpression(arg)) {
+          const argName = ts.isIdentifier(arg) ? arg.text : arg.name.text;
+          if (argName !== name && !(name.toLowerCase().includes('config') && argName === 'config'))
+            errors.push(`API parameter ${index} is ${name}, resetArgs supplies ${argName}`);
+        } else errors.push(`cannot read resetArgs position ${index}`);
+        compared++;
+      }
+    }
+  }
+  const spread = nodes.some(
+    (n) =>
+      ts.isCallExpression(n) && n.arguments.some((a) => ts.isSpreadElement(a) && /\bresetArgs\(\)$/.test(a.getText())),
+  );
+  const calls = nodes.filter((n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && !inEffect(n));
+  if (!spread) {
+    const gui = calls.find(
+      (n) =>
+        n.arguments.length === list.elements.length &&
+        [...list.elements].every((e, i) => i === 0 || isUndefined(e) === isUndefined(n.arguments[i])),
+    );
+    if (!gui) errors.push('cannot match GUI reset argument positions');
+    else
+      for (const [i, element] of [...list.elements].entries()) {
+        if (!i || isUndefined(element)) continue;
+        const a = unwrap(element);
+        const b = unwrap(gui.arguments[i]);
+        const aName = ts.isPropertyAccessExpression(a) ? a.name.text : a.getText();
+        const bName = ts.isPropertyAccessExpression(b) ? b.name.text : b.getText();
+        if (aName !== bName) errors.push(`GUI reset differs at position ${i}`);
+      }
+  }
+  const parsedSettings = nodes.some(
+    (n) =>
+      ts.isObjectLiteralExpression(n) &&
+      isResetLiteral(property(n, 'command')?.initializer) &&
+      property(n, 'config') &&
+      n.parent &&
+      ts.isArrayLiteralExpression(n.parent) &&
+      n.parent.parent &&
+      ts.isPropertyAssignment(n.parent.parent) &&
+      n.parent.parent.name.getText() === 'args',
+  );
+  if (parsedSettings && !property(config, 'onResetArgs')) errors.push('CLI settings require onResetArgs');
+  return { status: 'wired', compared, errors };
+}
+
 /**
  * Check one page. `api` is the text of its API client. `sources` holds the page and its own game hook; `parsers` its command parsers.
  * @returns {{ status: 'none' | 'pending' | 'wired', compared: number, errors: string[] }}
@@ -157,6 +271,7 @@ export function checkPage(
   api,
   { pending = PENDING, serverKeepsSettings = SERVER_KEEPS_SETTINGS } = {},
 ) {
+  if (SPECIAL_FORMS.has(name)) return checkSpecial(name, sources, api, pending);
   const nodes = sources.flatMap((text) => collect(parse(text)));
   const calls = nodes.filter((n) => ts.isCallExpression(n));
   const direct = calls
@@ -308,7 +423,9 @@ export function loadPage(root, name) {
         ),
       ]
     : [];
-  const client = [page, ...hooks].map((text) => text.match(/\b(\w+)Api\.exec/)?.[1]).find(Boolean);
+  const client = [page, ...hooks]
+    .map((text) => text.match(/\b(\w+)Api\.exec/)?.[1] ?? text.match(/const runner = (\w+)Api/)?.[1])
+    .find(Boolean);
   return {
     sources: [page, ...hooks],
     parsers,

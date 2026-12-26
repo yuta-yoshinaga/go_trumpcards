@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eightGameApi, horseApi } from '../api/gameApi';
 import { TutorialProvider } from '../providers/TutorialProvider';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -24,7 +24,28 @@ beforeEach(() => {
   mockEightExec.mockResolvedValue(handState);
 });
 
+afterEach(() => {
+  localStorage.removeItem('cli-mode-horse');
+  localStorage.removeItem('cli-mode-eightgame');
+});
+
 describe('HorsePage', () => {
+  it.each(['horse', 'eightgame'] as const)('keeps %s settings on CLI reset', async (gameKey) => {
+    localStorage.removeItem(`cli-mode-${gameKey}`);
+    renderWithProviders(
+      <TutorialProvider config={{ gameName: gameKey, steps: [] }}>
+        <HorsePageContent gameKey={gameKey} />
+      </TutorialProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText('種目ごとのハンド数'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    const api = gameKey === 'horse' ? mockExec : mockEightExec;
+    api.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(api).toHaveBeenLastCalledWith('reset', { config: { seats: 4, handsPerDiscipline: 3 } }));
+  });
   it('resolves betting footer translations in Eight-Game Mix', async () => {
     mockEightExec.mockResolvedValue(
       makeHorseState({ variant: 1, tablePhase: 1, toCall: 25, smallBlind: 5, bigBlind: 10 }),

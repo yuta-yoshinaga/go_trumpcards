@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, oldmaidApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
 import * as cardDimensions from '../hooks/useCardDimensions';
@@ -77,7 +77,27 @@ async function startGame() {
   await waitFor(() => expect(screen.getAllByText('あなた').length).toBeGreaterThan(0));
 }
 
+afterEach(() => localStorage.removeItem('cli-mode-oldmaid'));
+
 describe('OldMaidPage', () => {
+  it('keeps the started game settings on CLI reset', async () => {
+    localStorage.removeItem('cli-mode-oldmaid');
+    await startGame();
+    fireEvent.click(screen.getByRole('button', { name: '設定' }));
+    fireEvent.click(screen.getByLabelText('CPU心理戦（奇数カードを端に配置）'));
+    fireEvent.click(screen.getByRole('button', { name: '適用' }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, 0, true, undefined, false, false, false),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    mockExec.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, 0, true, undefined, false, false, false),
+    );
+  });
   it('collapses the CPU row on mobile and leaves the tutorial target visible', async () => {
     vi.spyOn(cardDimensions, 'useIsMobile').mockReturnValue(true);
     await startGame();

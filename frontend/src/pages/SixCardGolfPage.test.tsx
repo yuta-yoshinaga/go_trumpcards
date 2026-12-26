@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sixcardgolfApi } from '../api/gameApi';
 import { useGameHint } from '../hooks/useGameHint';
 import i18n from '../i18n';
@@ -58,6 +58,8 @@ beforeEach(() => {
   mockExec.mockReset();
   mockExec.mockResolvedValue(makeState());
 });
+
+afterEach(() => localStorage.removeItem('cli-mode-sixcardgolf'));
 
 describe('SixCardGolfPage', () => {
   it('uses an opaque warning surface with on-accent text for the active player', async () => {
@@ -423,6 +425,22 @@ describe('SixCardGolfPage', () => {
 
   // CUI には sd/sp/sr があり 2〜4 人戦も短縮ラウンドも遊べるのに、Web には設定
   // パネルが無く常に既定 (2人・9ラウンド) で始まっていた (#5616)。
+  it('keeps selected settings on CLI reset', async () => {
+    localStorage.removeItem('cli-mode-sixcardgolf');
+    renderWithProviders(<SixCardGolfPage />);
+    fireEvent.change(await screen.findByTestId('scg-player-count'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    mockExec.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith({
+        command: 'reset',
+        config: { playerCount: 4, cpuDifficulty: 1, rounds: 9 },
+      }),
+    );
+  });
   describe('settings', () => {
     it('starts a new game with the chosen player count', async () => {
       renderWithProviders(<SixCardGolfPage />);

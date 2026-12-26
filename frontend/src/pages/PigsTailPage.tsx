@@ -93,7 +93,11 @@ function PigsTailPageContent() {
   const { state, loading, exec: execApi } = useGameApi(pigtailApi.exec);
   const [playerCount, setPlayerCount] = useState<number>(PIGTAIL_DEFAULT_PLAYER_COUNT);
   const handleDraw = useCallback(() => execApi('draw'), [execApi]);
-  const handleReset = useCallback(() => execApi('reset', undefined, playerCount), [execApi, playerCount]);
+  const resetArgs = useCallback(
+    (): Parameters<typeof pigtailApi.exec> => ['reset', undefined, playerCount],
+    [playerCount],
+  );
+  const handleReset = useCallback(() => execApi(...resetArgs()), [execApi, resetArgs]);
   const { hint, hintEnabled, setHintEnabled } = useGameHint('pigtail', state);
 
   useMountReset(execApi);
@@ -125,8 +129,9 @@ function PigsTailPageContent() {
       formatResponse: formatPigtailState,
       helpText: pigtailHelp(),
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [i18n.language, hint],
+    [i18n.language, hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
