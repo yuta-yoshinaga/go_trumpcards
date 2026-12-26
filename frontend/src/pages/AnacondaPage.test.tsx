@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { anacondaApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeAnacondaState } from '../test/stateFactories';
@@ -40,7 +40,40 @@ beforeEach(() => {
   mockExec.mockResolvedValue(passState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-anaconda'));
+
 describe('AnacondaPage', () => {
+  it('preserves GUI and CLI settings across CLI reset', async () => {
+    renderWithProviders(<AnacondaPage />);
+    const select = await screen.findByRole('combobox', { name: 'プレイヤー人数' });
+    fireEvent.change(select, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'st 20' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 20,
+      }),
+    );
+    mockExec.mockClear();
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 20,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('combobox', { name: 'ラウンド数' })).toHaveValue('20');
+  });
+
   it('shows the configured target rounds', async () => {
     for (const { targetRounds, text } of [
       { targetRounds: 4, text: 'ラウンド 1 / 4' },

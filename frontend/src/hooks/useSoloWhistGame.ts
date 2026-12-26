@@ -3,6 +3,9 @@ import { type SoloWhistConfigInput, soloWhistApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const RESET_LEADING = ['reset'] as const;
 
 /** Default Solo Whist game configuration. */
 export const DEFAULT_SOLO_WHIST_CONFIG: Required<SoloWhistConfigInput> = {
@@ -31,7 +34,8 @@ export const TARGET_POINTS_OPTIONS = [11, 21, 31] as const;
  */
 export function useSoloWhistGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SoloWhistConfigInput>>(DEFAULT_SOLO_WHIST_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<SoloWhistConfigInput>>(DEFAULT_SOLO_WHIST_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -39,10 +43,20 @@ export function useSoloWhistGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(soloWhistApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof soloWhistApi.exec>,
+    Required<SoloWhistConfigInput>
+  >({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Submits a bid (0=Pass 1=Solo 2=Misère 3=Abundance). */
   const handleBid = useCallback(
@@ -80,6 +94,8 @@ export function useSoloWhistGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,

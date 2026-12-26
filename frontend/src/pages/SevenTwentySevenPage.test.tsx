@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sevenTwentySevenApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { Card, SevenTwentySevenResponse } from '../types/card';
@@ -60,7 +60,39 @@ beforeEach(() => {
   mockExec.mockResolvedValue(baseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-seventwentyseven'));
+
 describe('SevenTwentySevenPage', () => {
+  it('preserves GUI and CLI settings across CLI reset', async () => {
+    renderWithProviders(<SevenTwentySevenPage />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'プレイヤー数' }), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'st 20' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 20,
+      }),
+    );
+    mockExec.mockClear();
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 20,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('combobox', { name: 'ラウンド数' })).toHaveValue('20');
+  });
+
   it('explains that changed settings start a new game on reset', async () => {
     renderWithProviders(<SevenTwentySevenPage />);
 

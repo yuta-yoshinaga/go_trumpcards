@@ -150,6 +150,8 @@ function SoloWhistPageContent() {
     selectedCardIndices,
     toggleCard,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,
@@ -170,8 +172,10 @@ function SoloWhistPageContent() {
       parseCommand: parseSoloWhistCommand,
       formatResponse: formatSoloWhistState,
       helpText: SOLO_WHIST_HELP,
+      resetArgs,
+      onResetArgs,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

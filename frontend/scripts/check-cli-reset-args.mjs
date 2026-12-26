@@ -16,7 +16,6 @@ import { assertFloor } from './lib/floor.mjs';
 
 /** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
 export const PENDING = new Set([
-  'Anaconda',
   'BigO',
   'BigOHiLo',
   'BlackJack',
@@ -37,12 +36,9 @@ export const PENDING = new Set([
   'PigsTail',
   'Pineapple',
   'Pishti',
-  'Preference',
   'Sakura',
-  'SevenTwentySeven',
   'Shithead',
   'SixCardGolf',
-  'SoloWhist',
   'Spider',
   'Spoons',
   'Tichu',

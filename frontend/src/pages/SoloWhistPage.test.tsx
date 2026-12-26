@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { soloWhistApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeSoloWhistState } from '../test/stateFactories';
@@ -97,7 +97,29 @@ beforeEach(() => {
   mockExec.mockResolvedValue(bidPhaseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-solowhist'));
+
 describe('SoloWhistPage', () => {
+  it('preserves GUI and CLI settings across CLI reset', async () => {
+    renderWithProviders(<SoloWhistPage />);
+    fireEvent.change(await screen.findByRole('combobox', { name: '目標ポイント' }), { target: { value: '31' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'sd 2' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetPoints: 31 } }),
+    );
+    mockExec.mockClear();
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetPoints: 31 } }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('combobox', { name: 'CPU難易度' })).toHaveValue('2');
+  });
+
   it('keeps each status item unbroken in the wrapping status row', async () => {
     renderWithProviders(<SoloWhistPage />);
     const row = await screen.findByText(/ラウンド/).then((el) => el.closest('[data-tutorial="solowhist-info"]'));

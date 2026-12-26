@@ -97,6 +97,8 @@ function SevenTwentySevenPageContent() {
     sevenTwentySevenConfig,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handleTakeCard,
     handleStand,
     handleNextRound,
@@ -115,8 +117,10 @@ function SevenTwentySevenPageContent() {
       parseCommand: parseSevenTwentySevenCommand,
       formatResponse: formatSevenTwentySevenState,
       helpText: SEVENTWENTYSEVEN_HELP,
+      resetArgs,
+      onResetArgs,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
