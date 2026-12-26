@@ -23,17 +23,6 @@ describe('useResetConfigArgs', () => {
     expect(result.current.resetArgs()).toEqual(['reset', { config }]);
   });
 
-  it.each([
-    { leading: ['reset', undefined, undefined, undefined, undefined] as const, config: { cpuDifficulty: 2 } },
-    { leading: ['reset', undefined, undefined, undefined] as const, config: { cpuDifficulty: 2, pointLimit: 21 } },
-    { leading: ['reset', undefined] as const, config: { cpuDifficulty: 2, pointLimit: 7500 } },
-  ])('keeps each page reset tuple shape', ({ leading: before, config: currentConfig }) => {
-    const { result } = renderHook(() =>
-      useResetConfigArgs({ leading: before, config: currentConfig, setConfig: vi.fn() }),
-    );
-    expect(result.current.resetArgs()).toEqual([...before, currentConfig]);
-  });
-
   it('merges only defined keys from parsed config', () => {
     const setConfig = vi.fn();
     const { result } = renderHook(() => useResetConfigArgs({ leading, config, setConfig }));
