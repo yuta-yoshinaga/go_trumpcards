@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clocksolitaireApi } from '../api/gameApi';
+import { actionLogApi, clocksolitaireApi } from '../api/gameApi';
 import { useCliMode } from '../hooks/useCliMode';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { Card, CardDesign, ClockSolitaireCard, ClockSolitaireResponse } from '../types/card';
@@ -521,25 +521,25 @@ describe('ClockSolitairePage', () => {
   });
 
   it('handles a CLI log command without treating it as undo', async () => {
+    const addOutput = vi.fn();
     mockUseCliMode.mockReturnValue({
       cliEnabled: true,
       toggleCli: vi.fn(),
       logEntries: [],
       addInput: vi.fn(),
-      addOutput: vi.fn(),
+      addOutput,
       addError: vi.fn(),
       clearLog: vi.fn(),
     });
-    mockExec
-      .mockReset()
-      .mockResolvedValueOnce(playingState)
-      .mockResolvedValueOnce({ ...playingState, stepCount: 1, canUndo: true });
+    mockExec.mockReset().mockResolvedValueOnce(playingState);
+    vi.mocked(actionLogApi.clocksolitaire).mockResolvedValueOnce({ entries: [] });
     renderWithProviders(<ClockSolitairePage />);
     const input = await screen.findByRole('textbox');
     fireEvent.change(input, { target: { value: 'log' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('log'));
+    await waitFor(() => expect(addOutput).toHaveBeenCalledWith('棋譜はありません。'));
+    expect(mockExec).not.toHaveBeenCalledWith('log');
     expect(screen.queryByText('移動を取り消しました')).not.toBeInTheDocument();
   });
 
