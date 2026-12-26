@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baseballpokerApi } from '../api/gameApi';
 import { useCliMode } from '../hooks/useCliMode';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -103,6 +103,8 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof useCliMode>);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-baseballpoker'));
+
 describe('BaseballPokerPage', () => {
   it('設定した卓の値を reset に渡す', async () => {
     mockApi.mockResolvedValue({ ...base, gameEndFlag: true });
@@ -115,6 +117,24 @@ describe('BaseballPokerPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '次のゲーム' }));
     await waitFor(() =>
       expect(mockApi).toHaveBeenLastCalledWith('reset', { config: { seats: 3, initialChips: 500, ante: 15 } }),
+    );
+  });
+
+  it('CLI の reset は GUI で選んだ卓の設定を保つ', async () => {
+    const actualCliMode = await vi.importActual<typeof import('../hooks/useCliMode')>('../hooks/useCliMode');
+    mockUseCliMode.mockImplementation(actualCliMode.useCliMode);
+    localStorage.removeItem('cli-mode-baseballpoker');
+    mockApi.mockResolvedValue(base);
+    renderWithProviders(<BaseballPokerPage />);
+    await screen.findByTestId('bb-hand');
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.change(screen.getByLabelText('席数'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockApi).toHaveBeenLastCalledWith('reset', { config: { seats: 3, initialChips: 1000, ante: 10 } }),
     );
   });
 

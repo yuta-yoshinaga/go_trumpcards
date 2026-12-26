@@ -29,7 +29,12 @@ export function useTrenteEtQuaranteGame() {
   const { config, handleConfigChange } = useGameConfig(DEFAULT_TRENTE_ET_QUARANTE_CONFIG);
 
   const { state, loading, error, exec: execApi, retry } = useGameApi(trenteetquaranteApi.exec);
-  const reset = useCallback(() => void execApi('reset', undefined, undefined, config), [execApi, config]);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof trenteetquaranteApi.exec> => ['reset', undefined, undefined, config],
+    [config],
+  );
+  const reset = useCallback(() => void execApi(...resetArgs()), [execApi, resetArgs]);
 
   const isBetPhase = state?.phase === TrenteEtQuarantePhase.BET;
   const isResultPhase = state?.phase === TrenteEtQuarantePhase.RESULT;
@@ -73,5 +78,6 @@ export function useTrenteEtQuaranteGame() {
     config,
     handleConfigChange,
     reset,
+    resetArgs,
   };
 }

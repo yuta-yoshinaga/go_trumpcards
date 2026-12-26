@@ -104,6 +104,14 @@ function RazzPageContent() {
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('razz');
   type RazzArgs = Parameters<typeof razzApi.exec>;
   const { hint, hintEnabled, setHintEnabled } = useGameHint('razz', state);
+  const [ante, setAnte] = useState(1);
+  const [tournamentMode, setTournamentMode] = useState(false);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof razzApi.exec> => ['reset', undefined, { ante, tournamentMode, cpuMetaAI }],
+    [ante, tournamentMode, cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<SevenCardStudResponse, RazzArgs> = useMemo(
     () => ({
       gameName: 'razz',
@@ -162,24 +170,24 @@ function RazzPageContent() {
         'r/reset     - Reset game',
       ],
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [phaseNames, hint],
+    [phaseNames, hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+
   // Tournament / ante config applied on the next reset (mirrors the CUI's tournament + ante options).
-  const [ante, setAnte] = useState(1);
-  const [tournamentMode, setTournamentMode] = useState(false);
+
   const turnStartRef = useRef(0);
 
   useMountReset(execApi);
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { ante, tournamentMode, cpuMetaAI });
-  }, [execApi, hideActionLog, ante, tournamentMode, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

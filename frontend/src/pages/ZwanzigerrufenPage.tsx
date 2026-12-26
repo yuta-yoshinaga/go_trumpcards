@@ -97,9 +97,14 @@ function ZwanzigerrufenPageContent() {
   // Fetch a fresh game on mount.
   useMountReset(callApi);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof zwanzigerrufenApi.exec> => ['reset', { config: { cpuDifficulty, targetDeals } }],
+    [cpuDifficulty, targetDeals],
+  );
   const resetWithConfig = useCallback(() => {
-    callApi('reset', { config: { cpuDifficulty, targetDeals } });
-  }, [callApi, cpuDifficulty, targetDeals]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('zwanzigerrufen');
   const cliConfig: CliGameConfig<ZwanzigerrufenResponse, Parameters<typeof ZwanzigerrufenApi.exec>> = useMemo(
@@ -108,8 +113,9 @@ function ZwanzigerrufenPageContent() {
       parseCommand: parseZwanzigerrufenCommand,
       formatResponse: formatZwanzigerrufenState,
       helpText: ZWANZIGERRUFEN_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

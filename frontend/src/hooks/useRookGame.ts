@@ -43,7 +43,9 @@ export function useRookGame() {
   const play = useCallback((cardIndex: number) => apiCall('play', { cardIndex }), [apiCall]);
   const nextTrick = useCallback(() => apiCall('next'), [apiCall]);
   const nextRound = useCallback(() => apiCall('nextround'), [apiCall]);
-  const reset = useCallback(() => apiCall('reset', { config }), [apiCall, config]);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof rookApi.exec> => ['reset', { config }], [config]);
+  const reset = useCallback(() => apiCall(...resetArgs()), [apiCall, resetArgs]);
 
   return {
     state,
@@ -63,5 +65,6 @@ export function useRookGame() {
     nextTrick,
     nextRound,
     reset,
+    resetArgs,
   };
 }

@@ -124,14 +124,20 @@ function GoofspielPageContent() {
   }, [revealKey, revealText]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('goofspiel');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof goofspielApi.exec> => ['reset', undefined, { playerCnt, tieRule }],
+    [playerCnt, tieRule],
+  );
   const cliConfig: CliGameConfig<GoofspielResponse, Parameters<typeof goofspielApi.exec>> = useMemo(
     () => ({
       gameName: 'goofspiel',
       parseCommand: parseGoofspielCommand,
       formatResponse: formatGoofspielState,
       helpText: GOOFSPIEL_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -139,8 +145,8 @@ function GoofspielPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { playerCnt, tieRule });
-  }, [dispatch, hideActionLog, playerCnt, tieRule]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handleBid = useCallback(
     (idx: number) => {

@@ -133,14 +133,28 @@ function GongZhuPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('gongzhu');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof gongzhuApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: gongzhuConfig.cpuDifficulty,
+        pointLimit: gongzhuConfig.pointLimit,
+      },
+    ],
+    [gongzhuConfig.cpuDifficulty, gongzhuConfig.pointLimit],
+  );
   const gongzhuCliConfig: CliGameConfig<GongZhuResponse, Parameters<typeof gongzhuApi.exec>> = useMemo(
     () => ({
       gameName: 'gongzhu',
       parseCommand: parseGongZhuCommand,
       formatResponse: formatGongZhuState,
       helpText: GONGZHU_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, gongzhuCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -184,11 +198,8 @@ function GongZhuPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void exec('reset', undefined, undefined, {
-      cpuDifficulty: gongzhuConfig.cpuDifficulty,
-      pointLimit: gongzhuConfig.pointLimit,
-    });
-  }, [exec, hideActionLog, gongzhuConfig.cpuDifficulty, gongzhuConfig.pointLimit]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
 
   const exposureSummary = useMemo(() => {
     if (!state) return '';

@@ -21,9 +21,14 @@ export function usePiquetGame() {
     gameExec('reset', undefined, undefined, DEFAULT_PIQUET_CONFIG);
   }, [gameExec]);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof piquetApi.exec> => ['reset', undefined, undefined, piquetConfig],
+    [piquetConfig],
+  );
   const handleReset = useCallback(() => {
-    gameExec('reset', undefined, undefined, piquetConfig);
-  }, [gameExec, piquetConfig]);
+    gameExec(...resetArgs());
+  }, [gameExec, resetArgs]);
 
   const handleExchangeElder = useCallback(
     (discardIndices: number[]) => {
@@ -73,5 +78,6 @@ export function usePiquetGame() {
     handleNextDeal,
     handleHint,
     retry,
+    resetArgs,
   };
 }

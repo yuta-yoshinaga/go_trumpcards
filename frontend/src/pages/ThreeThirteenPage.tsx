@@ -119,6 +119,18 @@ function ThreeThirteenPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('threethirteen', state);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof threethirteenApi.exec> => [
+      'reset',
+      undefined,
+      {
+        cpuDifficulty: threeThirteenConfig.cpuDifficulty,
+        playerCount: threeThirteenConfig.playerCount,
+      },
+    ],
+    [threeThirteenConfig.cpuDifficulty, threeThirteenConfig.playerCount],
+  );
   const cliConfig: CliGameConfig<ThreeThirteenResponse, Parameters<typeof threethirteenApi.exec>> = useMemo(
     () => ({
       gameName: 'threethirteen',
@@ -126,8 +138,9 @@ function ThreeThirteenPageContent() {
       formatResponse: formatThreeThirteenState,
       helpText: THREETHIRTEEN_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -191,11 +204,8 @@ function ThreeThirteenPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      cpuDifficulty: threeThirteenConfig.cpuDifficulty,
-      playerCount: threeThirteenConfig.playerCount,
-    });
-  }, [gameExec, hideActionLog, threeThirteenConfig.cpuDifficulty, threeThirteenConfig.playerCount]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   // Predicted post-discard deadwood, so the player can weigh a discard before
   // committing. When one card is selected we project that exact discard;

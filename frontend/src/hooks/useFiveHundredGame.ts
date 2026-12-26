@@ -54,7 +54,9 @@ export function useFiveHundredGame() {
   );
   const nextTrick = useCallback(() => apiCall('next'), [apiCall]);
   const nextRound = useCallback(() => apiCall('nextround'), [apiCall]);
-  const reset = useCallback(() => apiCall('reset', { config }), [apiCall, config]);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof fiveHundredApi.exec> => ['reset', { config }], [config]);
+  const reset = useCallback(() => apiCall(...resetArgs()), [apiCall, resetArgs]);
 
   return {
     state,
@@ -77,5 +79,6 @@ export function useFiveHundredGame() {
     nextTrick,
     nextRound,
     reset,
+    resetArgs,
   };
 }

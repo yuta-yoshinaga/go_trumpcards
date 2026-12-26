@@ -108,6 +108,7 @@ function KoiKoiPageContent() {
     callStop,
     handleNextRound,
     handleResetWithConfig,
+    resetArgs,
   } = useKoiKoiGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -186,8 +187,9 @@ function KoiKoiPageContent() {
       parseCommand: parseKoiKoiCommand,
       formatResponse: formatKoiKoiState,
       helpText: KOIKOI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

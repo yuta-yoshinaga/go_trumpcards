@@ -115,14 +115,28 @@ function MacauPageContent() {
   const { cardWidth } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('macau');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof macauApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: macauConfig.cpuDifficulty,
+        pointLimit: macauConfig.pointLimit,
+      },
+    ],
+    [macauConfig.cpuDifficulty, macauConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<MacauResponse, Parameters<typeof macauApi.exec>> = useMemo(
     () => ({
       gameName: 'macau',
       parseCommand: parseMacauCommand,
       formatResponse: formatMacauState,
       helpText: MACAU_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -136,11 +150,8 @@ function MacauPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, undefined, {
-      cpuDifficulty: macauConfig.cpuDifficulty,
-      pointLimit: macauConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, macauConfig.cpuDifficulty, macauConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   useCardKeyboardNav({
     cardCount: humanCardCountForKbd,

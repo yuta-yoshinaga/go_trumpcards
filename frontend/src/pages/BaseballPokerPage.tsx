@@ -22,6 +22,7 @@ import { useGameApi } from '../hooks/useGameApi';
 import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { btnPrimary, btnSecondary, btnSuccess, btnWarning } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
 import { gameTheme } from '../styles/gameTheme';
@@ -35,6 +36,8 @@ import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
 import { type PokerHandRank, pokerHandKey } from '../utils/pokerSquaresUtils';
 import { hintCheckboxItem } from '../utils/settingsItems';
+
+const BASEBALL_RESET_LEADING = ['reset'] as const;
 
 const BB_TUTORIAL_STEPS: TutorialStep[] = [
   { target: '[data-tutorial="bb-hand"]', messageKey: 'tutorial.hand', placement: 'top', advanceOn: 'next' },
@@ -57,6 +60,13 @@ function BaseballPokerPageContent() {
   const { cardWidth } = useCardDimensions();
   const { state, loading, error, exec: execApi, retry } = useGameApi(baseballpokerApi.exec);
 
+  const { resetArgs } = useResetConfigArgs<Parameters<typeof baseballpokerApi.exec>, BaseballConfig>({
+    leading: BASEBALL_RESET_LEADING,
+    config: tableConfig,
+    setConfig: setTableConfig,
+    wrap: true,
+  });
+
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('baseballpoker');
   const cliConfig: CliGameConfig<BaseballPokerResponse, Parameters<typeof baseballpokerApi.exec>> = useMemo(
     () => ({
@@ -64,8 +74,9 @@ function BaseballPokerPageContent() {
       parseCommand: parseBaseballPokerCommand,
       formatResponse: formatBaseballPokerState,
       helpText: BASEBALLPOKER_CLI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -478,7 +489,7 @@ function BaseballPokerPageContent() {
                 </button>
                 <GameResetButton
                   isGameEnd={gameOver}
-                  onReset={() => execApi('reset', { config: tableConfig })}
+                  onReset={() => execApi(...resetArgs())}
                   requestConfirm={requestConfirm}
                   loading={loading}
                 />

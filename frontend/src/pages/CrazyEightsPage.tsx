@@ -139,14 +139,28 @@ function CrazyEightsPageContent() {
   const isMobile = useIsMobile();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('crazyeights');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof crazyeightsApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: crazyEightsConfig.cpuDifficulty,
+        pointLimit: crazyEightsConfig.pointLimit,
+      },
+    ],
+    [crazyEightsConfig.cpuDifficulty, crazyEightsConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<CrazyEightsResponse, Parameters<typeof crazyeightsApi.exec>> = useMemo(
     () => ({
       gameName: 'crazyeights',
       parseCommand: parseCrazyeightsCommand,
       formatResponse: formatCrazyeightsState,
       helpText: CRAZYEIGHTS_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -183,11 +197,8 @@ function CrazyEightsPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, undefined, {
-      cpuDifficulty: crazyEightsConfig.cpuDifficulty,
-      pointLimit: crazyEightsConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, crazyEightsConfig.cpuDifficulty, crazyEightsConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   useCardKeyboardNav({
     cardCount: humanCardCountForKbd,

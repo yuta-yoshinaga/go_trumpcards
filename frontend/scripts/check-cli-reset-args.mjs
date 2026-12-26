@@ -2,11 +2,11 @@
 /**
  * Guard: the web CLI `reset` must keep the settings the page's own reset button sends (#12049).
  *
- * A page whose reset sends settings has to hand `resetArgs` and `onResetArgs` to its CLI
- * config, and three places have to agree on where the settings sit in the API arguments:
- * the API client, `useResetConfigArgs`, and the command parser. A disagreement raises no
- * error at runtime -- the value lands in another parameter and is ignored -- so it is
- * compared here instead.
+ * A page whose reset sends settings has to hand `resetArgs` to its CLI config, plus
+ * `onResetArgs` when a CLI command can change them. Three places have to agree on where the
+ * settings sit in the API arguments: the API client, `useResetConfigArgs`, and the command
+ * parser. A disagreement raises no error at runtime -- the value lands in another parameter
+ * and is ignored -- so it is compared here instead.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,129 +18,50 @@ import { assertFloor } from './lib/floor.mjs';
 export const PENDING = new Set([
   'AllFours',
   'Anaconda',
-  'Badugi',
-  'BaseballPoker',
-  'Basra',
-  'BeggarMyNeighbour',
   'Bhabhi',
-  'BidWhist',
   'BigO',
   'BigOHiLo',
-  'BigTwo',
   'BlackJack',
-  'Bolivia',
   'Bourre',
-  'Brusquembille',
   'Carioca',
-  'Cassino',
-  'CatchTen',
-  'Cego',
-  'Chinchon',
-  'ContinentalRummy',
   'ContractRummy',
   'Courchevel',
   'CourchevelHiLo',
-  'CrazyEights',
-  'Cribbage',
   'Cuarenta',
   'Cuckoo',
-  'Cucumber',
-  'Daifugo',
   'Desmoche',
-  'DeuceToSeven',
-  'Doubt',
-  'Dramaha',
   'Durak',
   'EgyptianRatscrew',
-  'FiftyOne',
   'FiveCardStud',
-  'FiveHundred',
-  'FollowTheQueen',
-  'GermanSolo',
-  'GoFish',
-  'GoStop',
-  'GongZhu',
-  'Goofspiel',
-  'HachiHachi',
   'Holdem',
   'Horse',
-  'IndianPoker',
-  'IndianRummy',
-  'Kaiser',
-  'Kalooki',
   'Kemps',
   'Klondike',
-  'Koenigrufen',
-  'KoiKoi',
-  'LingerLonger',
-  'Macau',
-  'Mao',
-  'Marjapussi',
-  'Marriage',
-  'Mighty',
   'MrsMop',
   'OldMaid',
   'Omaha',
   'OmahaHiLo',
-  'Omi',
   'OpenFaceChinese',
-  'PageOne',
-  'Pig',
   'PigsTail',
   'Pineapple',
-  'Piquet',
   'Pishti',
   'Pitch',
-  'Poker',
   'Preference',
-  'President',
-  'Prsi',
   'Put',
-  'Quodlibet',
-  'Ramsch',
-  'Razz',
-  'RollingStone',
-  'Rook',
   'Rummy500',
   'Sakura',
-  'SevenBridge',
-  'SevenCardStud',
   'SevenTwentySeven',
   'Shithead',
-  'ShortDeck',
   'SixCardGolf',
-  'Skat',
   'Slapjack',
-  'Snap',
   'SoloWhist',
-  'Speed',
   'Spider',
   'Spoons',
-  'StealingBundles',
-  'Tablanet',
-  'TappTarock',
-  'ThirtyOne',
-  'ThreeThirteen',
   'Tichu',
-  'TienLen',
-  'Tonk',
-  'TrenteEtQuarante',
-  'Troggu',
   'Truco',
   'TuSac',
-  'War',
-  'Whist',
   'Whitehead',
-  'Wizard',
-  'Yaniv',
-  'Zheng',
-  'Zwanzigerrufen',
   'Zwicker',
-]);
-
-/** Pages that may omit `onResetArgs`, with the reason. */
-export const NO_CALLBACK = new Map([
-  ['Poch', 'reads its settings from the server state, so there is no page state to update'],
 ]);
 
 const parse = (text) => ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -163,12 +84,13 @@ function unwrap(node) {
 }
 
 const isUndefined = (node) => ts.isIdentifier(node) && node.text === 'undefined';
+const isEmptyArray = (node) => ts.isArrayLiteralExpression(node) && node.elements.length === 0;
 const isResetLiteral = (node) => node !== undefined && ts.isStringLiteral(node) && node.text === 'reset';
 const property = (object, name) => object.properties.find((p) => p.name?.getText() === name);
 
 /** Where the settings sit in a reset argument list, or null when it carries none. */
 function shapeOf(args) {
-  const index = args.findIndex((arg, i) => i > 0 && !isUndefined(arg));
+  const index = args.findIndex((arg, i) => i > 0 && !isUndefined(arg) && !isEmptyArray(arg));
   if (index < 0) return null;
   const value = unwrap(args[index]);
   return { index, wrap: ts.isObjectLiteralExpression(value) && property(value, 'config') !== undefined };
@@ -183,7 +105,7 @@ function inEffect(node) {
   return false;
 }
 
-/** Reads the argument shape the CLI merges into: from the shared hook, or from an inline function. */
+/** Reads the argument shape the CLI merges into: from the shared hook, or from the function itself. */
 function wiredShape(nodes, resetArgsProperty) {
   const hook = nodes.find((n) => ts.isCallExpression(n) && n.expression.getText() === 'useResetConfigArgs');
   if (hook) {
@@ -194,7 +116,12 @@ function wiredShape(nodes, resetArgsProperty) {
     if (!list || !ts.isArrayLiteralExpression(list)) return null;
     return { index: list.elements.length, wrap: property(options, 'wrap')?.initializer?.getText() === 'true' };
   }
-  const inline = unwrap(resetArgsProperty.initializer);
+  let inline = unwrap(resetArgsProperty.initializer);
+  if (!inline || !ts.isArrowFunction(inline)) {
+    const declaration = nodes.find((n) => ts.isVariableDeclaration(n) && n.name.getText() === 'resetArgs');
+    const memo = unwrap(declaration?.initializer);
+    inline = memo && ts.isCallExpression(memo) ? unwrap(memo.arguments[0]) : undefined;
+  }
   const list = inline && ts.isArrowFunction(inline) ? unwrap(inline.body) : undefined;
   return list && ts.isArrayLiteralExpression(list) ? shapeOf([...list.elements]) : null;
 }
@@ -233,7 +160,7 @@ export function declaredShape(apiText) {
  * Check one page. `api` is the text of its API client. `sources` holds the page and its own game hook; `parsers` its command parsers.
  * @returns {{ status: 'none' | 'pending' | 'wired', compared: number, errors: string[] }}
  */
-export function checkPage(name, sources, parsers, api, { pending = PENDING, noCallback = NO_CALLBACK } = {}) {
+export function checkPage(name, sources, parsers, api, { pending = PENDING } = {}) {
   const nodes = sources.flatMap((text) => collect(parse(text)));
   const calls = nodes.filter((n) => ts.isCallExpression(n));
   const direct = calls
@@ -268,7 +195,6 @@ export function checkPage(name, sources, parsers, api, { pending = PENDING, noCa
   const errors = [];
   if (isPending) errors.push('listed as pending but already wired; remove it from PENDING');
   if (!sends) errors.push('the CLI config has resetArgs but no reset in the page sends settings');
-  if (!property(cli, 'onResetArgs') && !noCallback.has(name)) errors.push('resetArgs without onResetArgs');
   const shape = wiredShape(nodes, property(cli, 'resetArgs'));
   if (!shape)
     return { status: 'wired', compared: 0, errors: [...errors, 'cannot tell where resetArgs puts the settings'] };
@@ -277,6 +203,9 @@ export function checkPage(name, sources, parsers, api, { pending = PENDING, noCa
     .filter((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]))
     .map((n) => shapeOf([...n.elements]))
     .filter(Boolean);
+  // Only a parser that sends settings needs the way back to the page's own controls.
+  if (parsed.length > 0 && !property(cli, 'onResetArgs'))
+    errors.push('a CLI command sends settings with reset but there is no onResetArgs');
   const declared = api ? declaredShape(api) : null;
   if (!declared) errors.push('cannot tell where the API client takes the settings');
   for (const [who, shapes] of [
@@ -340,8 +269,7 @@ if (import.meta.main) {
   const counts = { none: [], pending: [], wired: [] };
   let compared = 0;
   const errors = [];
-  for (const name of [...PENDING, ...NO_CALLBACK.keys()])
-    if (!names.includes(name)) errors.push(`${name}: listed in this script but has no page`);
+  for (const name of PENDING) if (!names.includes(name)) errors.push(`${name}: listed in this script but has no page`);
   for (const name of names) {
     const { sources, parsers, api } = loadPage(root, name);
     if (!sources[0].includes('parseCommand')) continue;

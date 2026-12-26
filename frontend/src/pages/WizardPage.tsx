@@ -145,14 +145,27 @@ function WizardPageContent() {
   const { cardWidth, isMobile } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('wizard');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof wizardApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: wizardConfig.cpuDifficulty,
+      },
+    ],
+    [wizardConfig.cpuDifficulty],
+  );
   const cliConfig: CliGameConfig<WizardResponse, Parameters<typeof wizardApi.exec>> = useMemo(
     () => ({
       gameName: 'wizard',
       parseCommand: parseWizardCommand,
       formatResponse: formatWizardState,
       helpText: WIZARD_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const [trickAnnouncement, setTrickAnnouncement] = useState('');
@@ -225,10 +238,8 @@ function WizardPageContent() {
   const gameAction = exec;
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameAction('reset', undefined, undefined, {
-      cpuDifficulty: wizardConfig.cpuDifficulty,
-    });
-  }, [gameAction, hideActionLog, wizardConfig.cpuDifficulty]);
+    void gameAction(...resetArgs());
+  }, [gameAction, hideActionLog, resetArgs]);
 
   if (!state)
     return <GameSkeleton gameKey="wizard" layout={{ kind: 'trick-taking', trickArea: true, footerHandSize: 5 }} />;

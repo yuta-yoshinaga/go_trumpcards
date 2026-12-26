@@ -117,6 +117,18 @@ function BoliviaPageContent() {
   const groupedIndices = new Set(meldGroups.flat());
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('bolivia');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof boliviaApi.exec> => [
+      'reset',
+      undefined,
+      {
+        cpuDifficulty: boliviaConfig.cpuDifficulty,
+        pointLimit: boliviaConfig.pointLimit,
+      },
+    ],
+    [boliviaConfig.cpuDifficulty, boliviaConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<BoliviaResponse, Parameters<typeof boliviaApi.exec>> = useMemo(
     () => ({
       gameName: 'bolivia',
@@ -124,8 +136,9 @@ function BoliviaPageContent() {
       formatResponse: formatBoliviaState,
       helpText: BOLIVIA_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -181,11 +194,8 @@ function BoliviaPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      cpuDifficulty: boliviaConfig.cpuDifficulty,
-      pointLimit: boliviaConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, boliviaConfig.cpuDifficulty, boliviaConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
   const isHumanTurn =
     (isDrawPhase || isMeldPhase || isDiscardPhase) && state?.players[state.currentPlayerIdx]?.isHuman === true;
 

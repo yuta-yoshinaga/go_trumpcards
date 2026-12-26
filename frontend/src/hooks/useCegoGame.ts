@@ -40,10 +40,12 @@ export function useCegoGame() {
   const { state, loading, error, exec, retry } = useGameApi(cegoApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof cegoApi.exec> => ['reset', { config }], [config]);
   const reset = useCallback(() => {
     if (!Number.isInteger(config.targetDeals) || config.targetDeals < 1) return;
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, config, resetArgs]);
 
   /** Declares the play bid in the Bid phase. */
   const handleBid = useCallback(() => {
@@ -104,5 +106,6 @@ export function useCegoGame() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   };
 }

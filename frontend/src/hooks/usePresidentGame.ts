@@ -133,10 +133,15 @@ export function usePresidentGame() {
     callApi('play', []);
   }, [callApi]);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof presidentApi.exec> => ['reset', undefined, configInput],
+    [configInput],
+  );
   const handleResetWithConfig = useCallback(() => {
     setHasPendingConfigChanges(false);
-    callApi('reset', undefined, configInput);
-  }, [callApi, configInput]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   return {
     state: displayState,
@@ -153,5 +158,6 @@ export function usePresidentGame() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   };
 }

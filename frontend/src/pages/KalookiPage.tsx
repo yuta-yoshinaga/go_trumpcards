@@ -174,6 +174,20 @@ function KalookiPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('kalooki', state);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof kalookiApi.exec> => [
+      'reset',
+      {
+        config: {
+          cpuDifficulty: config.cpuDifficulty,
+          playerCount: config.playerCount,
+          openingThreshold: config.openingThreshold,
+        },
+      },
+    ],
+    [config.cpuDifficulty, config.playerCount, config.openingThreshold],
+  );
   const cliConfig: CliGameConfig<KalookiResponse, Parameters<typeof kalookiApi.exec>> = useMemo(
     () => ({
       gameName: 'kalooki',
@@ -181,8 +195,9 @@ function KalookiPageContent() {
       formatResponse: formatKalookiState,
       helpText: KALOOKI_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -250,15 +265,9 @@ function KalookiPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', {
-      config: {
-        cpuDifficulty: config.cpuDifficulty,
-        playerCount: config.playerCount,
-        openingThreshold: config.openingThreshold,
-      },
-    });
+    void execApi(...resetArgs());
     clearSelection();
-  }, [execApi, hideActionLog, config, clearSelection]);
+  }, [execApi, hideActionLog, clearSelection, resetArgs]);
 
   const phaseName = useMemo(() => {
     if (!state) return '';

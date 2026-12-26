@@ -121,6 +121,12 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
   type ScsArgs = Parameters<typeof followTheQueenApi.exec>;
   const { hint, hintEnabled, setHintEnabled } = useGameHint(gameKey, state);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof followTheQueenApi.exec> => ['reset', undefined, { cpuMetaAI }],
+    [cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<FollowTheQueenResponse, ScsArgs> = useMemo(
     () => ({
       gameName: gameKey,
@@ -179,21 +185,22 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         'r/reset     - Reset game',
       ],
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [phaseNames, gameKey, hint],
+    [phaseNames, gameKey, hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+
   const turnStartRef = useRef(0);
 
   useMountReset(execApi);
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { cpuMetaAI });
-  }, [execApi, hideActionLog, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

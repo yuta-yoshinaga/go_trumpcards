@@ -67,6 +67,7 @@ function GoStopPageContent() {
     callStop,
     handleNextRound,
     handleResetWithConfig,
+    resetArgs,
   } = useGoStopGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -84,8 +85,9 @@ function GoStopPageContent() {
       parseCommand: parseGoStopCommand,
       formatResponse: formatGoStopState,
       helpText: GOSTOP_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

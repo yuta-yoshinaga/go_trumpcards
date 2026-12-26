@@ -169,14 +169,36 @@ function MightyPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('mighty');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof mightyApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: mightyConfig.cpuDifficulty,
+        pointLimit: mightyConfig.pointLimit,
+        minBid: mightyConfig.minBid,
+        noTrumpExtra: mightyConfig.noTrumpExtra,
+      },
+    ],
+    [mightyConfig.cpuDifficulty, mightyConfig.pointLimit, mightyConfig.minBid, mightyConfig.noTrumpExtra],
+  );
   const cliConfig: CliGameConfig<MightyResponse, Parameters<typeof mightyApi.exec>> = useMemo(
     () => ({
       gameName: 'mighty',
       parseCommand: parseMightyCommand,
       formatResponse: formatMightyState,
       helpText: MIGHTY_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(apiCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -200,20 +222,8 @@ function MightyPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void apiCall('reset', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, {
-      cpuDifficulty: mightyConfig.cpuDifficulty,
-      pointLimit: mightyConfig.pointLimit,
-      minBid: mightyConfig.minBid,
-      noTrumpExtra: mightyConfig.noTrumpExtra,
-    });
-  }, [
-    apiCall,
-    hideActionLog,
-    mightyConfig.cpuDifficulty,
-    mightyConfig.pointLimit,
-    mightyConfig.minBid,
-    mightyConfig.noTrumpExtra,
-  ]);
+    void apiCall(...resetArgs());
+  }, [apiCall, hideActionLog, resetArgs]);
 
   if (!state)
     return (

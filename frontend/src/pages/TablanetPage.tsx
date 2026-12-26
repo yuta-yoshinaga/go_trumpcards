@@ -85,6 +85,7 @@ function TablanetPageContent() {
     playCard,
     handleNextGame,
     handleResetWithConfig,
+    resetArgs,
   } = useTablanetGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -149,8 +150,9 @@ function TablanetPageContent() {
       parseCommand: parseTablanetCommand,
       formatResponse: formatTablanetState,
       helpText: TABLANET_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

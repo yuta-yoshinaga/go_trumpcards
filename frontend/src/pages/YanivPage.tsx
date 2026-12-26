@@ -90,10 +90,15 @@ function YanivPageContent() {
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('yaniv', state);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof yanivApi.exec> => ['reset', { config: { cpuDifficulty, scoreLimit } }],
+    [cpuDifficulty, scoreLimit],
+  );
   const handleReset = useCallback(() => {
     setSelected([]);
-    return execApi('reset', { config: { cpuDifficulty, scoreLimit } });
-  }, [execApi, cpuDifficulty, scoreLimit]);
+    return execApi(...resetArgs());
+  }, [execApi, resetArgs]);
 
   const handleDrawStock = useCallback(() => execApi('drawstock'), [execApi]);
   const handleDrawPickup = useCallback((end: number) => execApi('drawpickup', { end }), [execApi]);
@@ -162,8 +167,9 @@ function YanivPageContent() {
         'l / log          - Show action log',
       ],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

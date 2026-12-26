@@ -178,10 +178,15 @@ function BeggarMyNeighbourPageContent() {
       // Persistence is best-effort; ignore storage failures.
     }
   }, []);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof beggarmyneighbourApi.exec> => ['reset', { maxRounds }],
+    [maxRounds],
+  );
   const handleReset = useCallback(() => {
     setAutoPlaying(false);
-    return execApi('reset', { maxRounds });
-  }, [execApi, maxRounds]);
+    return execApi(...resetArgs());
+  }, [execApi, resetArgs]);
 
   // Latest state/speed read from a self-scheduling autoplay loop without
   // re-subscribing the effect on every render.
@@ -226,8 +231,9 @@ function BeggarMyNeighbourPageContent() {
       formatResponse: formatBeggarMyNeighbourState,
       helpText: BEGGARMYNEIGHBOUR_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

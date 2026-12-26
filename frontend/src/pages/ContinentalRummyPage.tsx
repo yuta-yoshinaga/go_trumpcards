@@ -79,6 +79,7 @@ function ContinentalRummyPageContent() {
     config,
     handleConfigChange,
     handleResetWithConfig,
+    resetArgs,
   } = useContinentalRummyGame();
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('continentalrummy');
@@ -88,8 +89,9 @@ function ContinentalRummyPageContent() {
       parseCommand: parseContinentalRummyCommand,
       formatResponse: formatContinentalRummyState,
       helpText: CONTINENTALRUMMY_CLI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

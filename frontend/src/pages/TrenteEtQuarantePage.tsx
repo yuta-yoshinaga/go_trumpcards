@@ -99,6 +99,7 @@ function TrenteEtQuarantePageContent() {
     config,
     handleConfigChange,
     reset,
+    resetArgs,
   } = useTrenteEtQuaranteGame();
 
   // Merge the locally selected bet into the state so the hint reflects the pending choice.
@@ -112,8 +113,9 @@ function TrenteEtQuarantePageContent() {
       parseCommand: parseTrenteEtQuaranteCommand,
       formatResponse: formatTrenteEtQuaranteState,
       helpText: TRENTEETQUARANTE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

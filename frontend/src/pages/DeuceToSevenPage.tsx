@@ -94,20 +94,27 @@ function DeuceToSevenPageContent() {
   const execAction = gameHook.exec;
   const { hint, hintEnabled, setHintEnabled } = useGameHint('deucetoseven', state);
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('deucetoseven');
+  const [bettingLimit, setBettingLimit] = useState(0);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof deuceToSevenApi.exec> => ['reset', undefined, undefined, { bettingLimit, cpuMetaAI }],
+    [bettingLimit, cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<DeuceToSevenResponse, Parameters<typeof deuceToSevenApi.exec>> = useMemo(
     () => ({
       gameName: 'deucetoseven',
       parseCommand: parseDeuceToSevenCommand,
       formatResponse: formatDeuceToSevenState,
       helpText: DEUCE_TO_SEVEN_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execAction, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(10);
-  const [bettingLimit, setBettingLimit] = useState(0);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+
   const turnStartRef = useRef(0);
   const previousCpuExchangeCountRef = useRef(0);
   const [cpuExchangeAnnouncement, setCpuExchangeAnnouncement] = useState('');
@@ -217,8 +224,8 @@ function DeuceToSevenPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    execAction('reset', undefined, undefined, { bettingLimit, cpuMetaAI });
-  }, [execAction, hideActionLog, bettingLimit, cpuMetaAI]);
+    execAction(...resetArgs());
+  }, [execAction, hideActionLog, resetArgs]);
 
   if (!state)
     return (

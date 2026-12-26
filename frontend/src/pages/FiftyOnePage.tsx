@@ -23,6 +23,7 @@ import { useGameApi } from '../hooks/useGameApi';
 import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { gameTheme } from '../styles/gameTheme';
 import type { FiftyOneResponse } from '../types/card';
@@ -33,6 +34,8 @@ import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig, CliParseResult } from '../utils/cli/types';
 import { FIFTY_ONE_MAX_SCORE, fiftyOneSuitScores } from '../utils/fiftyOneSuitScores';
 import { hintCheckboxItem } from '../utils/settingsItems';
+
+const FIFTY_ONE_RESET_LEADING = ['reset'] as const;
 
 type FiftyOneArgs = Parameters<typeof fiftyoneApi.exec>;
 
@@ -94,7 +97,19 @@ function FiftyOnePageContent() {
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('fiftyone', state);
 
-  const handleReset = useCallback(() => execApi('reset', { config: { cpuDifficulty } }), [execApi, cpuDifficulty]);
+  const config = useMemo(() => ({ cpuDifficulty }), [cpuDifficulty]);
+  const setConfig = useCallback<React.Dispatch<React.SetStateAction<typeof config>>>((update) => {
+    setCpuDifficulty(
+      (current) => (typeof update === 'function' ? update({ cpuDifficulty: current }) : update).cpuDifficulty,
+    );
+  }, []);
+  const { resetArgs } = useResetConfigArgs<FiftyOneArgs, typeof config>({
+    leading: FIFTY_ONE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+  const handleReset = useCallback(() => execApi(...resetArgs()), [execApi, resetArgs]);
 
   const handleExchange = useCallback(() => {
     if (selectedHandIdx !== null && selectedTableIdx !== null) {
@@ -131,6 +146,7 @@ function FiftyOnePageContent() {
   const cliConfig: CliGameConfig<FiftyOneResponse, FiftyOneArgs> = useMemo(
     () => ({
       gameName: 'fiftyone',
+      resetArgs,
       parseCommand: (input: string): CliParseResult<FiftyOneArgs> => {
         const parts = input.trim().toLowerCase().split(/\s+/);
         const cmd = parts[0];
@@ -180,7 +196,7 @@ function FiftyOnePageContent() {
         return null;
       }),
     }),
-    [frontendHint, t],
+    [frontendHint, t, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

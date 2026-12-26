@@ -107,6 +107,11 @@ function PrsiPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('prsi');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof prsiApi.exec> => ['reset', undefined, { cpuDifficulty: prsiConfig.cpuDifficulty }],
+    [prsiConfig.cpuDifficulty],
+  );
   const cliConfig: CliGameConfig<PrsiResponse, Parameters<typeof prsiApi.exec>> = useMemo(
     () => ({
       gameName: 'prsi',
@@ -114,8 +119,9 @@ function PrsiPageContent() {
       formatResponse: formatPrsiState,
       helpText: PRSI_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -129,8 +135,8 @@ function PrsiPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, { cpuDifficulty: prsiConfig.cpuDifficulty });
-  }, [gameExec, hideActionLog, prsiConfig.cpuDifficulty]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   useCardKeyboardNav({
     cardCount: humanCardCountForKbd,

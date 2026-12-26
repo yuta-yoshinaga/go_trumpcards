@@ -181,6 +181,19 @@ function MaoPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('mao', state);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof maoApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: maoConfig.cpuDifficulty,
+        pointLimit: maoConfig.pointLimit,
+      },
+    ],
+    [maoConfig.cpuDifficulty, maoConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<MaoResponse, Parameters<typeof maoApi.exec>> = useMemo(
     () => ({
       gameName: 'mao',
@@ -188,8 +201,9 @@ function MaoPageContent() {
       formatResponse: formatMaoState,
       helpText: MAO_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -230,11 +244,8 @@ function MaoPageContent() {
     setWordInput('');
     setSayWordHistory([]);
     pendingWordRef.current = null;
-    void gameExec('reset', undefined, undefined, {
-      cpuDifficulty: maoConfig.cpuDifficulty,
-      pointLimit: maoConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, maoConfig.cpuDifficulty, maoConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   const handleNextRoundWithHistory = useCallback(() => {
     setSayWordHistory([]);

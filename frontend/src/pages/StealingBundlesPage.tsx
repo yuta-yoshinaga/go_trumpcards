@@ -99,14 +99,20 @@ function StealingBundlesPageContent() {
   }, [state, t]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('stealingbundles');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof stealingbundlesApi.exec> => ['reset', undefined, undefined, { playerCnt }],
+    [playerCnt],
+  );
   const cliConfig: CliGameConfig<StealingBundlesResponse, Parameters<typeof stealingbundlesApi.exec>> = useMemo(
     () => ({
       gameName: 'stealingbundles',
       parseCommand: parseStealingBundlesCommand,
       formatResponse: formatStealingBundlesState,
       helpText: STEALINGBUNDLES_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -116,8 +122,8 @@ function StealingBundlesPageContent() {
     hideActionLog();
     setSelected(null);
     resetPending.current = true;
-    void dispatch('reset', undefined, undefined, { playerCnt });
-  }, [dispatch, hideActionLog, playerCnt]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handleTake = useCallback(
     (idx: number) => {

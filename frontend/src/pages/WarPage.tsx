@@ -170,10 +170,12 @@ function WarPageContent() {
     },
     [autoPlaySpeed, t],
   );
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof warApi.exec> => ['reset', { maxRounds }], [maxRounds]);
   const handleReset = useCallback(() => {
     setAutoPlaying(false);
-    return execApi('reset', { maxRounds });
-  }, [execApi, maxRounds]);
+    return execApi(...resetArgs());
+  }, [execApi, resetArgs]);
 
   // Play a card-resolution SFX each time a battle settles (RESOLVED) and a
   // tension cue when a tie triggers a war (WAR_BURY). Tracks the previous phase
@@ -261,8 +263,9 @@ function WarPageContent() {
         'l/log      - Show action log',
       ],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

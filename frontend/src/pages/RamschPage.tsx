@@ -94,8 +94,9 @@ function RamschPageContent() {
       parseCommand: parseRamschCommand,
       formatResponse: formatRamschState,
       helpText: RAMSCH_HELP,
+      resetArgs: ramschGame.resetArgs,
     }),
-    [],
+    [ramschGame.resetArgs],
   );
   const { handleCommand } = useCliGame(ramschGame.dispatch, cliConfig, state, {
     addInput: cliMode.addInput,

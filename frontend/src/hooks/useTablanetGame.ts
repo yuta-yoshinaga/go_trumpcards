@@ -76,9 +76,14 @@ export function useTablanetGame() {
   }, [callApi]);
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof tablanetApi.exec> => ['reset', { config: configInput }],
+    [configInput],
+  );
   const handleResetWithConfig = useCallback(() => {
-    callApi('reset', { config: configInput });
-  }, [callApi, configInput]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   return {
     state,
@@ -96,5 +101,6 @@ export function useTablanetGame() {
     playCard,
     handleNextGame,
     handleResetWithConfig,
+    resetArgs,
   };
 }

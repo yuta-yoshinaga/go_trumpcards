@@ -38,9 +38,14 @@ export function useRamschGame() {
   const { state, loading, error, exec: dispatch, retry } = useGameApi(ramschApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config (CPU difficulty, target score). */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof ramschApi.exec> => ['reset', { config: ramschConfig }],
+    [ramschConfig],
+  );
   const reset = useCallback(() => {
-    dispatch('reset', { config: ramschConfig });
-  }, [dispatch, ramschConfig]);
+    dispatch(...resetArgs());
+  }, [dispatch, resetArgs]);
 
   // Fetch a fresh game on mount using the initial (default) config.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run reset once on mount with the initial config.
@@ -88,5 +93,6 @@ export function useRamschGame() {
     handleNextRound,
     handleHint,
     retry,
+    resetArgs,
   };
 }

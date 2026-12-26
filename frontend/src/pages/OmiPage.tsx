@@ -133,14 +133,28 @@ function OmiPageContent() {
   const { cardWidth, isMobile, solitaireMinColWidth } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('omi');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof omiApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: omiConfig.cpuDifficulty,
+        pointLimit: omiConfig.pointLimit,
+      },
+    ],
+    [omiConfig.cpuDifficulty, omiConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<OmiResponse, Parameters<typeof omiApi.exec>> = useMemo(
     () => ({
       gameName: 'omi',
       parseCommand: parseOmiCommand,
       formatResponse: formatOmiState,
       helpText: OMI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(apiExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const [trickAnnouncement, setTrickAnnouncement] = useState('');
@@ -210,11 +224,8 @@ function OmiPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void apiExec('reset', undefined, undefined, {
-      cpuDifficulty: omiConfig.cpuDifficulty,
-      pointLimit: omiConfig.pointLimit,
-    });
-  }, [apiExec, hideActionLog, omiConfig.cpuDifficulty, omiConfig.pointLimit]);
+    void apiExec(...resetArgs());
+  }, [apiExec, hideActionLog, resetArgs]);
 
   if (!state)
     return <GameSkeleton gameKey="omi" layout={{ kind: 'trick-taking', trickArea: true, footerHandSize: 8 }} />;

@@ -106,14 +106,20 @@ function RollingStonePageContent() {
   }, [state, t]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('rollingstone');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof rollingstoneApi.exec> => ['reset', undefined, { playerCnt }],
+    [playerCnt],
+  );
   const cliConfig: CliGameConfig<RollingStoneResponse, Parameters<typeof rollingstoneApi.exec>> = useMemo(
     () => ({
       gameName: 'rollingstone',
       parseCommand: parseRollingStoneCommand,
       formatResponse: formatRollingStoneState,
       helpText: ROLLINGSTONE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -121,8 +127,8 @@ function RollingStonePageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { playerCnt });
-  }, [dispatch, hideActionLog, playerCnt]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback(
     (idx: number) => {

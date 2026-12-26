@@ -43,9 +43,11 @@ export function useKoenigrufenGame() {
   const { state, loading, error, exec, retry } = useGameApi(koenigrufenApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof koenigrufenApi.exec> => ['reset', { config }], [config]);
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares the Rufer contract in the Bid phase. */
   const handleBid = useCallback(() => {
@@ -106,5 +108,6 @@ export function useKoenigrufenGame() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   };
 }

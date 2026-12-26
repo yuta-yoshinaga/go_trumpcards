@@ -107,6 +107,7 @@ function MarjapussiPageContent() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   } = useMarjapussiGame();
 
   // Fetch a fresh game on mount.
@@ -123,8 +124,9 @@ function MarjapussiPageContent() {
       parseCommand: parseMarjapussiCommand,
       formatResponse: formatMarjapussiState,
       helpText: MARJAPUSSI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, marjapussiCliConfig, state, { addInput, addOutput, addError, clearLog });
 

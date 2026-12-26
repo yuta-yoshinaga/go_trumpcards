@@ -105,6 +105,7 @@ function QuodlibetPageContent() {
     handlePlay,
     handlePass,
     handleNextDeal,
+    resetArgs,
   } = useQuodlibetGame();
 
   const [hoveredContract, setHoveredContract] = useState<string | null>(null);
@@ -123,8 +124,9 @@ function QuodlibetPageContent() {
       parseCommand: parseQuodlibetCommand,
       formatResponse: formatQuodlibetState,
       helpText: QUODLIBET_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

@@ -130,9 +130,14 @@ export function useTienLenGame() {
     callApi('play', []);
   }, [callApi]);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof tienlenApi.exec> => ['reset', undefined, configInput],
+    [configInput],
+  );
   const handleResetWithConfig = useCallback(() => {
-    callApi('reset', undefined, configInput);
-  }, [callApi, configInput]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   return {
     state: displayState,
@@ -148,5 +153,6 @@ export function useTienLenGame() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   };
 }

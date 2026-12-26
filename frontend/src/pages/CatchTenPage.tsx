@@ -132,14 +132,28 @@ function CatchTenPageContent() {
   const { cardWidth, isMobile } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('catchten');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof catchtenApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: catchtenConfig.cpuDifficulty,
+        pointLimit: catchtenConfig.pointLimit,
+      },
+    ],
+    [catchtenConfig.cpuDifficulty, catchtenConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<CatchTenResponse, Parameters<typeof catchtenApi.exec>> = useMemo(
     () => ({
       gameName: 'catchten',
       parseCommand: parseCatchTenCommand,
       formatResponse: formatCatchTenState,
       helpText: CATCHTEN_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -182,11 +196,8 @@ function CatchTenPageContent() {
     hideActionLog();
     // **設定は 4 番目のスロット。** 2 番目に置くと札のインデックスの席に座り、
     // reset の設定が丸ごと落ちる (#6227)。
-    void dispatch('reset', undefined, undefined, {
-      cpuDifficulty: catchtenConfig.cpuDifficulty,
-      pointLimit: catchtenConfig.pointLimit,
-    });
-  }, [dispatch, hideActionLog, catchtenConfig.cpuDifficulty, catchtenConfig.pointLimit]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   if (!state)
     return <GameSkeleton gameKey="catchten" layout={{ kind: 'trick-taking', trickArea: true, footerHandSize: 5 }} />;

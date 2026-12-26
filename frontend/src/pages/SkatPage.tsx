@@ -109,8 +109,9 @@ function SkatPageContent() {
       parseCommand: parseSkatCommand,
       formatResponse: formatSkatState,
       helpText: SKAT_HELP,
+      resetArgs: skatGame.resetArgs,
     }),
-    [],
+    [skatGame.resetArgs],
   );
   const { handleCommand } = useCliGame(skatGame.dispatch, cliConfig, state, {
     addInput: cliMode.addInput,
