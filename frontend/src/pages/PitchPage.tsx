@@ -153,6 +153,13 @@ function PitchPageContent() {
     };
   }, [pipsOpen]);
 
+  const cpuDifficulty = state?.config.cpuDifficulty ?? 1;
+  const pointLimit = state?.config.pointLimit ?? 7;
+  const resetArgs = useCallback(
+    (): Parameters<typeof pitchApi.exec> => ['reset', undefined, undefined, { cpuDifficulty, pointLimit }],
+    [cpuDifficulty, pointLimit],
+  );
+
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('pitch');
   const cliConfig: CliGameConfig<PitchResponse, Parameters<typeof pitchApi.exec>> = useMemo(
     () => ({
@@ -160,8 +167,9 @@ function PitchPageContent() {
       parseCommand: parsePitchCommand,
       formatResponse: formatPitchState,
       helpText: PITCH_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -183,9 +191,6 @@ function PitchPageContent() {
   const isHumanPlayTurn = isPlayPhase && state?.currentPlayerIdx === humanIdx;
   const human = state?.players.find((p) => p.isHuman);
 
-  const cpuDifficulty = state?.config.cpuDifficulty ?? 1;
-  const pointLimit = state?.config.pointLimit ?? 7;
-
   const handleBid = useCallback((bid: number) => execApi('bid', bid), [execApi]);
   const handlePlay = useCallback(() => {
     if (selectedCardIdx === null) return;
@@ -196,8 +201,8 @@ function PitchPageContent() {
   const handleNextRound = useCallback(() => execApi('nextround'), [execApi]);
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, undefined, { cpuDifficulty, pointLimit });
-  }, [execApi, hideActionLog, cpuDifficulty, pointLimit]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
   const handleConfigChange = useCallback(
     (key: 'cpuDifficulty' | 'pointLimit', value: number) => {
       void execApi('reset', undefined, undefined, {

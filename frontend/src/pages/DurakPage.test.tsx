@@ -96,6 +96,23 @@ afterEach(() => {
 });
 
 describe('DurakPage', () => {
+  it('CLI reset keeps the selected transfer setting', async () => {
+    localStorage.removeItem('cli-mode-durak');
+    renderWithProviders(<DurakPage />);
+    const toggle = await screen.findByLabelText('ペレヴォード');
+    fireEvent.click(toggle);
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, {
+        ...defaultConfig,
+        transferEnabled: true,
+      }),
+    );
+  });
   it('renders skeleton before first API response', () => {
     mockExec.mockReturnValue(new Promise(() => undefined));
     renderWithProviders(<DurakPage />);

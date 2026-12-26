@@ -16,18 +16,15 @@ import { assertFloor } from './lib/floor.mjs';
 
 /** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
 export const PENDING = new Set([
-  'AllFours',
   'Anaconda',
   'BigO',
   'BigOHiLo',
   'BlackJack',
   'Bourre',
-  'ContractRummy',
   'Courchevel',
   'CourchevelHiLo',
   'Cuarenta',
   'Cuckoo',
-  'Durak',
   'FiveCardStud',
   'Holdem',
   'Horse',
@@ -40,10 +37,7 @@ export const PENDING = new Set([
   'PigsTail',
   'Pineapple',
   'Pishti',
-  'Pitch',
   'Preference',
-  'Put',
-  'Rummy500',
   'Sakura',
   'SevenTwentySeven',
   'Shithead',
@@ -52,8 +46,6 @@ export const PENDING = new Set([
   'Spider',
   'Spoons',
   'Tichu',
-  'Truco',
-  'TuSac',
   'Whitehead',
 ]);
 

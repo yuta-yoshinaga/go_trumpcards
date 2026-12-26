@@ -107,6 +107,14 @@ function Rummy500PageContent() {
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('rummy500', state);
   const { cardWidth } = useCardDimensions();
+  const resetArgs = useCallback(
+    (): Parameters<typeof gameExec> => [
+      'reset',
+      undefined,
+      { cpuDifficulty: rummy500Config.cpuDifficulty, pointLimit: rummy500Config.pointLimit },
+    ],
+    [rummy500Config.cpuDifficulty, rummy500Config.pointLimit],
+  );
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('rummy500');
   const cliConfig = useMemo(
     () => ({
@@ -115,9 +123,10 @@ function Rummy500PageContent() {
         state ? parseRummy500Command(input, state) : { error: 'Game state is not ready.' },
       formatResponse: formatRummy500State,
       helpText: RUMMY500_HELP,
+      resetArgs,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint, state],
+    [frontendHint, state, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   // The lay-off destination is chosen solely by clicking a meld on the board above; null
@@ -133,11 +142,8 @@ function Rummy500PageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      cpuDifficulty: rummy500Config.cpuDifficulty,
-      pointLimit: rummy500Config.pointLimit,
-    });
-  }, [gameExec, hideActionLog, rummy500Config.cpuDifficulty, rummy500Config.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   const humanPlayer = state?.players.find((p) => p.isHuman);
   const isDrawPhase = state?.phase === Rummy500Phase.DRAW;

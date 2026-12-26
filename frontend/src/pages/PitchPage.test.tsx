@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pitchApi } from '../api/gameApi';
 import { useCliMode } from '../hooks/useCliMode';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -33,7 +33,6 @@ vi.mock('../hooks/useCliMode', () => ({
 }));
 
 const mockApi = vi.mocked(pitchApi.exec);
-void useCliMode; // kept for vi.mock side-effect; unused locally
 
 const makeCard = (design: CardDesign, value: number) => ({ design, value });
 
@@ -115,7 +114,27 @@ beforeEach(() => {
   mockApi.mockResolvedValue(bidState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-pitch'));
+
 describe('PitchPage', () => {
+  it('CLI reset keeps the selected target score', async () => {
+    const actual = await vi.importActual<typeof import('../hooks/useCliMode')>('../hooks/useCliMode');
+    vi.mocked(useCliMode).mockImplementation(actual.useCliMode);
+    localStorage.removeItem('cli-mode-pitch');
+    renderWithProviders(<PitchPage />);
+    await screen.findByLabelText('目標スコア');
+    mockApi.mockResolvedValue({ ...bidState, config: { cpuDifficulty: 1, pointLimit: 11 } });
+    fireEvent.change(screen.getByLabelText('目標スコア'), { target: { value: '11' } });
+    await waitFor(() => expect(screen.getByLabelText('目標スコア')).toHaveValue('11'));
+    mockApi.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockApi).toHaveBeenLastCalledWith('reset', undefined, undefined, { cpuDifficulty: 1, pointLimit: 11 }),
+    );
+  });
   it('shows the bid guidance exactly once', async () => {
     mockApi.mockResolvedValue(bidState);
     renderWithProviders(<PitchPage />);

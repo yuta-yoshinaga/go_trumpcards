@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { allfoursApi } from '../api/gameApi';
 import { useCliMode } from '../hooks/useCliMode';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -92,7 +92,37 @@ beforeEach(() => {
   });
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-allfours'));
+
 describe('AllFoursPage', () => {
+  it('CLI reset keeps the selected target score', async () => {
+    const actual = await vi.importActual<typeof import('../hooks/useCliMode')>('../hooks/useCliMode');
+    mockUseCliMode.mockImplementation(actual.useCliMode);
+    localStorage.removeItem('cli-mode-allfours');
+    renderWithProviders(<AllFoursPage />);
+    await screen.findByRole('button', { name: 'スタンド' });
+    fireEvent.click(screen.getByText('設定'));
+    mockExec.mockResolvedValue({ ...baseState, config: { cpuDifficulty: 1, pointLimit: 9 } });
+    fireEvent.change(screen.getByLabelText('目標スコア'), { target: { value: '9' } });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, undefined, {
+        cpuDifficulty: 1,
+        pointLimit: 9,
+      }),
+    );
+    await waitFor(() => expect(screen.getByLabelText('目標スコア')).toHaveValue('9'));
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, undefined, {
+        cpuDifficulty: 1,
+        pointLimit: 9,
+      }),
+    );
+  });
   it('keeps the beg instruction in the message box without repeating it by the buttons', async () => {
     renderWithProviders(<AllFoursPage />);
 

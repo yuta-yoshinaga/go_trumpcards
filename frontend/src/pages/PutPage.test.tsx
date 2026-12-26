@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { putApi } from '../api/gameApi';
 import i18n from '../i18n';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -69,7 +69,20 @@ beforeEach(() => {
   mockExec.mockResolvedValue(makeState());
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-put'));
+
 describe('PutPage', () => {
+  it('CLI reset keeps the selected match target', async () => {
+    localStorage.removeItem('cli-mode-put');
+    renderWithProviders(<PutPage />);
+    fireEvent.change(await screen.findByLabelText('マッチ目標点'), { target: { value: '24' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { matchTarget: 24 }));
+  });
   it('renders the Put declaration in the primary action row above the hand', async () => {
     renderWithProviders(<PutPage />);
     const actions = await screen.findByTestId('put-primary-actions');

@@ -137,6 +137,19 @@ function AllFoursPageContent() {
   const [selectedCardIdx, setSelectedCardIdx] = useState<number | null>(null);
   const { cardWidth } = useCardDimensions();
 
+  const cpuDifficulty = state?.config.cpuDifficulty ?? 1;
+  const pointLimit = state?.config.pointLimit ?? 7;
+  const resetArgs = useCallback(
+    (): Parameters<typeof allfoursApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      undefined,
+      { cpuDifficulty, pointLimit },
+    ],
+    [cpuDifficulty, pointLimit],
+  );
+
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('allfours');
   const cliConfig: CliGameConfig<AllFoursResponse, Parameters<typeof allfoursApi.exec>> = useMemo(
     () => ({
@@ -144,8 +157,9 @@ function AllFoursPageContent() {
       parseCommand: parseAllFoursCommand,
       formatResponse: formatAllFoursState,
       helpText: ALLFOURS_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -168,9 +182,6 @@ function AllFoursPageContent() {
   const isHumanPlayTurn = isPlayPhase && state?.currentPlayerIdx === humanIdx;
   const human = state?.players.find((p) => p.isHuman);
 
-  const cpuDifficulty = state?.config.cpuDifficulty ?? 1;
-  const pointLimit = state?.config.pointLimit ?? 7;
-
   const handleBeg = useCallback((beg: boolean) => execApi('beg', beg), [execApi]);
   const handleRespond = useCallback((run: boolean) => execApi('respond', undefined, run), [execApi]);
   const handlePlay = useCallback(() => {
@@ -182,8 +193,8 @@ function AllFoursPageContent() {
   const handleNextRound = useCallback(() => execApi('nextround'), [execApi]);
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, undefined, undefined, { cpuDifficulty, pointLimit });
-  }, [execApi, hideActionLog, cpuDifficulty, pointLimit]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
   const handleConfigChange = useCallback(
     (key: 'cpuDifficulty' | 'pointLimit', value: number) => {
       void execApi('reset', undefined, undefined, undefined, {

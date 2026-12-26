@@ -118,6 +118,19 @@ function ContractRummyPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('contractrummy', state);
+  // Only called once the page has rendered the game state, so the state is always there.
+  const resetArgs = useCallback(
+    (): Parameters<typeof contractrummyApi.exec> => [
+      'reset',
+      {
+        config: {
+          cpuDifficulty: (state as ContractRummyResponse).config.cpuDifficulty,
+          failContractPenalty: (state as ContractRummyResponse).config.failContractPenalty,
+        },
+      },
+    ],
+    [state],
+  );
   const cliConfig: CliGameConfig<ContractRummyResponse, Parameters<typeof execApi>> = useMemo(
     () => ({
       gameName: 'contractrummy',
@@ -125,8 +138,9 @@ function ContractRummyPageContent() {
       formatResponse: formatContractRummyState,
       helpText: CONTRACTRUMMY_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -272,13 +286,9 @@ function ContractRummyPageContent() {
   // 既定値 (Normal) に戻す。選んだ直後は効くのに、次に「最初から」を押した時点で
   // 黙って戻る形になっていた (#5588 のレビュー指摘)。
   const handleReset = useCallback(() => {
-    // This callback is only reachable after the page has rendered the game state.
-    const config = (state as ContractRummyResponse).config;
-    void execApi('reset', {
-      config: { cpuDifficulty: config.cpuDifficulty, failContractPenalty: config.failContractPenalty },
-    });
+    void execApi(...resetArgs());
     clearSelection();
-  }, [execApi, clearSelection, state]);
+  }, [execApi, clearSelection, resetArgs]);
 
   const handleConfigChange = useCallback(
     (config: { cpuDifficulty: number; failContractPenalty: number }) => {

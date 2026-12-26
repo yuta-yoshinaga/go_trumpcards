@@ -123,6 +123,19 @@ const gameEndState: Rummy500Response = {
 };
 
 describe('Rummy500Page', () => {
+  it('CLI reset keeps the selected difficulty', async () => {
+    localStorage.removeItem('cli-mode-rummy500');
+    renderWithProviders(<Rummy500Page />);
+    fireEvent.change(await screen.findByLabelText('CPU難易度'), { target: { value: '2' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuDifficulty: 2, pointLimit: 500 }),
+    );
+  });
   beforeEach(() => {
     mockExec.mockReset();
     mockExec.mockResolvedValue(drawPhaseState);
