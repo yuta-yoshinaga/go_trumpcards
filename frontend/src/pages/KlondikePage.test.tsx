@@ -1307,6 +1307,7 @@ it('confirms a CLI configuration change before resetting', async () => {
     fireEvent.click(screen.getByText('設定'));
     mockExec.mockClear();
     fireEvent.change(screen.getByLabelText('ドローモード'), { target: { value: '3' } });
+    await flushPendingDispatch();
     expect(mockExec).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
     await waitFor(() =>

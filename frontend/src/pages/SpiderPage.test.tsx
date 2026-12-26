@@ -1059,6 +1059,7 @@ it('confirms a CLI configuration change before resetting', async () => {
     fireEvent.click(screen.getByText('設定'));
     mockExec.mockClear();
     fireEvent.change(screen.getByLabelText('難易度'), { target: { value: '2' } });
+    await flushPendingDispatch();
     expect(mockExec).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, { difficulty: 2 }));
