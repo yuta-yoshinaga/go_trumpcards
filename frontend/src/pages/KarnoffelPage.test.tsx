@@ -379,6 +379,19 @@ describe('KarnoffelPage', () => {
     expect(actions?.lastElementChild).toHaveAttribute('data-tutorial', 'karnoffel-reset-button');
   });
 
+  it('shows the target hand setting in CLI mode while keeping it out of the GUI settings panel', async () => {
+    mockExec.mockResolvedValue(makeState());
+    renderWithProviders(<KarnoffelPage />);
+
+    await screen.findByText('プレイ', { exact: true });
+    expect(screen.getAllByRole('combobox', { name: '目標局数' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+
+    const targetHands = await screen.findByRole('combobox', { name: '目標局数' });
+    expect(targetHands).toHaveValue('3');
+    expect(screen.getAllByRole('combobox', { name: '目標局数' })).toHaveLength(1);
+  });
+
   it('renders the hand area with no human seat', async () => {
     localStorage.clear();
     mockExec.mockReset();

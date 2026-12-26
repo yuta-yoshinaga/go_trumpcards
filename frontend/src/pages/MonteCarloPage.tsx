@@ -225,6 +225,13 @@ function MonteCarloPageContent() {
   // なるため。
   const noRemovablePairs = isPlaying && removablePairs === 0 && canDeal;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.montecarlo')}
@@ -270,25 +277,11 @@ function MonteCarloPageContent() {
       ) : cliEnabled ? (
         <>
           <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
         </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
             <div className="flex justify-center mb-3" data-testid="mc-board-wrapper" data-tutorial="mc-board">
