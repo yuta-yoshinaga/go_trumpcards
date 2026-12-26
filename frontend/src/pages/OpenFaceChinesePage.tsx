@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { openfacechineseApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -129,14 +129,22 @@ function OpenFaceChinesePageContent() {
     useGamePageSetup('openfacechinese');
   const { state, loading, error, exec, retry } = useGameApi(openfacechineseApi.exec);
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('openfacechinese');
+  const resetArgs = useCallback(
+    (): Parameters<typeof openfacechineseApi.exec> => [
+      'reset',
+      { config: { cpuDifficulty: state?.config.cpuDifficulty, playerCount: state?.config.playerCount } },
+    ],
+    [state],
+  );
   const cliConfig: CliGameConfig<OpenFaceChineseResponse, Parameters<typeof openfacechineseApi.exec>> = useMemo(
     () => ({
       gameName: 'openfacechinese',
+      resetArgs,
       parseCommand: parseOpenfacechineseCommand,
       formatResponse: formatOpenfacechineseState,
       helpText: OPENFACECHINESE_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -196,7 +204,7 @@ function OpenFaceChinesePageContent() {
 
   const handleReset = () => {
     hideActionLog();
-    exec('reset');
+    exec(...resetArgs());
   };
 
   const difficultyOptions = [

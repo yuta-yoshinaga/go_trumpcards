@@ -135,6 +135,8 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint(gameKey, state);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  const resetArgs = useCallback((): FcsArgs => ['reset', undefined, { cpuMetaAI }], [cpuMetaAI]);
   const cliConfig: CliGameConfig<FiveCardStudResponse, FcsArgs> = useMemo(
     () => ({
       gameName: gameKey,
@@ -142,21 +144,21 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
       formatResponse: (s: FiveCardStudResponse) => formatFiveCardStudState(s, phaseNames),
       helpText: FIVECARDSTUD_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [gameKey, phaseNames, frontendHint],
+    [gameKey, phaseNames, frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
   const turnStartRef = useRef(0);
 
   useMountReset(execApi);
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { cpuMetaAI });
-  }, [execApi, hideActionLog, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

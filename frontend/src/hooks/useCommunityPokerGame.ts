@@ -75,6 +75,10 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
   const turnStartRef = useRef(0);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(game);
+  const resetArgs = useCallback(
+    (): Parameters<CommunityPokerExec> => ['reset', undefined, { cpuMetaAI, ...resetConfig }],
+    [cpuMetaAI, resetConfig],
+  );
   const cliConfig: CliGameConfig<OmahaResponse, Parameters<CommunityPokerExec>> = useMemo<
     CliGameConfig<OmahaResponse, Parameters<CommunityPokerExec>>
   >(
@@ -83,8 +87,9 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
       parseCommand: cli.parseCommand,
       formatResponse: cli.formatResponse,
       helpText: cli.helpText,
+      resetArgs,
     }),
-    [game, cli.parseCommand, cli.formatResponse, cli.helpText],
+    [game, cli.parseCommand, cli.formatResponse, cli.helpText, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -92,8 +97,8 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { cpuMetaAI, ...resetConfig });
-  }, [execApi, hideActionLog, cpuMetaAI, resetConfig]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

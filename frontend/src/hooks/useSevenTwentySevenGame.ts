@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type SevenTwentySevenConfigInput, sevenTwentySevenApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const RESET_LEADING = ['reset'] as const;
 
 /** Default SevenTwentySeven game configuration. */
 export const DEFAULT_SEVENTWENTYSEVEN_CONFIG: Required<SevenTwentySevenConfigInput> = {
@@ -32,16 +35,25 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * count, ante, starting chips, target rounds) is only accepted on `reset`.
  */
 export function useSevenTwentySevenGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<SevenTwentySevenConfigInput>>(
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<SevenTwentySevenConfigInput>>(
     DEFAULT_SEVENTWENTYSEVEN_CONFIG,
   );
 
   const { state, loading, error, exec, retry } = useGameApi(sevenTwentySevenApi.exec);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof sevenTwentySevenApi.exec>,
+    Required<SevenTwentySevenConfigInput>
+  >({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Takes one more card. */
   const handleTakeCard = useCallback(() => {
@@ -67,6 +79,8 @@ export function useSevenTwentySevenGame() {
     sevenTwentySevenConfig: config,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handleTakeCard,
     handleStand,
     handleNextRound,

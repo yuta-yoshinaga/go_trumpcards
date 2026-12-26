@@ -111,15 +111,29 @@ function CariocaPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('carioca', state);
+  const resetArgs = useCallback(
+    (): Parameters<typeof cariocaApi.exec> => [
+      'reset',
+      {
+        config: {
+          playerCount: state?.config.playerCount,
+          cpuDifficulty: state?.config.cpuDifficulty,
+          failContractPenalty: state?.config.failContractPenalty,
+        },
+      },
+    ],
+    [state],
+  );
   const cliConfig: CliGameConfig<CariocaResponse, Parameters<typeof cariocaApi.exec>> = useMemo(
     () => ({
       gameName: 'carioca',
+      resetArgs,
       parseCommand: parseCariocaCommand,
       formatResponse: formatCariocaState,
       helpText: CARIOCA_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -226,9 +240,9 @@ function CariocaPageContent() {
   }, [loading, execApi, clearSelection]);
 
   const handleReset = useCallback(() => {
-    void execApi('reset');
+    void execApi(...resetArgs());
     clearSelection();
-  }, [execApi, clearSelection]);
+  }, [execApi, clearSelection, resetArgs]);
 
   const handleConfigChange = useCallback(
     (config: { playerCount: number; cpuDifficulty: number; failContractPenalty: number }) => {

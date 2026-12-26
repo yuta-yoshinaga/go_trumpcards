@@ -18,10 +18,6 @@ export function useDesmocheGame() {
     runApi('reset');
   }, [runApi]);
 
-  const handleReset = useCallback(() => {
-    runApi('reset');
-  }, [runApi]);
-
   const handleDrawStock = useCallback(() => {
     runApi('drawstock');
   }, [runApi]);
@@ -72,7 +68,6 @@ export function useDesmocheGame() {
     loading,
     error,
     exec: runApi,
-    handleReset,
     handleDrawStock,
     handleDrawDiscard,
     handleMeld,

@@ -1317,3 +1317,39 @@ it('confirms a CLI configuration change before resetting', async () => {
     localStorage.removeItem('cli-mode-klondike');
   }
 });
+
+it('keeps the server draw setting after reset', async () => {
+  mockExec.mockResolvedValue({ ...playingState, drawCount: 3 });
+  renderWithProviders(<KlondikePage />);
+  await waitFor(() => expect(screen.getByLabelText('ドローモード')).toHaveValue('3'));
+  fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
+  fireEvent.click(screen.getByRole('button', { name: '確認' }));
+  await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset'));
+  expect(screen.getByLabelText('ドローモード')).toHaveValue('3');
+});
+
+it('reflects CLI reset draw count in GUI settings', async () => {
+  localStorage.removeItem('cli-mode-klondike');
+  try {
+    mockExec.mockResolvedValue({ ...playingState, drawCount: 1, scoringMode: 1 });
+    renderWithProviders(<KlondikePage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+    mockExec.mockResolvedValue({ ...playingState, drawCount: 3, scoringMode: 1 });
+    const prompt = screen.getByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset 3' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, { drawCount: 3, scoringMode: 1 }),
+    );
+    mockExec.mockClear();
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, undefined, { drawCount: 3, scoringMode: 1 }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByLabelText('ドローモード')).toHaveValue('3');
+  } finally {
+    localStorage.removeItem('cli-mode-klondike');
+  }
+});

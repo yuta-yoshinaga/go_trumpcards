@@ -65,6 +65,12 @@ function TuSacPageContent() {
   const { cardWidth } = useCardDimensions();
   const { state, loading, error, exec: execApi, retry } = useGameApi(tusacApi.exec);
 
+  const configuredRounds = selectedRounds ?? state?.config?.rounds ?? state?.rounds ?? 5;
+  const resetArgs = useCallback(
+    (): Parameters<typeof tusacApi.exec> => ['reset', { config: { rounds: configuredRounds } }],
+    [configuredRounds],
+  );
+
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('tusac');
   const cliConfig: CliGameConfig<TuSacResponse, Parameters<typeof tusacApi.exec>> = useMemo(
     () => ({
@@ -72,8 +78,9 @@ function TuSacPageContent() {
       parseCommand: parseTuSacCommand,
       formatResponse: formatTuSacState,
       helpText: TUSAC_CLI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -84,7 +91,6 @@ function TuSacPageContent() {
   const isDiscard = phase === TuSacPhase.DISCARD;
   const isRoundEnd = phase === TuSacPhase.ROUND_END;
   const gameOver = !!state?.gameEndFlag;
-  const configuredRounds = selectedRounds ?? state?.config?.rounds ?? state?.rounds ?? 5;
   const canAct = !!state?.isHumanTurn && !gameOver;
 
   const clearSelection = useCallback(() => {
@@ -438,7 +444,7 @@ function TuSacPageContent() {
                 </button>
                 <GameResetButton
                   isGameEnd={gameOver}
-                  onReset={() => execApi('reset', { config: { rounds: configuredRounds } })}
+                  onReset={() => execApi(...resetArgs())}
                   requestConfirm={requestConfirm}
                   loading={loading}
                 />

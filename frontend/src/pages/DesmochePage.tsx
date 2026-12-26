@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { desmocheApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardBackFan } from '../components/CardBackFan';
@@ -73,14 +73,26 @@ function DesmochePageContent() {
   const [stockDrawConfirmOpen, setStockDrawConfirmOpen] = useState(false);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('desmoche');
+  const resetArgs = useCallback(
+    (): Parameters<typeof desmocheApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { cpuDifficulty: state?.config?.cpuDifficulty ?? 1 },
+    ],
+    [state],
+  );
   const cliConfig: CliGameConfig<DesmocheResponse, Parameters<typeof desmocheApi.exec>> = useMemo(
     () => ({
       gameName: 'desmoche',
+      resetArgs,
       parseCommand: parseDesmocheCommand,
       formatResponse: formatDesmocheState,
       helpText: DESMOCHE_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(game.exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const { cardWidth } = useCardDimensions();
@@ -489,7 +501,7 @@ function DesmochePageContent() {
               )}
               <GameResetButton
                 isGameEnd={ended}
-                onReset={game.handleReset}
+                onReset={() => game.exec(...resetArgs())}
                 requestConfirm={requestConfirm}
                 loading={loading}
                 dataTutorial="ds-reset-button"

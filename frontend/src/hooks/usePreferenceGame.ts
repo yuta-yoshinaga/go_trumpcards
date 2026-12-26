@@ -3,6 +3,9 @@ import { type PreferenceConfigInput, preferenceApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const RESET_LEADING = ['reset'] as const;
 
 /** Default Préférence game configuration. */
 export const DEFAULT_PREFERENCE_CONFIG: Required<PreferenceConfigInput> = {
@@ -32,7 +35,8 @@ export const TARGET_POINTS_OPTIONS = [20, 30, 40] as const;
  */
 export function usePreferenceGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<PreferenceConfigInput>>(DEFAULT_PREFERENCE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<PreferenceConfigInput>>(DEFAULT_PREFERENCE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +44,20 @@ export function usePreferenceGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(preferenceApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof preferenceApi.exec>,
+    Required<PreferenceConfigInput>
+  >({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Submits a bid (0=Pass 1=Six 2=Misère 3=Seven 4=Eight). */
   const handleBid = useCallback(
@@ -81,6 +95,8 @@ export function usePreferenceGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,

@@ -89,6 +89,25 @@ describe('ZwickerPage', () => {
     expect(actions.getByTestId('zwicker-value-picker')).toBeInTheDocument();
   });
 
+  it('keeps the selected difficulty on CLI reset', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<ZwickerPage />);
+      const select = await screen.findByLabelText('CPU難易度');
+      mockExec.mockResolvedValue(makeState({ config: { cpuDifficulty: 2, targetScore: 61 } }));
+      fireEvent.change(select, { target: { value: '2' } });
+      await waitFor(() => expect(select).toHaveValue('2'));
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2 } }));
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('resets on mount', async () => {
     renderWithProviders(<ZwickerPage />);
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));

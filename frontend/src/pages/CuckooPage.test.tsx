@@ -499,6 +499,39 @@ describe('CuckooPage', () => {
     expect(screen.queryByTestId('cuckoo-swap-target')).not.toBeInTheDocument();
   });
 
+  it('preserves settings across CLI resets and returns them to the GUI', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<CuckooPage />);
+      fireEvent.change(await screen.findByLabelText('CPU難易度'), { target: { value: '2' } });
+      fireEvent.change(screen.getByLabelText('初期ライフ'), { target: { value: '10' } });
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, initialLives: 10 } }),
+      );
+      fireEvent.change(input, { target: { value: 'sd 0' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0, initialLives: 10 } }),
+      );
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0, initialLives: 10 } }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: /GUI/i }));
+      expect(await screen.findByLabelText('CPU難易度')).toHaveValue('0');
+      expect(screen.getByLabelText('初期ライフ')).toHaveValue('10');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('toggles the CLI terminal', async () => {
     renderWithProviders(<CuckooPage />);
     await waitFor(() => expect(screen.getByText(/プレイヤー/)).toBeInTheDocument());

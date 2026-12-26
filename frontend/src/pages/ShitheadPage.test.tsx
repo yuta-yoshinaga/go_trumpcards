@@ -639,3 +639,26 @@ describe('ShitheadPage', () => {
     expect(feed).toHaveTextContent('次をスキップ');
   });
 });
+
+it('preserves the selected difficulty for GUI and CLI resets', async () => {
+  localStorage.removeItem('cli-mode-shithead');
+  try {
+    renderWithProviders(<ShitheadPage />);
+    const select = await screen.findByLabelText('CPU難易度');
+    fireEvent.change(select, { target: { value: '2' } });
+    const config = { ...baseConfig, cpuDifficulty: 2 };
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config }));
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
+    fireEvent.click(screen.getByRole('button', { name: '確認' }));
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config }));
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    mockExec.mockClear();
+    const prompt = screen.getByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config }));
+  } finally {
+    localStorage.removeItem('cli-mode-shithead');
+  }
+});

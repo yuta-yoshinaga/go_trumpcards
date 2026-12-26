@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pishtiApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -20,6 +20,7 @@ import { useGameApi } from '../hooks/useGameApi';
 import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { btnSuccess } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -84,6 +85,8 @@ const PISHTI_PHASE_KEYS: Readonly<Record<string, string>> = {
   gameEnd: 'phase.gameEnd',
 };
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Pişti game page: a 2-4 player Turkish capture (fishing) game. */
 export const PishtiPage = withTutorial(PishtiPageContent, 'pishti', PISHTI_TUTORIAL_STEPS);
 
@@ -102,6 +105,21 @@ function PishtiPageContent() {
 
   const [cpuDifficulty, setCpuDifficulty] = useState(1);
   const [playerCnt, setPlayerCnt] = useState(4);
+  const config = useMemo(() => ({ cpuDifficulty, playerCnt }), [cpuDifficulty, playerCnt]);
+  const setConfig = useCallback(
+    (next: typeof config | ((current: typeof config) => typeof config)) => {
+      const value = typeof next === 'function' ? next(config) : next;
+      setCpuDifficulty(value.cpuDifficulty);
+      setPlayerCnt(value.playerCnt);
+    },
+    [config],
+  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof pishtiApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   // Fetch a fresh game on mount.
   useMountReset(exec);
@@ -130,13 +148,15 @@ function PishtiPageContent() {
   } = useGameHint('pishti', state);
   const cliConfig: CliGameConfig<PishtiResponse, Parameters<typeof pishtiApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'pishti',
       parseCommand: parsePishtiCommand,
       formatResponse: formatPishtiState,
       helpText: PISHTI_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -254,7 +274,7 @@ function PishtiPageContent() {
 
   const handleManualReset = () => {
     hideActionLog();
-    exec('reset', { config: { cpuDifficulty, playerCnt } });
+    exec(...resetArgs());
   };
 
   const settingsPanel = (

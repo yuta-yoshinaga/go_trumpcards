@@ -83,14 +83,19 @@ function BhabhiPageContent() {
   }, [state, t]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('bhabhi');
+  const resetArgs = useCallback(
+    (): Parameters<typeof bhabhiApi.exec> => ['reset', undefined, { playerCnt: state?.config.playerCnt }],
+    [state],
+  );
   const cliConfig: CliGameConfig<BhabhiResponse, Parameters<typeof bhabhiApi.exec>> = useMemo(
     () => ({
       gameName: 'bhabhi',
+      resetArgs,
       parseCommand: parseBhabhiCommand,
       formatResponse: formatBhabhiState,
       helpText: BHABHI_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -99,8 +104,8 @@ function BhabhiPageContent() {
   const handleReset = useCallback(() => {
     playPending.current = false;
     hideActionLog();
-    void dispatch('reset');
-  }, [dispatch, hideActionLog]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback(
     (idx: number) => {

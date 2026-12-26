@@ -56,9 +56,13 @@ export function useShitheadGame() {
     [dispatch],
   );
 
+  const resetArgs = useCallback(
+    (): Parameters<typeof shitheadApi.exec> => ['reset', { config: shitheadConfig }],
+    [shitheadConfig],
+  );
   const handleReset = useCallback(() => {
-    dispatch('reset', { config: DEFAULT_SHITHEAD_CONFIG });
-  }, [dispatch]);
+    dispatch(...resetArgs());
+  }, [dispatch, resetArgs]);
 
   return {
     state,
@@ -75,6 +79,7 @@ export function useShitheadGame() {
     handlePickup,
     handleResetWithConfig,
     handleReset,
+    resetArgs,
     retry,
   };
 }

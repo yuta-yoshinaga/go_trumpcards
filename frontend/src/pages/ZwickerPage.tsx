@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { zwickerApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardBack } from '../components/CardImage';
@@ -107,14 +107,22 @@ function ZwickerPageContent() {
   }, [state, t]);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('zwicker');
+  const resetArgs = useCallback(
+    (): Parameters<typeof zwickerApi.exec> => [
+      'reset',
+      { config: { cpuDifficulty: state?.config?.cpuDifficulty ?? 1 } },
+    ],
+    [state],
+  );
   const cliConfig: CliGameConfig<ZwickerResponse, Parameters<typeof zwickerApi.exec>> = useMemo(
     () => ({
       gameName: 'zwicker',
+      resetArgs,
       parseCommand: parseZwickerCommand,
       formatResponse: formatZwickerState,
       helpText: ZWICKER_HELP,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(game.exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const { cardWidth } = useCardDimensions();
@@ -486,7 +494,7 @@ function ZwickerPageContent() {
                 )}
                 <GameResetButton
                   isGameEnd={ended}
-                  onReset={game.handleReset}
+                  onReset={() => game.exec(...resetArgs())}
                   requestConfirm={requestConfirm}
                   loading={loading}
                   dataTutorial="zw-reset-button"

@@ -15,53 +15,22 @@ import ts from 'typescript';
 import { assertFloor } from './lib/floor.mjs';
 
 /** Pages not wired yet. The list may only shrink: a wired page left here fails the check. */
-export const PENDING = new Set([
-  'AllFours',
-  'Anaconda',
-  'Bhabhi',
-  'BigO',
-  'BigOHiLo',
-  'BlackJack',
-  'Bourre',
-  'Carioca',
-  'ContractRummy',
-  'Courchevel',
-  'CourchevelHiLo',
-  'Cuarenta',
-  'Cuckoo',
-  'Desmoche',
-  'Durak',
-  'EgyptianRatscrew',
-  'FiveCardStud',
-  'Holdem',
-  'Horse',
-  'Kemps',
-  'Klondike',
-  'MrsMop',
-  'OldMaid',
-  'Omaha',
-  'OmahaHiLo',
-  'OpenFaceChinese',
-  'PigsTail',
-  'Pineapple',
-  'Pishti',
-  'Pitch',
-  'Preference',
-  'Put',
-  'Rummy500',
-  'Sakura',
-  'SevenTwentySeven',
-  'Shithead',
-  'SixCardGolf',
-  'Slapjack',
-  'SoloWhist',
-  'Spider',
-  'Spoons',
-  'Tichu',
-  'Truco',
-  'TuSac',
-  'Whitehead',
-  'Zwicker',
+export const PENDING = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
+
+/** These servers keep their current config when reset is called without arguments. */
+export const SERVER_KEEPS_SETTINGS = new Map([
+  ['EgyptianRatscrew', 'Reset preserves the domain config'],
+  ['Slapjack', 'Reset preserves the domain config'],
+  ...['Spider', 'MrsMop'].map((name) => [
+    name,
+    { reason: 'Reset preserves the domain config', cliSetsFromState: true },
+  ]),
+]);
+
+/** Pages whose controls read the current configuration directly from server state. */
+export const STATE_BACKED_SETTINGS = new Map([
+  ['Klondike', 'Settings controls read server state'],
+  ['Whitehead', 'Settings controls read server state'],
 ]);
 
 const parse = (text) => ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -86,6 +55,12 @@ function unwrap(node) {
 const isUndefined = (node) => ts.isIdentifier(node) && node.text === 'undefined';
 const isEmptyArray = (node) => ts.isArrayLiteralExpression(node) && node.elements.length === 0;
 const isResetLiteral = (node) => node !== undefined && ts.isStringLiteral(node) && node.text === 'reset';
+const mayBeReset = (node) => {
+  const value = unwrap(node);
+  if (ts.isStringLiteral(value)) return value.text === 'reset';
+  if (ts.isConditionalExpression(value)) return mayBeReset(value.whenTrue) || mayBeReset(value.whenFalse);
+  return true;
+};
 const property = (object, name) => object.properties.find((p) => p.name?.getText() === name);
 
 /** Where the settings sit in a reset argument list, or null when it carries none. */
@@ -98,6 +73,17 @@ function shapeOf(args) {
 
 const describeShape = (s) => `position ${s.index}${s.wrap ? ' inside { config }' : ''}`;
 const sameShape = (a, b) => a.index === b.index && a.wrap === b.wrap;
+
+function hasSettingState(nodes) {
+  return nodes.some(
+    (n) =>
+      ts.isVariableDeclaration(n) &&
+      ts.isArrayBindingPattern(n.name) &&
+      n.name.elements.some((element) => /Setting$/.test(element.name?.getText() ?? '')) &&
+      ts.isCallExpression(n.initializer) &&
+      n.initializer.expression.getText() === 'useState',
+  );
+}
 
 function inEffect(node) {
   for (let p = node.parent; p; p = p.parent)
@@ -122,7 +108,11 @@ function wiredShape(nodes, resetArgsProperty) {
     const memo = unwrap(declaration?.initializer);
     inline = memo && ts.isCallExpression(memo) ? unwrap(memo.arguments[0]) : undefined;
   }
-  const list = inline && ts.isArrowFunction(inline) ? unwrap(inline.body) : undefined;
+  let list = inline && ts.isArrowFunction(inline) ? unwrap(inline.body) : undefined;
+  if (list && ts.isBlock(list)) {
+    const returns = list.statements.filter(ts.isReturnStatement);
+    list = returns.length === 1 ? unwrap(returns[0].expression) : undefined;
+  }
   return list && ts.isArrayLiteralExpression(list) ? shapeOf([...list.elements]) : null;
 }
 
@@ -160,7 +150,13 @@ export function declaredShape(apiText) {
  * Check one page. `api` is the text of its API client. `sources` holds the page and its own game hook; `parsers` its command parsers.
  * @returns {{ status: 'none' | 'pending' | 'wired', compared: number, errors: string[] }}
  */
-export function checkPage(name, sources, parsers, api, { pending = PENDING } = {}) {
+export function checkPage(
+  name,
+  sources,
+  parsers,
+  api,
+  { pending = PENDING, serverKeepsSettings = SERVER_KEEPS_SETTINGS } = {},
+) {
   const nodes = sources.flatMap((text) => collect(parse(text)));
   const calls = nodes.filter((n) => ts.isCallExpression(n));
   const direct = calls
@@ -185,6 +181,38 @@ export function checkPage(name, sources, parsers, api, { pending = PENDING } = {
   const cli = nodes.find(
     (n) => ts.isObjectLiteralExpression(n) && property(n, 'parseCommand') && property(n, 'resetArgs'),
   );
+  if (serverKeepsSettings.has(name)) {
+    const errors = [];
+    if (cli) errors.push('server-kept page has resetArgs');
+    if (pending.has(name)) errors.push('server-kept page is listed as pending');
+    const buttons = nodes.filter((n) => ts.isJsxAttribute(n) && n.name.getText() === 'onReset');
+    const names = buttons.map((n) => n.initializer?.expression?.getText());
+    if (names.length === 0 || names.some((n) => !['handleReset', 'handleManualReset'].includes(n)))
+      errors.push('reset button must use the checked reset handler');
+    const handlers = nodes.filter(
+      (n) => ts.isVariableDeclaration(n) && (names.includes(n.name.getText()) || n.name.getText() === 'handleReset'),
+    );
+    if (handlers.length === 0 || names.some((name) => !handlers.some((h) => h.name.getText() === name)))
+      errors.push('cannot find reset handler');
+    else if (
+      handlers.some((handler) =>
+        collect(handler).some(
+          (n) => ts.isCallExpression(n) && isResetLiteral(n.arguments[0]) && shapeOf([...n.arguments]),
+        ),
+      )
+    )
+      errors.push('reset handler sends settings');
+    const cliSetsFromState = serverKeepsSettings.get(name)?.cliSetsFromState;
+    if (cliSetsFromState) {
+      if (hasSettingState(nodes)) errors.push('server-kept page has setting useState');
+    } else if (
+      parsers
+        .flatMap((text) => collect(parse(text)))
+        .some((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]) && shapeOf([...n.elements]))
+    )
+      errors.push('CLI reset sends settings');
+    return { status: 'none', compared: 0, errors };
+  }
   const isPending = pending.has(name);
   if (!cli) {
     if (sends && !isPending) return fail('none', 'the reset button sends settings but the CLI config has no resetArgs');
@@ -200,23 +228,46 @@ export function checkPage(name, sources, parsers, api, { pending = PENDING } = {
     return { status: 'wired', compared: 0, errors: [...errors, 'cannot tell where resetArgs puts the settings'] };
   const parsed = parsers
     .flatMap((text) => collect(parse(text)))
-    .filter((n) => ts.isArrayLiteralExpression(n) && isResetLiteral(n.elements[0]))
+    .filter((n) => {
+      if (!ts.isArrayLiteralExpression(n) || !isResetLiteral(n.elements[0])) return false;
+      let parent = n.parent;
+      while (parent && (ts.isAsExpression(parent) || ts.isParenthesizedExpression(parent))) parent = parent.parent;
+      return !(parent && ts.isVariableDeclaration(parent) && parent.name.getText() === 'VALID_COMMANDS');
+    })
     .map((n) => shapeOf([...n.elements]))
     .filter(Boolean);
+  const dynamicArgs = parsers
+    .flatMap((text) => collect(parse(text)))
+    .filter((n) => ts.isPropertyAssignment(n) && n.name.getText() === 'args')
+    .map((n) => unwrap(n.initializer))
+    .filter(
+      (n) =>
+        ts.isArrayLiteralExpression(n) &&
+        n.elements.length > 0 &&
+        !isResetLiteral(unwrap(n.elements[0])) &&
+        mayBeReset(n.elements[0]) &&
+        ((n.elements.length > shape.index && !isUndefined(n.elements[shape.index])) ||
+          n.elements.slice(1).some((element) => ts.isObjectLiteralExpression(unwrap(element)))),
+    );
+  if (dynamicArgs.length) errors.push('cannot tell whether dynamic CLI arguments send reset settings');
   // Only a parser that sends settings needs the way back to the page's own controls.
-  if (parsed.length > 0 && !property(cli, 'onResetArgs'))
+  if (STATE_BACKED_SETTINGS.has(name)) {
+    if (property(cli, 'onResetArgs')) errors.push('state-backed page has unnecessary onResetArgs');
+    if (hasSettingState(nodes)) errors.push('state-backed page has setting useState');
+  } else if (parsed.length > 0 && !property(cli, 'onResetArgs'))
     errors.push('a CLI command sends settings with reset but there is no onResetArgs');
-  const declared = api ? declaredShape(api) : null;
-  if (!declared) errors.push('cannot tell where the API client takes the settings');
+  const declared = (Array.isArray(api) ? api : [api]).map((text) => (text ? declaredShape(text) : null));
+  if (declared.length === 0 || declared.some((shape) => !shape))
+    errors.push('cannot tell where the API client takes the settings');
   for (const [who, shapes] of [
-    ['the API client', declared ? [declared] : []],
+    ['the API client', declared.filter(Boolean)],
     ['the CLI parser', parsed],
     ['a reset call in the page', direct.map((c) => c.shape)],
   ])
     for (const other of shapes)
       if (!sameShape(shape, other))
         errors.push(`${who} puts the settings at ${describeShape(other)}, resetArgs at ${describeShape(shape)}`);
-  return { status: 'wired', compared: parsed.length + direct.length + (declared ? 1 : 0), errors };
+  return { status: 'wired', compared: parsed.length + direct.length + declared.filter(Boolean).length, errors };
 }
 
 const fail = (status, message) => ({ status, compared: 0, errors: [message] });
@@ -230,11 +281,38 @@ export function loadPage(root, name) {
       .filter((path) => existsSync(path))
       .map((path) => readFileSync(path, 'utf8'));
   const hooks = read('hooks', /from '\.\.\/hooks\/(use\w+Game)'/g);
+  const parsers = read('utils/cli/commands', /from '\.\.\/utils\/cli\/commands\/(\w+)'/g);
+  const seenParsers = new Set(parsers);
+  for (let i = 0; i < parsers.length; i++) {
+    for (const match of parsers[i].matchAll(/from '\.\/(\w+)'/g)) {
+      const path = join(root, 'src/utils/cli/commands', `${match[1]}.ts`);
+      if (!existsSync(path)) continue;
+      const text = readFileSync(path, 'utf8');
+      if (!seenParsers.has(text)) {
+        seenParsers.add(text);
+        parsers.push(text);
+      }
+    }
+  }
+  const selected = collect(parse(page)).find(
+    (n) => ts.isVariableDeclaration(n) && ['api', 'apiClient'].includes(n.name.getText()) && n.initializer,
+  );
+  const clients = selected
+    ? [
+        ...new Set(
+          collect(selected.initializer)
+            .filter(ts.isIdentifier)
+            .map((n) => n.text)
+            .filter((n) => n.endsWith('Api'))
+            .map((n) => n.slice(0, -3)),
+        ),
+      ]
+    : [];
   const client = [page, ...hooks].map((text) => text.match(/\b(\w+)Api\.exec/)?.[1]).find(Boolean);
   return {
     sources: [page, ...hooks],
-    parsers: read('utils/cli/commands', /from '\.\.\/utils\/cli\/commands\/(\w+)'/g),
-    api: client && apiSource(root, client),
+    parsers,
+    api: clients.length ? clients.map((name) => apiSource(root, name)) : client && apiSource(root, client),
   };
 }
 

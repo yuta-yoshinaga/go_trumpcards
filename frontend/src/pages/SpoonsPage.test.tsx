@@ -462,6 +462,31 @@ describe('SpoonsPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', { config: { cpuDifficulty: 2 } }));
   });
 
+  it('preserves settings across CLI resets and returns them to the GUI', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<SpoonsPage />);
+      fireEvent.change(await screen.findByLabelText('CPU難易度'), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2 } }));
+      fireEvent.change(input, { target: { value: 'sd 0' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0 } }));
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0 } }));
+      fireEvent.click(screen.getByRole('button', { name: /GUI/i }));
+      expect(await screen.findByLabelText('CPU難易度')).toHaveValue('0');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('toggles the CLI terminal', async () => {
     renderWithProviders(<SpoonsPage />);
     await waitFor(() => expect(screen.getByText(/プレイヤー/)).toBeInTheDocument());

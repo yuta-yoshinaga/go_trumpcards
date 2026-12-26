@@ -135,6 +135,26 @@ describe('OpenFaceChinesePage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
   });
 
+  it('keeps selected settings on CLI reset', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<OpenFaceChinesePage />);
+      await screen.findByTestId('player-0');
+      mockExec.mockResolvedValue(makeState({ config: { cpuDifficulty: 2, playerCount: 2, targetRounds: 1 } }));
+      fireEvent.change(screen.getByLabelText('CPU難易度'), { target: { value: '2' } });
+      vi.mocked(useCliMode).mockReturnValue({ ...cliModeDisabled, cliEnabled: true });
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, playerCount: 2 } }),
+      );
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('sends the selected difficulty and player count when resetting settings', async () => {
     renderWithProviders(<OpenFaceChinesePage />);
     await screen.findByTestId('player-0');

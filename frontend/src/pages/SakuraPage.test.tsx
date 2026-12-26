@@ -125,6 +125,33 @@ describe('SakuraPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
   });
 
+  it('preserves settings across CLI resets and returns them to the GUI', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<SakuraPage />);
+      fireEvent.change(await screen.findByLabelText('人数'), { target: { value: '2' } });
+      fireEvent.change(screen.getByLabelText('ラウンド数'), { target: { value: '6' } });
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { seats: 2, rounds: 6 } }));
+      fireEvent.change(input, { target: { value: 'ss 4' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { seats: 4, rounds: 6 } }));
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { seats: 4, rounds: 6 } }));
+      fireEvent.click(screen.getByRole('button', { name: /GUI/i }));
+      expect(await screen.findByLabelText('人数')).toHaveValue('4');
+      expect(screen.getByLabelText('ラウンド数')).toHaveValue('6');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('toggles CLI mode on and back off', async () => {
     renderWithProviders(<SakuraPage />);
     await screen.findByTestId('hand-card-0');

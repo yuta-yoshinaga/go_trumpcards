@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { preferenceApi } from '../api/gameApi';
 import i18n from '../i18n';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -83,7 +83,29 @@ beforeEach(() => {
   mockExec.mockResolvedValue(bidPhaseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-preference'));
+
 describe('PreferencePage', () => {
+  it('preserves GUI and CLI settings across CLI reset', async () => {
+    renderWithProviders(<PreferencePage />);
+    fireEvent.change(await screen.findByRole('combobox', { name: '目標ポイント' }), { target: { value: '40' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'sd 2' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetPoints: 40 } }),
+    );
+    mockExec.mockClear();
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetPoints: 40 } }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByRole('combobox', { name: 'CPU難易度' })).toHaveValue('2');
+  });
+
   it('keeps each status item unbroken in the wrapping status row', async () => {
     renderWithProviders(<PreferencePage />);
     const row = await screen.findByText(/ラウンド/).then((el) => el.closest('[data-tutorial="preference-info"]'));

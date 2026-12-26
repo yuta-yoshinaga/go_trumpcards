@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type AnacondaConfigInput, anacondaApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Anaconda game configuration. */
 export const DEFAULT_ANACONDA_CONFIG: Required<AnacondaConfigInput> = {
@@ -35,14 +38,24 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * rounds) is only accepted on `reset`.
  */
 export function useAnacondaGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<AnacondaConfigInput>>(DEFAULT_ANACONDA_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<AnacondaConfigInput>>(DEFAULT_ANACONDA_CONFIG);
 
   const { state, loading, error, exec, retry } = useGameApi(anacondaApi.exec);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof anacondaApi.exec>,
+    Required<AnacondaConfigInput>
+  >({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Passes the selected cards left (3→2→1). */
   const handlePass = useCallback(
@@ -89,6 +102,8 @@ export function useAnacondaGame() {
     anacondaConfig: config,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePass,
     handleKeep,
     handleCall,

@@ -366,6 +366,39 @@ describe('PishtiPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', { config: { cpuDifficulty: 1, playerCnt: 2 } }));
   });
 
+  it('preserves settings across CLI resets and returns them to the GUI', async () => {
+    localStorage.clear();
+    try {
+      renderWithProviders(<PishtiPage />);
+      fireEvent.change(await screen.findByLabelText('CPU難易度'), { target: { value: '2' } });
+      fireEvent.change(screen.getByLabelText('プレイヤー数'), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      const input = await screen.findByRole('textbox');
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, playerCnt: 2 } }),
+      );
+      fireEvent.change(input, { target: { value: 'sd 0' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0, playerCnt: 2 } }),
+      );
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 0, playerCnt: 2 } }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: /GUI/i }));
+      expect(await screen.findByLabelText('CPU難易度')).toHaveValue('0');
+      expect(screen.getByLabelText('プレイヤー数')).toHaveValue('2');
+    } finally {
+      localStorage.clear();
+    }
+  });
+
   it('toggles the CLI terminal', async () => {
     renderWithProviders(<PishtiPage />);
     await waitFor(() => expect(screen.getByText('プレイヤー')).toBeInTheDocument());

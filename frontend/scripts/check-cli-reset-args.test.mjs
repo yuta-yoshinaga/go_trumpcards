@@ -29,6 +29,12 @@ describe('check-cli-reset-args', () => {
     expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
   });
 
+  it.each(['Holdem', 'Pineapple', 'FiveCardStud'])('reads the wired reset and selected API clients for %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(api).toBeTruthy();
+    expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
+  });
+
   it('fails a real page that loses either CLI property', () => {
     expect(broken('Belote', 'sources', 'resetArgs: game.resetArgs,', '')).toContain('no resetArgs');
     expect(broken('Aluette', 'sources', 'onResetArgs: game.onResetArgs,', '')).toContain('no onResetArgs');
@@ -61,6 +67,69 @@ describe('check-cli-reset-args', () => {
     expect(check('X', [source])).toEqual({ status: 'none', compared: 0, errors: [] });
   });
 
+  it('enforces server-kept settings on reset handlers', () => {
+    const options = { pending: new Set(), serverKeepsSettings: new Map([['X', 'server retains config']]) };
+    const page = (handler, cli = 'parseCommand') => [
+      `const cli = { ${cli} }; const handleReset = useCallback(() => ${handler}, []); const setting = () => exec('reset', { config }); <Button onReset={handleReset} />;`,
+    ];
+    expect(check('X', page("exec('reset')"), [], options).errors).toEqual([]);
+    expect(check('X', page("exec('reset', { config })"), [], options).errors.join()).toContain(
+      'reset handler sends settings',
+    );
+    expect(check('X', page("exec('reset')", 'parseCommand, resetArgs'), [], options).errors.join()).toContain(
+      'has resetArgs',
+    );
+    expect(
+      check(
+        'X',
+        [page("exec('reset')")[0].replace('onReset={handleReset}', "onReset={() => exec('reset', { config })}")],
+        [],
+        options,
+      ).errors.join(),
+    ).toContain('reset button');
+  });
+
+  it('checks server-kept pages whose CLI can set config and manual reset delegates', () => {
+    const options = {
+      pending: new Set(),
+      serverKeepsSettings: new Map([['X', { reason: 'server retains config', cliSetsFromState: true }]]),
+    };
+    const page = `const cli = { parseCommand }; const handleReset = () => exec('reset'); const handleManualReset = () => handleReset(); <Button onReset={handleManualReset} />;`;
+    const parser = [`return { args: ['reset', undefined, { config }] };`];
+    expect(check('X', [page], parser, options).errors).toEqual([]);
+    expect(
+      check('X', [page + 'const [drawSetting, setDrawSetting] = useState(1);'], parser, options).errors.join(),
+    ).toContain('setting useState');
+    expect(
+      check('X', [page.replace("exec('reset')", "exec('reset', { config })")], parser, options).errors.join(),
+    ).toContain('reset handler sends settings');
+    expect(
+      check(
+        'X',
+        [page.replace('handleReset(); <Button', "exec('reset', { config }); <Button")],
+        parser,
+        options,
+      ).errors.join(),
+    ).toContain('reset handler sends settings');
+  });
+
+  it.each(['Klondike', 'Whitehead', 'Spider', 'MrsMop'])('accepts server-kept page %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(checkPage(name, sources, parsers, api).errors).toEqual([]);
+  });
+
+  it.each(['Klondike', 'Whitehead'])('checks state-backed settings on %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(checkPage(name, sources, parsers, api)).toMatchObject({ status: 'wired', errors: [] });
+    expect(broken(name, 'sources', 'parseCommand:', 'onResetArgs, parseCommand:')).toContain('unnecessary onResetArgs');
+    expect(
+      broken(name, 'sources', 'const resetArgs =', 'const [drawSetting] = useState(1); const resetArgs ='),
+    ).toContain('setting useState');
+    expect(
+      broken(name, 'sources', "'reset',\n      undefined,\n      undefined,", "'reset',\n      undefined,"),
+    ).toContain('position');
+  });
+
   it('keeps the pending list shrinking', () => {
     const pending = { ...none, pending: new Set(['X']) };
     const unwired = [`const cli = { parseCommand }; exec('reset', config);`];
@@ -80,6 +149,33 @@ describe('check-cli-reset-args', () => {
     expect(check('X', [page("'reset', { level }")], parser).errors).toEqual([
       'the API client puts the settings at position 2, resetArgs at position 1',
     ]);
+  });
+
+  it('compares every selected API and ignores a command-name list', () => {
+    const page = `const resetArgs = useCallback(() => ['reset', undefined, config], []);
+      const cli = { parseCommand, resetArgs }; exec(...resetArgs());`;
+    const parser = `const VALID_COMMANDS = ['reset', 'fold'] as const; return { args: [command, amount] };`;
+    expect(check('X', [page], [parser], none, [API, API]).errors).toEqual([]);
+    expect(
+      check('X', [page], [parser], none, [API, 'const x = { exec: (command, config) => 1 };']).errors.join(),
+    ).toContain('position 1');
+  });
+
+  it('reads delegated betting parsers and rejects an unreadable dynamic reset argument', () => {
+    const loaded = loadPage(ROOT, 'Omaha');
+    expect(loaded.parsers.some((text) => text.includes('function parseHoldemCommand'))).toBe(true);
+    expect(loaded.parsers.some((text) => text.includes('function parseBettingCommand'))).toBe(true);
+    const page = `const resetArgs = useCallback(() => ['reset', undefined, config], []);
+      const cli = { parseCommand, resetArgs }; exec(...resetArgs());`;
+    expect(check('X', [page], [`return { args: [command, amount, settings] };`]).errors.join()).toContain(
+      'cannot tell',
+    );
+    expect(check('X', [page], [`return { args: [command, { cpuMetaAI: true }] };`]).errors.join()).toContain(
+      'cannot tell',
+    );
+    expect(check('X', [page], [`return { args: [condition ? 'bet' : 'raise', amount, settings] };`]).errors).toEqual(
+      [],
+    );
   });
 
   it('needs onResetArgs only when a CLI command sends settings', () => {

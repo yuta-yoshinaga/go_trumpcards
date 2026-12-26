@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tusacApi } from '../api/gameApi';
 import { useCliMode } from '../hooks/useCliMode';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -85,7 +85,23 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof useCliMode>);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-tusac'));
+
 describe('TuSacPage', () => {
+  it('CLI reset keeps the selected rounds', async () => {
+    const actual = await vi.importActual<typeof import('../hooks/useCliMode')>('../hooks/useCliMode');
+    mockUseCliMode.mockImplementation(actual.useCliMode);
+    localStorage.removeItem('cli-mode-tusac');
+    mockApi.mockResolvedValue(base);
+    renderWithProviders(<TuSacPage />);
+    fireEvent.change(await screen.findByTestId('tusac-rounds'), { target: { value: '8' } });
+    mockApi.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mockApi).toHaveBeenLastCalledWith('reset', { config: { rounds: 8 } }));
+  });
   it('meld ヒント対象の札だけを強調する', async () => {
     mockApi.mockResolvedValue(
       withState({ phase: TuSacPhase.DISCARD, serverHint: { action: 'meld', indexes: [1, 2], reason: 'set' } }),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cuckooApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -23,6 +23,7 @@ import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { badgeWarningColors } from '../styles/badgeStyles';
 import { btnPrimary, btnSuccess, btnWarning } from '../styles/buttonStyles';
@@ -96,6 +97,8 @@ const CUCKOO_PHASE_KEYS: Readonly<Record<number, string>> = {
   [CuckooPhase.GAME_END]: 'gameEnd',
 };
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Cuckoo game page: a 4-player life-survival game (Chase the Ace). */
 export const CuckooPage = withTutorial(CuckooPageContent, 'cuckoo', CUCKOO_TUTORIAL_STEPS);
 
@@ -107,6 +110,21 @@ function CuckooPageContent() {
 
   const [cpuDifficulty, setCpuDifficulty] = useState(1);
   const [initialLives, setInitialLives] = useState(3);
+  const config = useMemo(() => ({ cpuDifficulty, initialLives }), [cpuDifficulty, initialLives]);
+  const setConfig = useCallback(
+    (next: typeof config | ((current: typeof config) => typeof config)) => {
+      const value = typeof next === 'function' ? next(config) : next;
+      setCpuDifficulty(value.cpuDifficulty);
+      setInitialLives(value.initialLives);
+    },
+    [config],
+  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof cuckooApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   useMountReset(exec);
 
@@ -134,13 +152,15 @@ function CuckooPageContent() {
   } = useGameHint('cuckoo', state);
   const cliConfig: CliGameConfig<CuckooResponse, Parameters<typeof cuckooApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'cuckoo',
       parseCommand: parseCuckooCommand,
       formatResponse: formatCuckooState,
       helpText: CUCKOO_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -229,7 +249,7 @@ function CuckooPageContent() {
 
   const handleManualReset = () => {
     hideActionLog();
-    exec('reset', { config: { cpuDifficulty, initialLives } });
+    exec(...resetArgs());
   };
 
   const settingsPanel = (

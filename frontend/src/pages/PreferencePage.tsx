@@ -159,6 +159,8 @@ function PreferencePageContent() {
     selectedCardIndices,
     toggleCard,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,
@@ -179,8 +181,10 @@ function PreferencePageContent() {
       parseCommand: parsePreferenceCommand,
       formatResponse: formatPreferenceState,
       helpText: PREFERENCE_HELP,
+      resetArgs,
+      onResetArgs,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

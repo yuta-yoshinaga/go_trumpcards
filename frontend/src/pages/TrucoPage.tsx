@@ -68,6 +68,15 @@ function TrucoPageContent() {
   } = useGameApi<TrucoResponse, Parameters<typeof trucoApi.exec>>(trucoApi.exec);
   const { cardWidth } = useCardDimensions();
   const { hint, hintEnabled, setHintEnabled } = useGameHint('truco', state);
+  // Match target is the only configurable game setting.
+  const [matchTarget, setMatchTarget] = useState(TRUCO_DEFAULT_MATCH_TARGET);
+  const matchTargetRef = useRef(matchTarget);
+  matchTargetRef.current = matchTarget;
+  const resetArgs = useCallback(
+    (): Parameters<typeof trucoApi.exec> => ['reset', undefined, { matchTarget: matchTargetRef.current }],
+    [],
+  );
+
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('truco');
   const cliConfig: CliGameConfig<TrucoResponse, Parameters<typeof trucoApi.exec>> = useMemo(
     () => ({
@@ -75,15 +84,11 @@ function TrucoPageContent() {
       parseCommand: parseTrucoCommand,
       formatResponse: formatTrucoState,
       helpText: TRUCO_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
-
-  // Match target is the only configurable game setting.
-  const [matchTarget, setMatchTarget] = useState(TRUCO_DEFAULT_MATCH_TARGET);
-  const matchTargetRef = useRef(matchTarget);
-  matchTargetRef.current = matchTarget;
 
   useEffect(() => {
     void dispatch('reset', undefined, { matchTarget: matchTargetRef.current });
@@ -91,8 +96,8 @@ function TrucoPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { matchTarget: matchTargetRef.current });
-  }, [dispatch, hideActionLog]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback((idx: number) => void dispatch('play', idx), [dispatch]);
   const handleTruco = useCallback(() => void dispatch('truco'), [dispatch]);

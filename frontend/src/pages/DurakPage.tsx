@@ -101,6 +101,10 @@ function DurakPageContent() {
     handleHint,
   } = useDurakGame();
 
+  const resetArgs = useCallback(
+    (): Parameters<typeof gameExec> => ['reset', undefined, undefined, durakConfig],
+    [durakConfig],
+  );
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('durak');
   const durakCliConfig: CliGameConfig<DurakResponse, Parameters<typeof gameExec>> = useMemo(
     () => ({
@@ -108,8 +112,9 @@ function DurakPageContent() {
       parseCommand: parseDurakCommand,
       formatResponse: formatDurakState,
       helpText: DURAK_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, durakCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -124,8 +129,8 @@ function DurakPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, undefined, durakConfig);
-  }, [gameExec, hideActionLog, durakConfig]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   // Play a card-place sound when the human commits an attack or defense card, and
   // an error buzz for the disadvantageous "take" action (defender scoops the table).

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { contractrummyApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -94,7 +94,24 @@ beforeEach(() => {
   mockExec.mockResolvedValue(drawState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-contractrummy'));
+
 describe('ContractRummyPage', () => {
+  it('CLI reset keeps the selected difficulty', async () => {
+    renderWithProviders(<ContractRummyPage />);
+    const difficulty = await screen.findByLabelText('CPU難易度');
+    mockExec.mockResolvedValue({ ...drawState, config: { cpuDifficulty: 2, failContractPenalty: 25 } });
+    fireEvent.change(difficulty, { target: { value: '2' } });
+    await waitFor(() => expect(difficulty).toHaveValue('2'));
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, failContractPenalty: 25 } }),
+    );
+  });
   it('keeps every hand card in the hand fan', async () => {
     renderWithProviders(<ContractRummyPage />);
     const hand = await screen.findByTestId('cr-hand');

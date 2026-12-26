@@ -72,16 +72,26 @@ function PutPageContent() {
   } = useGameApi<PutResponse, Parameters<typeof putApi.exec>>(putApi.exec);
   const { cardWidth, isMobile } = useCardDimensions();
   const { hint, hintEnabled, setHintEnabled } = useGameHint('put', state);
-  const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('put');
-  const cliConfig: CliGameConfig<PutResponse, Parameters<typeof putApi.exec>> = useMemo(
-    () => ({ gameName: 'put', parseCommand: parsePutCommand, formatResponse: formatPutState, helpText: PUT_HELP }),
-    [],
-  );
-  const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
-
   const [matchTarget, setMatchTarget] = useState(PUT_DEFAULT_MATCH_TARGET);
   const matchTargetRef = useRef(matchTarget);
   matchTargetRef.current = matchTarget;
+  const resetArgs = useCallback(
+    (): Parameters<typeof putApi.exec> => ['reset', undefined, { matchTarget: matchTargetRef.current }],
+    [],
+  );
+
+  const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('put');
+  const cliConfig: CliGameConfig<PutResponse, Parameters<typeof putApi.exec>> = useMemo(
+    () => ({
+      gameName: 'put',
+      parseCommand: parsePutCommand,
+      formatResponse: formatPutState,
+      helpText: PUT_HELP,
+      resetArgs,
+    }),
+    [resetArgs],
+  );
+  const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   useEffect(() => {
     void dispatch('reset', undefined, { matchTarget: matchTargetRef.current });
@@ -89,8 +99,8 @@ function PutPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { matchTarget: matchTargetRef.current });
-  }, [dispatch, hideActionLog]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback((idx: number) => void dispatch('play', idx), [dispatch]);
   const handlePut = useCallback(() => void dispatch('put'), [dispatch]);

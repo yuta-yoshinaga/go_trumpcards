@@ -100,6 +100,8 @@ function AnacondaPageContent() {
     anacondaConfig,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePass,
     handleKeep,
     handleCall,
@@ -125,8 +127,10 @@ function AnacondaPageContent() {
       parseCommand: parseAnacondaCommand,
       formatResponse: formatAnacondaState,
       helpText: ANACONDA_HELP,
+      resetArgs,
+      onResetArgs,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

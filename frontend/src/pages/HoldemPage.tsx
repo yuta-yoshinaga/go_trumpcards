@@ -126,6 +126,15 @@ function HoldemPageContent() {
   const [rebuyEnabled, setRebuyEnabled] = useState(false);
   const [addonEnabled, setAddonEnabled] = useState(false);
   const { hint, hintEnabled, setHintEnabled } = useGameHint('holdem', state);
+  const resetArgs = useCallback((): Parameters<typeof holdemApi.exec> => {
+    const config: HoldemConfigInput = { cpuMetaAI };
+    if (tournamentMode) {
+      config.tournamentMode = true;
+      config.rebuyEnabled = rebuyEnabled;
+      config.addonEnabled = addonEnabled;
+    }
+    return ['reset', undefined, config];
+  }, [cpuMetaAI, tournamentMode, rebuyEnabled, addonEnabled]);
   const cliConfig: CliGameConfig<HoldemResponse, Parameters<typeof holdemApi.exec>> = useMemo(
     () => ({
       gameName: 'holdem',
@@ -133,8 +142,9 @@ function HoldemPageContent() {
       formatResponse: formatHoldemState,
       helpText: HOLDEM_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const turnStartRef = useRef(0);
@@ -161,14 +171,8 @@ function HoldemPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    const config: HoldemConfigInput = { cpuMetaAI };
-    if (tournamentMode) {
-      config.tournamentMode = true;
-      config.rebuyEnabled = rebuyEnabled;
-      config.addonEnabled = addonEnabled;
-    }
-    void exec('reset', undefined, config);
-  }, [exec, hideActionLog, cpuMetaAI, tournamentMode, rebuyEnabled, addonEnabled]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

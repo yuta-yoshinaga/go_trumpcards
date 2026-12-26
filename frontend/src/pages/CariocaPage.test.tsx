@@ -314,6 +314,26 @@ describe('CariocaPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
   });
 
+  it('keeps the selected settings when resetting from the CLI', async () => {
+    renderWithProviders(<CariocaPage />);
+    await screen.findByRole('button', { name: /Draw from stock|山札から引く/ });
+    fireEvent.click(screen.getByText(/Settings|設定/));
+    mockExec.mockResolvedValue({ ...drawState, config: { ...drawState.config, playerCount: 5 } });
+    fireEvent.change(screen.getByLabelText(/Player count|プレイヤー数/), { target: { value: '5' } });
+    await waitFor(() => expect(screen.getByLabelText(/Player count|プレイヤー数/)).toHaveValue('5'));
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const input = await screen.findByRole('textbox');
+    mockExec.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', {
+        config: { playerCount: 5, cpuDifficulty: 1, failContractPenalty: 25 },
+      }),
+    );
+    localStorage.clear();
+  });
+
   it('changes settings and resets into the returned configuration', async () => {
     renderWithProviders(<CariocaPage />);
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));
