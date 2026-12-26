@@ -3,6 +3,9 @@ import { type SheepsheadConfigInput, sheepsheadApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SHEEPSHEAD_RESET_LEADING = ['reset'] as const;
 
 /** Default Sheepshead game configuration. */
 export const DEFAULT_SHEEPSHEAD_CONFIG: Required<SheepsheadConfigInput> = {
@@ -38,7 +41,8 @@ export const SHEEPSHEAD_BURY_COUNT = 2;
  */
 export function useSheepsheadGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SheepsheadConfigInput>>(DEFAULT_SHEEPSHEAD_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<SheepsheadConfigInput>>(DEFAULT_SHEEPSHEAD_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -46,10 +50,20 @@ export function useSheepsheadGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(sheepsheadApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof sheepsheadApi.exec>,
+    Required<SheepsheadConfigInput>
+  >({
+    leading: SHEEPSHEAD_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Picks (takes) the blind in the Pick phase. */
   const handlePick = useCallback(() => {
@@ -103,6 +117,8 @@ export function useSheepsheadGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePick,
     handlePass,
     handleBury,

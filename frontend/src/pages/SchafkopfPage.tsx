@@ -417,10 +417,12 @@ const schafkopfDefinition: GameDefinition<
   useView: useSchafkopfView,
   tutorial: SH_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSchafkopfCommand,
     formatResponse: formatSchafkopfState,
     helpText: SCHAFKOPF_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanIdx = state.players.findIndex((p) => p.isHuman);

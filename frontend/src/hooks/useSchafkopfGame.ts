@@ -3,6 +3,9 @@ import { type SchafkopfConfigInput, type SchafkopfContract, schafkopfApi } from 
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SCHAFKOPF_RESET_LEADING = ['reset'] as const;
 
 /** Default Schafkopf game configuration. */
 export const DEFAULT_SCHAFKOPF_CONFIG: Required<SchafkopfConfigInput> = {
@@ -32,7 +35,8 @@ export const TARGET_CHIPS_OPTIONS = [150, 200, 300, 500] as const;
  */
 export function useSchafkopfGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SchafkopfConfigInput>>(DEFAULT_SCHAFKOPF_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<SchafkopfConfigInput>>(DEFAULT_SCHAFKOPF_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +44,20 @@ export function useSchafkopfGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(schafkopfApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof schafkopfApi.exec>,
+    Required<SchafkopfConfigInput>
+  >({
+    leading: SCHAFKOPF_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Declares a contract in the Pick phase.
@@ -104,6 +118,8 @@ export function useSchafkopfGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePick,
     handlePass,
     handleDeclare,
