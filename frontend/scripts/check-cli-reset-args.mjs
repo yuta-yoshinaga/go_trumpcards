@@ -334,18 +334,27 @@ export function loadPage(root, name) {
   };
 }
 
-const apiFiles = new Map();
+const apiTexts = new Map();
 
-/** The text of the module that declares `<client>Api`. */
+/** The text that declares `<client>Api`: its module, or the `create...Api` factory it is made with. */
 function apiSource(root, client) {
-  if (apiFiles.size === 0) {
+  if (apiTexts.size === 0) {
     const directory = join(root, 'src/api/games');
-    for (const file of readdirSync(directory).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))) {
-      const text = readFileSync(join(directory, file), 'utf8');
-      for (const [, name] of text.matchAll(/export const (\w+)Api\b/g)) apiFiles.set(name, text);
-    }
+    const texts = [
+      join(root, 'src/api/gameExec.ts'),
+      ...readdirSync(directory)
+        .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+        .map((f) => join(directory, f)),
+    ].map((path) => readFileSync(path, 'utf8'));
+    const factories = new Map();
+    for (const text of texts.filter((t) => t.includes('export function create')))
+      for (const node of parse(text).statements)
+        if (ts.isFunctionDeclaration(node) && node.name) factories.set(node.name.text, node.getText());
+    for (const text of texts)
+      for (const [, name, factory] of text.matchAll(/export const (\w+)Api = (create\w+)?/g))
+        apiTexts.set(name, factory ? factories.get(factory) : text);
   }
-  return apiFiles.get(client);
+  return apiTexts.get(client);
 }
 
 if (import.meta.main) {

@@ -99,6 +99,10 @@ describe('check-cli-reset-args', () => {
     expect(declaredShape('const a = { exec: (c: string) => 1 };')).toBeNull();
   });
 
+  it('reads an API client made by a shared factory', () => {
+    expect(declaredShape(loadPage(ROOT, 'Spades').api)).toEqual({ index: 3, wrap: false });
+  });
+
   it('fails a wired page whose API client cannot be read', () => {
     expect(check('X', [wired], [], none, '').errors.join()).toContain('cannot tell where the API client');
   });
