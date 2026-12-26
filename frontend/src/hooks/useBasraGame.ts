@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react';
 import { type BasraConfigInput, basraApi } from '../api/gameApi';
 import type { BasraResponse } from '../types/card';
 import { useGameApi } from './useGameApi';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const BASRA_RESET_LEADING = ['reset'] as const;
 
 /** Default Basra (Bastra) game configuration (CPU difficulty only). */
 export const DEFAULT_BASRA_CONFIG: Required<BasraConfigInput> = {
@@ -69,10 +72,17 @@ export function useBasraGame() {
     callApi('nextround');
   }, [callApi]);
 
+  const { resetArgs } = useResetConfigArgs<Parameters<typeof basraApi.exec>, Required<BasraConfigInput>>({
+    leading: BASRA_RESET_LEADING,
+    config: configInput,
+    setConfig: setConfigInput,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const handleResetWithConfig = useCallback(() => {
-    callApi('reset', { config: configInput });
-  }, [callApi, configInput]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   return {
     state,
@@ -90,5 +100,6 @@ export function useBasraGame() {
     playCard,
     handleNextGame,
     handleResetWithConfig,
+    resetArgs,
   };
 }

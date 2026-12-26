@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { basraApi } from '../api/gameApi';
 import i18n from '../i18n';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -45,7 +45,22 @@ beforeEach(() => {
   mockExec.mockResolvedValue(playPhaseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-basra'));
+
 describe('BasraPage', () => {
+  it('CLI reset は選んだ CPU 難易度を保つ', async () => {
+    localStorage.removeItem('cli-mode-basra');
+    renderWithProviders(<BasraPage />);
+    await screen.findByTestId('hand-card-0');
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.change(screen.getByLabelText('CPU難易度'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2 } }));
+  });
+
   it('renders skeleton fallback when no state', () => {
     mockExec.mockReturnValue(new Promise(() => undefined));
     renderWithProviders(<BasraPage />);

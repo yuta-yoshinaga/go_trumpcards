@@ -84,6 +84,7 @@ function BasraPageContent() {
     playCard,
     handleNextGame,
     handleResetWithConfig,
+    resetArgs,
   } = useBasraGame();
   const { cardWidth } = useCardDimensions();
   const { playSound } = useSound();
@@ -136,8 +137,9 @@ function BasraPageContent() {
       parseCommand: parseBasraCommand,
       formatResponse: formatBasraState,
       helpText: BASRA_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
