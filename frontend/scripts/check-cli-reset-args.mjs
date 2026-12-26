@@ -155,12 +155,13 @@ function unwrap(node) {
 }
 
 const isUndefined = (node) => ts.isIdentifier(node) && node.text === 'undefined';
+const isEmptyArray = (node) => ts.isArrayLiteralExpression(node) && node.elements.length === 0;
 const isResetLiteral = (node) => node !== undefined && ts.isStringLiteral(node) && node.text === 'reset';
 const property = (object, name) => object.properties.find((p) => p.name?.getText() === name);
 
 /** Where the settings sit in a reset argument list, or null when it carries none. */
 function shapeOf(args) {
-  const index = args.findIndex((arg, i) => i > 0 && !isUndefined(arg));
+  const index = args.findIndex((arg, i) => i > 0 && !isUndefined(arg) && !isEmptyArray(arg));
   if (index < 0) return null;
   const value = unwrap(args[index]);
   return { index, wrap: ts.isObjectLiteralExpression(value) && property(value, 'config') !== undefined };
@@ -175,7 +176,7 @@ function inEffect(node) {
   return false;
 }
 
-/** Reads the argument shape the CLI merges into: from the shared hook, or from an inline function. */
+/** Reads the argument shape the CLI merges into: from the shared hook, or from the function itself. */
 function wiredShape(nodes, resetArgsProperty) {
   const hook = nodes.find((n) => ts.isCallExpression(n) && n.expression.getText() === 'useResetConfigArgs');
   if (hook) {
@@ -186,7 +187,12 @@ function wiredShape(nodes, resetArgsProperty) {
     if (!list || !ts.isArrayLiteralExpression(list)) return null;
     return { index: list.elements.length, wrap: property(options, 'wrap')?.initializer?.getText() === 'true' };
   }
-  const inline = unwrap(resetArgsProperty.initializer);
+  let inline = unwrap(resetArgsProperty.initializer);
+  if (!inline || !ts.isArrowFunction(inline)) {
+    const declaration = nodes.find((n) => ts.isVariableDeclaration(n) && n.name.getText() === 'resetArgs');
+    const memo = unwrap(declaration?.initializer);
+    inline = memo && ts.isCallExpression(memo) ? unwrap(memo.arguments[0]) : undefined;
+  }
   const list = inline && ts.isArrowFunction(inline) ? unwrap(inline.body) : undefined;
   return list && ts.isArrayLiteralExpression(list) ? shapeOf([...list.elements]) : null;
 }

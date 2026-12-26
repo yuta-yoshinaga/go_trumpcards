@@ -69,6 +69,19 @@ describe('check-cli-reset-args', () => {
     expect(check('X', ['const cli = { parseCommand };'], [], pending).errors.join()).toContain('sends no settings');
   });
 
+  it('reads the position from a resetArgs callback', () => {
+    const page = (args) => `
+      const resetArgs = useCallback((): Parameters<typeof xApi.exec> => [${args}], [level]);
+      const cli = { parseCommand, resetArgs };
+      const reset = () => exec(...resetArgs());`;
+    const parser = [`return { args: ['reset'] };`];
+    expect(check('X', [page("'reset', undefined, { level }")], parser).errors).toEqual([]);
+    expect(check('X', [page("'reset', [], { level }")], parser).errors).toEqual([]);
+    expect(check('X', [page("'reset', { level }")], parser).errors).toEqual([
+      'the API client puts the settings at position 2, resetArgs at position 1',
+    ]);
+  });
+
   it('needs onResetArgs only when a CLI command sends settings', () => {
     const source = wired.replace('resetArgs, onResetArgs };', 'resetArgs };');
     expect(check('X', [source], [`return { args: ['reset'] };`]).errors).toEqual([]);
