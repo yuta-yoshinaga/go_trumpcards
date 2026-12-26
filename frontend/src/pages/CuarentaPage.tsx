@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cuarentaApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -21,6 +21,7 @@ import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { btnSuccess } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -93,6 +94,8 @@ const CUARENTA_PHASE_KEYS: Readonly<Record<number, string>> = {
   [CuarentaPhase.GAME_END]: 'gameEnd',
 };
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Cuarenta game page: a 4-player, 2-team Ecuadorian capture game. */
 export const CuarentaPage = withTutorial(CuarentaPageContent, 'cuarenta', CUARENTA_TUTORIAL_STEPS);
 
@@ -103,6 +106,18 @@ function CuarentaPageContent() {
   const { state, loading, error, exec, retry } = useGameApi(cuarentaApi.exec);
 
   const [cpuDifficulty, setCpuDifficulty] = useState(1);
+  const config = useMemo(() => ({ cpuDifficulty }), [cpuDifficulty]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setCpuDifficulty((current) =>
+      typeof next === 'function' ? next({ cpuDifficulty: current }).cpuDifficulty : next.cpuDifficulty,
+    );
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof cuarentaApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   // Hand card the human is hovering/focusing, used to preview which table cards
   // that card would capture (equal-rank sweep). Clicking still plays instantly.
@@ -130,13 +145,15 @@ function CuarentaPageContent() {
   } = useGameHint('cuarenta', state);
   const cliConfig: CliGameConfig<CuarentaResponse, Parameters<typeof cuarentaApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'cuarenta',
       parseCommand: parseCuarentaCommand,
       formatResponse: formatCuarentaState,
       helpText: CUARENTA_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -265,7 +282,7 @@ function CuarentaPageContent() {
 
   const handleManualReset = () => {
     hideActionLog();
-    exec('reset', { config: { cpuDifficulty } });
+    exec(...resetArgs());
   };
 
   const settingsPanel = (

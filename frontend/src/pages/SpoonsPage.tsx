@@ -23,6 +23,7 @@ import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { btnSuccess, btnWarning } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -120,6 +121,8 @@ function lettersText(letters: number): string {
     .join(' ');
 }
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Spoons game page: a 4-player pass-and-grab speed game. */
 export const SpoonsPage = withTutorial(SpoonsPageContent, 'spoons', SPOONS_TUTORIAL_STEPS);
 
@@ -159,6 +162,18 @@ function SpoonsPageContent() {
   });
 
   const [cpuDifficulty, setCpuDifficulty] = useState(1);
+  const config = useMemo(() => ({ cpuDifficulty }), [cpuDifficulty]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setCpuDifficulty((current) =>
+      typeof next === 'function' ? next({ cpuDifficulty: current }).cpuDifficulty : next.cpuDifficulty,
+    );
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof spoonsApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   // Fetch a fresh game on mount.
   useMountReset(exec);
@@ -181,13 +196,15 @@ function SpoonsPageContent() {
   } = useGameHint('spoons', state);
   const cliConfig: CliGameConfig<SpoonsResponse, Parameters<typeof spoonsApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'spoons',
       parseCommand: parseSpoonsCommand,
       formatResponse: formatSpoonsState,
       helpText: SPOONS_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -277,7 +294,7 @@ function SpoonsPageContent() {
 
   const handleManualReset = () => {
     hideActionLog();
-    exec('reset', { config: { cpuDifficulty } });
+    exec(...resetArgs());
   };
 
   const settingsPanel = (

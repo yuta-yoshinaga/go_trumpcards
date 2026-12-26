@@ -19,6 +19,7 @@ import { useGameApi } from '../hooks/useGameApi';
 import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { btnPrimary, btnSuccess } from '../styles/buttonStyles';
 import { gameTheme } from '../styles/gameTheme';
 import type { Card, SakuraBonus, SakuraPlayer } from '../types/card';
@@ -72,6 +73,8 @@ function SakuraCard({ card, width }: { card: Card; width: number }) {
   );
 }
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Sakura (さくら/肥後花) page: a hanafuda matching game scored by counting cards. */
 export const SakuraPage = withTutorial(SakuraPageContent, 'sakura', SAKURA_TUTORIAL_STEPS);
 
@@ -82,6 +85,21 @@ function SakuraPageContent() {
   const [handIndex, setHandIndex] = useState<number | null>(null);
   const [seats, setSeats] = useState(3);
   const [rounds, setRounds] = useState(3);
+  const config = useMemo(() => ({ seats, rounds }), [seats, rounds]);
+  const setConfig = useCallback(
+    (next: typeof config | ((current: typeof config) => typeof config)) => {
+      const value = typeof next === 'function' ? next(config) : next;
+      setSeats(value.seats);
+      setRounds(value.rounds);
+    },
+    [config],
+  );
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof sakuraApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   const onSuccess = useCallback(async () => {
     setHandIndex(null);
@@ -91,12 +109,14 @@ function SakuraPageContent() {
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('sakura');
   const cliConfig: CliGameConfig<NonNullable<typeof state>, Parameters<typeof sakuraApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'sakura',
       parseCommand: parseSakuraCommand,
       formatResponse: formatSakuraState,
       helpText: SAKURA_HELP,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
   const {
@@ -110,8 +130,8 @@ function SakuraPageContent() {
 
   /** Restarts with the settings currently chosen in the panel. */
   const resetWithConfig = useCallback(() => {
-    callApi('reset', { config: { seats, rounds } });
-  }, [callApi, seats, rounds]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   if (!state) {
     return (

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { kempsApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -22,6 +22,7 @@ import { useGameHint } from '../hooks/useGameHint';
 import { useGamePageSetup } from '../hooks/useGamePageSetup';
 import { useMountReset } from '../hooks/useMountReset';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { badgeSuccessColors, badgeWarningColors } from '../styles/badgeStyles';
 import { btnPrimary, btnSuccess, btnWarning } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -105,6 +106,8 @@ const KEMPS_PHASE_KEYS: Readonly<Record<number, string>> = {
   [KempsPhase.GAME_END]: 'gameEnd',
 };
 
+const RESET_LEADING = ['reset'] as const;
+
 /** Renders the Kemps game page: a 4-player, 2-team matching game with secret signals. */
 export const KempsPage = withTutorial(KempsPageContent, 'kemps', KEMPS_TUTORIAL_STEPS);
 
@@ -133,6 +136,18 @@ function KempsPageContent() {
   });
 
   const [cpuDifficulty, setCpuDifficulty] = useState(1);
+  const config = useMemo(() => ({ cpuDifficulty }), [cpuDifficulty]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setCpuDifficulty((current) =>
+      typeof next === 'function' ? next({ cpuDifficulty: current }).cpuDifficulty : next.cpuDifficulty,
+    );
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof kempsApi.exec>, typeof config>({
+    leading: RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   const [selectedHand, setSelectedHand] = useState<number | null>(null);
 
   useMountReset(exec);
@@ -160,13 +175,15 @@ function KempsPageContent() {
   } = useGameHint('kemps', state);
   const cliConfig: CliGameConfig<KempsResponse, Parameters<typeof kempsApi.exec>> = useMemo(
     () => ({
+      resetArgs,
+      onResetArgs,
       gameName: 'kemps',
       parseCommand: parseKempsCommand,
       formatResponse: formatKempsState,
       helpText: KEMPS_HELP,
       localCommand: hintLocalCommand(frontendHint),
     }),
-    [frontendHint],
+    [frontendHint, resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -213,7 +230,7 @@ function KempsPageContent() {
   const handleManualReset = () => {
     hideActionLog();
     setSelectedHand(null);
-    exec('reset', { config: { cpuDifficulty } });
+    exec(...resetArgs());
   };
 
   // Opponent seats the human may target with a Counter-Kemps call.
