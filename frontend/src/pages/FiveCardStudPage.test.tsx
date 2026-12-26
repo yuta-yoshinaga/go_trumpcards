@@ -530,6 +530,23 @@ describe('FiveCardStudPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('fold', undefined, undefined, 0));
   });
 
+  it('preserves the GUI settings on CLI reset', async () => {
+    localStorage.removeItem('cli-mode-fivecardstud');
+    try {
+      mockExec.mockResolvedValue(secondStreetState);
+      renderWithProviders(<FiveCardStudPage />);
+      await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+      fireEvent.click(screen.getByText('設定'));
+      fireEvent.click(screen.getByLabelText('メタAI（CPUがプレイスタイルを学習）'));
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: true }));
+    } finally {
+      localStorage.removeItem('cli-mode-fivecardstud');
+    }
+  });
   it('calls reset command when reset button is clicked', async () => {
     renderWithProviders(<FiveCardStudPage />);
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));

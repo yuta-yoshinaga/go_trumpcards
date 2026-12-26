@@ -1909,6 +1909,23 @@ describe('BigOHiLoPage', () => {
     await waitFor(() => expect(screen.getAllByTestId('compact-card-count')).toHaveLength(cpuCount));
     expect(screen.getAllByTestId('compact-card-count')[0]).toHaveTextContent('5');
   });
+  it('preserves the GUI settings on CLI reset', async () => {
+    localStorage.removeItem('cli-mode-bigohilo');
+    try {
+      mockExec.mockResolvedValue(preFlopState);
+      renderWithProviders(<BigOHiLoPage />);
+      await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+      fireEvent.click(screen.getByText('設定'));
+      fireEvent.click(screen.getByLabelText('メタAI（CPUがプレイスタイルを学習）'));
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: true }));
+    } finally {
+      localStorage.removeItem('cli-mode-bigohilo');
+    }
+  });
   it('shows settings in CLI and keeps a changed setting when returning to GUI', async () => {
     localStorage.clear();
     renderWithProviders(<BigOHiLoPage />);

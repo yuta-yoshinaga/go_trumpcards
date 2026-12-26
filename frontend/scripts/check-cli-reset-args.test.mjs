@@ -29,6 +29,12 @@ describe('check-cli-reset-args', () => {
     expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
   });
 
+  it.each(['Holdem', 'Pineapple', 'FiveCardStud'])('reads the wired reset and selected API clients for %s', (name) => {
+    const { sources, parsers, api } = loadPage(ROOT, name);
+    expect(api).toBeTruthy();
+    expect(check(name, sources, parsers, none, api)).toMatchObject({ status: 'wired', errors: [] });
+  });
+
   it('fails a real page that loses either CLI property', () => {
     expect(broken('Belote', 'sources', 'resetArgs: game.resetArgs,', '')).toContain('no resetArgs');
     expect(broken('Aluette', 'sources', 'onResetArgs: game.onResetArgs,', '')).toContain('no onResetArgs');
@@ -102,6 +108,33 @@ describe('check-cli-reset-args', () => {
     expect(check('X', [page("'reset', { level }")], parser).errors).toEqual([
       'the API client puts the settings at position 2, resetArgs at position 1',
     ]);
+  });
+
+  it('compares every selected API and ignores a command-name list', () => {
+    const page = `const resetArgs = useCallback(() => ['reset', undefined, config], []);
+      const cli = { parseCommand, resetArgs }; exec(...resetArgs());`;
+    const parser = `const VALID_COMMANDS = ['reset', 'fold'] as const; return { args: [command, amount] };`;
+    expect(check('X', [page], [parser], none, [API, API]).errors).toEqual([]);
+    expect(
+      check('X', [page], [parser], none, [API, 'const x = { exec: (command, config) => 1 };']).errors.join(),
+    ).toContain('position 1');
+  });
+
+  it('reads delegated betting parsers and rejects an unreadable dynamic reset argument', () => {
+    const loaded = loadPage(ROOT, 'Omaha');
+    expect(loaded.parsers.some((text) => text.includes('function parseHoldemCommand'))).toBe(true);
+    expect(loaded.parsers.some((text) => text.includes('function parseBettingCommand'))).toBe(true);
+    const page = `const resetArgs = useCallback(() => ['reset', undefined, config], []);
+      const cli = { parseCommand, resetArgs }; exec(...resetArgs());`;
+    expect(check('X', [page], [`return { args: [command, amount, settings] };`]).errors.join()).toContain(
+      'cannot tell',
+    );
+    expect(check('X', [page], [`return { args: [command, { cpuMetaAI: true }] };`]).errors.join()).toContain(
+      'cannot tell',
+    );
+    expect(check('X', [page], [`return { args: [condition ? 'bet' : 'raise', amount, settings] };`]).errors).toEqual(
+      [],
+    );
   });
 
   it('needs onResetArgs only when a CLI command sends settings', () => {

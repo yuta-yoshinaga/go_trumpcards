@@ -168,6 +168,10 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
   const turnStartRef = useRef(0);
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(variant);
+  const resetArgs = useCallback(
+    (): Parameters<typeof apiClient.exec> => ['reset', undefined, { cpuMetaAI }],
+    [cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<PineappleResponse, Parameters<typeof apiClient.exec>> = useMemo(
     () => ({
       gameName: variant,
@@ -175,8 +179,9 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
       formatResponse: formatPineappleState,
       helpText: PINEAPPLE_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [variant, hint],
+    [variant, hint, resetArgs],
   );
   const { handleCommand } = useCliGame(apiExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -184,8 +189,8 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void apiExec('reset', undefined, { cpuMetaAI });
-  }, [apiExec, hideActionLog, cpuMetaAI]);
+    void apiExec(...resetArgs());
+  }, [apiExec, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

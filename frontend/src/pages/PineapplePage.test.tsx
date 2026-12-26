@@ -2010,6 +2010,29 @@ describe('PineapplePage', () => {
     expect(screen.getByText('ベット判断の情報')).toBeInTheDocument();
     expect(screen.queryByTestId('equity-display')).not.toBeInTheDocument();
   });
+  it.each([
+    ['pineapple', mockExec],
+    ['crazypineapple', mockCrazyExec],
+    ['irishpoker', mockIrishExec],
+  ] as const)('preserves GUI settings on CLI reset for %s', async (variant, api) => {
+    localStorage.removeItem(`cli-mode-${variant}`);
+    try {
+      api.mockResolvedValue(preFlopState);
+      renderWithProviders(<PineapplePage variant={variant} />);
+      await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+      fireEvent.click(screen.getByText('設定'));
+      if (variant !== 'irishpoker') fireEvent.click(screen.getByLabelText('メタAI（CPUがプレイスタイルを学習）'));
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      fireEvent.change(input, { target: { value: 'reset' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() =>
+        expect(api).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: variant !== 'irishpoker' }),
+      );
+    } finally {
+      localStorage.removeItem(`cli-mode-${variant}`);
+    }
+  });
   it('shows settings in CLI and keeps a changed setting when returning to GUI', async () => {
     localStorage.clear();
     renderWithProviders(<PineapplePage />);
