@@ -302,7 +302,6 @@ describe('createGamePage', () => {
       phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
       settingsPlacement: 'none',
       // Ignored with 'none': neither the CLI-mode path nor the page's own settings are rendered.
-      settingsInCliMode: true,
       settings,
       Board,
     });
@@ -773,81 +772,9 @@ describe('createGamePage', () => {
     view.unmount();
   });
 
-  it('keeps LandscapeBanner in CLI mode only when landscapeBannerInCliMode is enabled', async () => {
-    const makeBannerPage = (landscapeBannerInCliMode?: boolean) =>
-      createGamePage({
-        key: 'acesup',
-        useGame: useFakeGame,
-        tutorial: [],
-        skeleton: { kind: 'centered', rows: [1] },
-        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
-        landscapeBanner: true,
-        ...(landscapeBannerInCliMode ? { landscapeBannerInCliMode } : {}),
-        Board,
-      });
-
-    const PageWithOption = makeBannerPage(true);
-    const enabledView = renderWithProviders(<PageWithOption />);
-    const bannerCount = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll('[data-app-chrome]')).filter((element) =>
-        element.classList.contains('portrait:flex'),
-      ).length;
-    expect(bannerCount(enabledView.container)).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
-    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
-    expect(bannerCount(enabledView.container)).toBe(1);
-    enabledView.unmount();
-
+  it('shows settings in CLI mode at either placement, hides the banner, and preserves top panel state', async () => {
     localStorage.removeItem('cli-mode-acesup');
-    const PageWithoutOption = makeBannerPage();
-    const disabledView = renderWithProviders(<PageWithoutOption />);
-    expect(bannerCount(disabledView.container)).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
-    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
-    expect(bannerCount(disabledView.container)).toBe(0);
-  });
-
-  it('orders LiveRegion, banner and settings ahead of the content when both CLI-mode options are set', async () => {
-    localStorage.removeItem('cli-mode-acesup');
-    const Page = createGamePage({
-      key: 'acesup',
-      useGame: useFakeGame,
-      tutorial: [],
-      skeleton: { kind: 'centered', rows: [1] },
-      cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
-      settings: () => [{ items: [{ type: 'checkbox' as const, id: 'order-setting', label: 'Order', checked: false }] }],
-      settingsPlacement: 'top',
-      landscapeBanner: true,
-      landscapeBannerInCliMode: true,
-      settingsInCliMode: true,
-      LiveRegion: () => <div data-testid="live-region" />,
-      Board,
-    });
-    const view = renderWithProviders(<Page />);
-    const follows = (a: Element, b: Element) =>
-      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const banner = () =>
-      Array.from(view.container.querySelectorAll('[data-app-chrome]')).find((el) =>
-        el.classList.contains('portrait:flex'),
-      ) as Element;
-    const panel = () => view.container.querySelector('details') as Element;
-    const live = screen.getByTestId('live-region');
-    expect(follows(live, banner())).toBe(true);
-    expect(follows(banner(), panel())).toBe(true);
-    expect(follows(panel(), screen.getByTestId('board'))).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
-    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
-    expect(follows(live, banner())).toBe(true);
-    expect(follows(banner(), panel())).toBe(true);
-    expect(follows(panel(), screen.getByRole('textbox'))).toBe(true);
-    view.unmount();
-    localStorage.removeItem('cli-mode-acesup');
-  });
-
-  it('keeps top settings in CLI mode only when settingsInCliMode is enabled', async () => {
-    const makeSettingsPage = (settingsInCliMode?: boolean) =>
+    const makeSettingsPage = (settingsPlacement: 'top' | 'bottom') =>
       createGamePage({
         key: 'acesup',
         useGame: useFakeGame,
@@ -858,31 +785,43 @@ describe('createGamePage', () => {
         settings: () => [
           { items: [{ type: 'checkbox' as const, id: 'top-cli-setting', label: 'CLI setting', checked: false }] },
         ],
-        settingsPlacement: 'top',
-        ...(settingsInCliMode ? { settingsInCliMode } : {}),
+        settingsPlacement,
+        landscapeBanner: true,
         Board,
       });
 
-    const PageWithOption = makeSettingsPage(true);
-    const enabledView = renderWithProviders(<PageWithOption />);
-    expect(enabledView.container.querySelectorAll('details')).toHaveLength(1);
-    // The same element must survive the toggle: an opened panel stays open, as on the hand-wired pages.
-    const panel = enabledView.container.querySelector('details') as HTMLDetailsElement;
+    const TopPage = makeSettingsPage('top');
+    const topView = renderWithProviders(<TopPage />);
+    const bannerCount = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-app-chrome]')).filter((element) =>
+        element.classList.contains('portrait:flex'),
+      ).length;
+    expect(topView.container.querySelectorAll('details')).toHaveLength(1);
+    expect(bannerCount(topView.container)).toBe(1);
+    const panel = topView.container.querySelector('details') as HTMLDetailsElement;
     panel.open = true;
     fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
-    expect(enabledView.container.querySelectorAll('details')).toHaveLength(1);
-    expect(enabledView.container.querySelector('details')).toBe(panel);
+    expect(topView.container.querySelectorAll('details')).toHaveLength(1);
+    expect(bannerCount(topView.container)).toBe(0);
+    expect(topView.container.querySelector('details')).toBe(panel);
     expect(panel.open).toBe(true);
-    enabledView.unmount();
-
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByTestId('board')).toBeInTheDocument());
+    expect(topView.container.querySelector('details')).toBe(panel);
+    expect(panel.open).toBe(true);
+    topView.unmount();
     localStorage.removeItem('cli-mode-acesup');
-    const PageWithoutOption = makeSettingsPage();
-    const disabledView = renderWithProviders(<PageWithoutOption />);
-    expect(disabledView.container.querySelectorAll('details')).toHaveLength(1);
+    const BottomPage = makeSettingsPage('bottom');
+    const bottomView = renderWithProviders(<BottomPage />);
+    expect(bottomView.container.querySelectorAll('details')).toHaveLength(1);
+    expect(bannerCount(bottomView.container)).toBe(1);
     fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
-    expect(disabledView.container.querySelectorAll('details')).toHaveLength(0);
+    expect(bottomView.container.querySelectorAll('details')).toHaveLength(1);
+    expect(bannerCount(bottomView.container)).toBe(0);
+    bottomView.unmount();
+    localStorage.removeItem('cli-mode-acesup');
   });
 
   it('places settings before or after the scroll content according to settingsPlacement', () => {
@@ -926,6 +865,71 @@ describe('createGamePage', () => {
       expect(bottomBoard.compareDocumentPosition(bottomSettings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('keeps banner, settings, board, and footer in the expected GUI and CLI order', async () => {
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const makeOrderedPage = (settingsPlacement: 'top' | 'bottom', primaryActions = false) =>
+      createGamePage({
+        key: 'acesup',
+        useGame: useFakeGame,
+        tutorial: [],
+        skeleton: { kind: 'centered', rows: [1] },
+        cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        settings: () => [
+          { items: [{ type: 'checkbox' as const, id: 'order-setting', label: 'Order', checked: false }] },
+        ],
+        settingsPlacement,
+        landscapeBanner: true,
+        LiveRegion,
+        ...(primaryActions ? { primaryActions: () => <button type="button">Play</button> } : {}),
+        Board,
+      });
+    const getBanner = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-app-chrome]')).find((el) =>
+        el.classList.contains('portrait:flex'),
+      ) as Element | undefined;
+
+    localStorage.removeItem('cli-mode-acesup');
+    const TopPage = makeOrderedPage('top');
+    const topView = renderWithProviders(<TopPage />);
+    const topLive = screen.getByTestId('live');
+    const topBanner = getBanner(topView.container);
+    const topPanel = topView.container.querySelector('details');
+    const topBoard = screen.getByTestId('board');
+    expect(topBanner).toBeDefined();
+    expect(topPanel).not.toBeNull();
+    expect(follows(topLive, topBanner as Element)).toBe(true);
+    expect(follows(topBanner as Element, topPanel as Element)).toBe(true);
+    expect(follows(topPanel as Element, topBoard)).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+    expect(follows(topPanel as Element, screen.getByRole('textbox'))).toBe(true);
+    topView.unmount();
+
+    for (const primary of [false, true]) {
+      localStorage.removeItem('cli-mode-acesup');
+      const BottomPage = makeOrderedPage('bottom', primary);
+      const bottomView = renderWithProviders(<BottomPage />);
+      const board = screen.getByTestId('board');
+      const panel = bottomView.container.querySelector('details') as HTMLDetailsElement;
+      const footer = screen.getByRole('contentinfo');
+      expect(follows(board, panel)).toBe(true);
+      expect(follows(panel, footer)).toBe(true);
+      panel.open = true;
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+      expect(follows(screen.getByRole('textbox'), panel)).toBe(true);
+      expect(bottomView.container.querySelector('details')).toBe(panel);
+      expect(panel.open).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      await waitFor(() => expect(screen.getByTestId('board')).toBeInTheDocument());
+      expect(bottomView.container.querySelector('details')).toBe(panel);
+      expect(panel.open).toBe(true);
+      bottomView.unmount();
+    }
+  });
+
   describe('page-shaped options (#12047 batch: OldMaid)', () => {
     function makePage(over: Partial<GameDefinition<State, Game, unknown[]>>) {
       currentGame = { ...defaultBaseGame };
@@ -957,7 +961,7 @@ describe('createGamePage', () => {
       expect(screen.getByRole('contentinfo')).toHaveClass('max-h-[45vh]');
     });
 
-    it('passes the frontend hint state to the cli definition', () => {
+    it('passes hint setting changes made in CLI mode to the cli definition', async () => {
       const cli = vi.fn((_ctx: { frontendHint?: { hintEnabled: boolean } }) => ({
         parseCommand: () => ({ args: [] }),
         formatResponse: () => 'state',
@@ -969,6 +973,11 @@ describe('createGamePage', () => {
       const ctx = cli.mock.calls[0]?.[0];
       expect(ctx?.frontendHint).toBeDefined();
       expect(ctx?.frontendHint?.hintEnabled).toBe(false);
+      fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+      await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('checkbox', { name: 'ヒント表示' }));
+      await waitFor(() => expect(cli.mock.calls.at(-1)?.[0]?.frontendHint?.hintEnabled).toBe(true));
+      localStorage.removeItem('cli-mode-acesup');
     });
 
     it('puts footerTutorialId on the fixed footer element, only with primary actions', () => {

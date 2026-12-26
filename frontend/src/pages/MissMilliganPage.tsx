@@ -467,7 +467,6 @@ const missMilliganDefinition: GameDefinition<
   tutorial: MM_TUTORIAL_STEPS,
   skeleton: { kind: 'tableau', topRow: 8, tableau: TABLEAU_COLS },
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   cli: () => ({
     parseCommand: parseMissMilliganCommand,

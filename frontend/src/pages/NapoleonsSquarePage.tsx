@@ -513,7 +513,6 @@ const napoleonsSquareDefinition: GameDefinition<
   shortcutsTestId: 'napoleonssquare-kbd-shortcuts',
   resetTutorialId: 'ns-reset-button',
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   HeaderExtra,
   AboveContent,
