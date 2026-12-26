@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import WorkerCrashReporter from './test/workerCrashReporter.ts';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -28,6 +29,11 @@ export default defineConfig({
     // cleanup フックの上限はここで設定する。
     hookTimeout: 30000,
     exclude: ['e2e/**', 'node_modules/**'],
+    reporters: [
+      'default',
+      ...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),
+      new WorkerCrashReporter(),
+    ],
     // Forked test workers inherit Node's default ~4 GB heap cap, which the
     // largest single file (NavBar.test.tsx, 489 tests) exceeds — the worker
     // dies with "Reached heap limit" and Vitest then SKIPS the ~200 tests
