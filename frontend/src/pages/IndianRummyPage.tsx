@@ -125,6 +125,19 @@ function IndianRummyPageContent() {
   const [keyboardFocusIndex, setKeyboardFocusIndex] = useState<number | null>(null);
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('indianrummy');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof indianRummyApi.exec> => [
+      'reset',
+      undefined,
+      {
+        playerCount: indianRummyConfig.playerCount,
+        cpuDifficulty: indianRummyConfig.cpuDifficulty,
+        targetRounds: indianRummyConfig.targetRounds,
+      },
+    ],
+    [indianRummyConfig.playerCount, indianRummyConfig.cpuDifficulty, indianRummyConfig.targetRounds],
+  );
   const cliConfig: CliGameConfig<IndianRummyResponse, Parameters<typeof indianRummyApi.exec>> = useMemo(
     () => ({
       gameName: 'indianrummy',
@@ -132,8 +145,9 @@ function IndianRummyPageContent() {
       formatResponse: formatIndianrummyState,
       helpText: INDIANRUMMY_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -174,18 +188,8 @@ function IndianRummyPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      playerCount: indianRummyConfig.playerCount,
-      cpuDifficulty: indianRummyConfig.cpuDifficulty,
-      targetRounds: indianRummyConfig.targetRounds,
-    });
-  }, [
-    gameExec,
-    hideActionLog,
-    indianRummyConfig.playerCount,
-    indianRummyConfig.cpuDifficulty,
-    indianRummyConfig.targetRounds,
-  ]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   if (!state)
     return (

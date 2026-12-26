@@ -132,6 +132,7 @@ function KoenigrufenPageContent() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   } = useKoenigrufenGame();
 
   // Fetch a fresh game on mount.
@@ -148,8 +149,9 @@ function KoenigrufenPageContent() {
       parseCommand: parseKoenigrufenCommand,
       formatResponse: formatKoenigrufenState,
       helpText: KOENIGRUFEN_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, koenigrufenCliConfig, state, { addInput, addOutput, addError, clearLog });
 

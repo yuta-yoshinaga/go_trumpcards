@@ -112,6 +112,16 @@ function GoFishPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('gofish');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof goFishApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      { cpuDifficulty: goFishConfig.cpuDifficulty },
+    ],
+    [goFishConfig.cpuDifficulty],
+  );
   const cliConfig: CliGameConfig<GoFishResponse, Parameters<typeof goFishApi.exec>> = useMemo(
     () => ({
       gameName: 'gofish',
@@ -119,15 +129,16 @@ function GoFishPageContent() {
       formatResponse: formatGofishState,
       helpText: GOFISH_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void exec('reset', undefined, undefined, { cpuDifficulty: goFishConfig.cpuDifficulty });
-  }, [exec, hideActionLog, goFishConfig.cpuDifficulty]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
 
   const knownRanks = useGoFishKnownRanks(state);
 

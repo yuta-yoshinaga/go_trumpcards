@@ -98,6 +98,7 @@ function RookPageContent() {
     nextTrick,
     nextRound,
     reset,
+    resetArgs,
   } = useRookGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -147,8 +148,9 @@ function RookPageContent() {
       parseCommand: parseRookCommand,
       formatResponse: formatRookState,
       helpText: [...ROOK_HELP],
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(apiCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

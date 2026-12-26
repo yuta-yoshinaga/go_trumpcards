@@ -118,6 +118,8 @@ function DaifugoPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('daifugo', state);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof daifugoApi.exec> => ['reset', [], configInput], [configInput]);
   const daifugoCliConfig: CliGameConfig<DaifugoResponse, Parameters<typeof daifugoApi.exec>> = useMemo(
     () => ({
       gameName: 'daifugo',
@@ -125,8 +127,9 @@ function DaifugoPageContent() {
       formatResponse: formatDaifugoState,
       helpText: DAIFUGO_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, daifugoCliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -180,8 +183,8 @@ function DaifugoPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void exec('reset', [], configInput);
-  }, [exec, configInput, hideActionLog]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
 
   if (!state)
     return (

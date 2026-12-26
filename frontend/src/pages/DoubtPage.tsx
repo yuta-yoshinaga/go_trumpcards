@@ -123,6 +123,11 @@ function DoubtPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('doubt');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof doubtApi.exec> => ['reset', undefined, undefined, undefined, doubtConfig],
+    [doubtConfig],
+  );
   const cliConfig: CliGameConfig<DoubtResponse, Parameters<typeof doubtApi.exec>> = useMemo(
     () => ({
       gameName: 'doubt',
@@ -130,8 +135,9 @@ function DoubtPageContent() {
       formatResponse: formatDoubtState,
       helpText: DOUBT_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -200,8 +206,8 @@ function DoubtPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void exec('reset', undefined, undefined, undefined, doubtConfig);
-  }, [exec, hideActionLog, doubtConfig]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
 
   if (!state)
     return (

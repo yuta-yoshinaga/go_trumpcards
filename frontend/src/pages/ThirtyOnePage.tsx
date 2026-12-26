@@ -116,10 +116,15 @@ function ThirtyOnePageContent() {
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('thirtyone', state);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof thirtyoneApi.exec> => ['reset', undefined, { cpuDifficulty, initialLives }],
+    [cpuDifficulty, initialLives],
+  );
   const handleReset = useCallback(() => {
     setSelectedCardIdx(null);
-    return execApi('reset', undefined, { cpuDifficulty, initialLives });
-  }, [execApi, cpuDifficulty, initialLives]);
+    return execApi(...resetArgs());
+  }, [execApi, resetArgs]);
 
   const handleDrawStock = useCallback(() => execApi('drawstock'), [execApi]);
   const handleDrawDiscard = useCallback(() => execApi('drawdiscard'), [execApi]);
@@ -179,8 +184,9 @@ function ThirtyOnePageContent() {
         'l / log          - Show action log',
       ],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

@@ -83,14 +83,20 @@ function LingerLongerPageContent() {
   const [playerCnt, setPlayerCnt] = useState(4);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('lingerlonger');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof lingerlongerApi.exec> => ['reset', undefined, { playerCnt }],
+    [playerCnt],
+  );
   const cliConfig: CliGameConfig<LingerLongerResponse, Parameters<typeof lingerlongerApi.exec>> = useMemo(
     () => ({
       gameName: 'lingerlonger',
       parseCommand: parseLingerLongerCommand,
       formatResponse: formatLingerLongerState,
       helpText: LINGERLONGER_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -124,8 +130,8 @@ function LingerLongerPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { playerCnt });
-  }, [dispatch, hideActionLog, playerCnt]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback(
     (idx: number) => {

@@ -34,9 +34,11 @@ export function useQuodlibetGame() {
   const { state, loading, error, exec, retry } = useGameApi(quodlibetApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof quodlibetApi.exec> => ['reset', { config }], [config]);
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Chooses this deal's contract. */
   const handleSelectContract = useCallback(
@@ -85,5 +87,6 @@ export function useQuodlibetGame() {
     handlePlay,
     handlePass,
     handleNextDeal,
+    resetArgs,
   };
 }

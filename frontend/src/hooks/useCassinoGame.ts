@@ -78,9 +78,14 @@ export function useCassinoGame() {
     callApi('trail', { handIndex });
   }, [callApi, handIndex]);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof cassinoApi.exec> => ['reset', { config: configInput }],
+    [configInput],
+  );
   const handleResetWithConfig = useCallback(() => {
-    callApi('reset', { config: configInput });
-  }, [callApi, configInput]);
+    callApi(...resetArgs());
+  }, [callApi, resetArgs]);
 
   return {
     state,
@@ -103,5 +108,6 @@ export function useCassinoGame() {
     playBuild,
     playTrail,
     handleResetWithConfig,
+    resetArgs,
   };
 }

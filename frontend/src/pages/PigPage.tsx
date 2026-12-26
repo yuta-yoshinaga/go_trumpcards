@@ -65,14 +65,20 @@ function PigPageContent() {
   const [difficulty, setDifficulty] = useState(1);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('pig');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof pigApi.exec> => ['reset', undefined, { playerCnt, cpuDifficulty: difficulty }],
+    [playerCnt, difficulty],
+  );
   const cliConfig: CliGameConfig<PigResponse, Parameters<typeof pigApi.exec>> = useMemo(
     () => ({
       gameName: 'pig',
       parseCommand: parsePigCommand,
       formatResponse: formatPigState,
       helpText: PIG_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -80,8 +86,8 @@ function PigPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { playerCnt, cpuDifficulty: difficulty });
-  }, [dispatch, hideActionLog, playerCnt, difficulty]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePass = useCallback(
     (idx: number) => {

@@ -124,6 +124,19 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
   type ScsArgs = Parameters<typeof sevenCardStudApi.exec>;
   const { hint, hintEnabled, setHintEnabled } = useGameHint(gameKey, state);
+  const [ante, setAnte] = useState(1);
+  const [tournamentMode, setTournamentMode] = useState(false);
+  const [bettingLimit, setBettingLimit] = useState(0);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof sevenCardStudApi.exec> => [
+      'reset',
+      undefined,
+      { ante, tournamentMode, bettingLimit, cpuMetaAI },
+    ],
+    [ante, tournamentMode, bettingLimit, cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<SevenCardStudResponse, ScsArgs> = useMemo(
     () => ({
       gameName: gameKey,
@@ -182,16 +195,14 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
         'r/reset     - Reset game',
       ],
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [phaseNames, gameKey, hint],
+    [phaseNames, gameKey, hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
-  const [ante, setAnte] = useState(1);
-  const [tournamentMode, setTournamentMode] = useState(false);
-  const [bettingLimit, setBettingLimit] = useState(0);
+
   const turnStartRef = useRef(0);
   const muckButtonRef = useRef<HTMLButtonElement>(null);
   const wasMuckPhaseRef = useRef(false);
@@ -200,8 +211,8 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { ante, tournamentMode, bettingLimit, cpuMetaAI });
-  }, [execApi, hideActionLog, ante, tournamentMode, bettingLimit, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

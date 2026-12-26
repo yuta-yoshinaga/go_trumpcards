@@ -140,6 +140,11 @@ function ShortDeckPageContent() {
   const turnStartRef = useRef(0);
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('shortdeck');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof shortdeckApi.exec> => ['reset', undefined, { cpuMetaAI, tournamentMode }],
+    [cpuMetaAI, tournamentMode],
+  );
   const cliConfig: CliGameConfig<ShortDeckResponse, Parameters<typeof shortdeckApi.exec>> = useMemo(
     () => ({
       gameName: 'shortdeck',
@@ -147,8 +152,9 @@ function ShortDeckPageContent() {
       formatResponse: formatShortdeckState,
       helpText: SHORTDECK_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -156,8 +162,8 @@ function ShortDeckPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { cpuMetaAI, tournamentMode });
-  }, [execApi, hideActionLog, cpuMetaAI, tournamentMode]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

@@ -114,6 +114,14 @@ function PokerPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('poker');
+  const [bettingLimit, setBettingLimit] = useState(0);
+  const [isLowball, setIsLowball] = useState(false);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof pokerApi.exec> => ['reset', undefined, undefined, { bettingLimit, isLowball, cpuMetaAI }],
+    [bettingLimit, isLowball, cpuMetaAI],
+  );
   const pokerCliConfig: CliGameConfig<PokerResponse, Parameters<typeof pokerApi.exec>> = useMemo(
     () => ({
       gameName: 'poker',
@@ -121,14 +129,13 @@ function PokerPageContent() {
       formatResponse: formatPokerState,
       helpText: POKER_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(exec, pokerCliConfig, state, { addInput, addOutput, addError, clearLog });
   const [betAmount, setBetAmount] = useState(10);
-  const [bettingLimit, setBettingLimit] = useState(0);
-  const [isLowball, setIsLowball] = useState(false);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+
   const [exchangeAnnouncement, setExchangeAnnouncement] = useState('');
   const cpuExchangeAnnouncement = state?.cpuExchanges?.length
     ? state.cpuExchanges
@@ -197,8 +204,8 @@ function PokerPageContent() {
   const isEnd = phase === PokerPhase.END;
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void exec('reset', undefined, undefined, { bettingLimit, isLowball, cpuMetaAI });
-  }, [exec, hideActionLog, bettingLimit, isLowball, cpuMetaAI]);
+    void exec(...resetArgs());
+  }, [exec, hideActionLog, resetArgs]);
   const humanPlayer = state?.players?.find((p) => p.isHuman);
   const humanFolded = humanPlayer?.folded ?? false;
   const humanAllIn = humanPlayer?.allIn ?? false;

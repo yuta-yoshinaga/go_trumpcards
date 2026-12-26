@@ -120,6 +120,7 @@ function PresidentPageContent() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   } = usePresidentGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -168,8 +169,9 @@ function PresidentPageContent() {
       parseCommand: parsePresidentCommand,
       formatResponse: formatPresidentState,
       helpText: [...PRESIDENT_HELP],
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

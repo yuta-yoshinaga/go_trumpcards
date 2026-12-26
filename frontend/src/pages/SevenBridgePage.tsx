@@ -99,14 +99,27 @@ function SevenBridgePageContent() {
   } = useGameHint('sevenbridge', state);
   const { cardWidth } = useCardDimensions();
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('sevenbridge');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof sevenBridgeApi.exec> => [
+      'reset',
+      undefined,
+      {
+        cpuDifficulty: sevenBridgeConfig.cpuDifficulty,
+        pointLimit: sevenBridgeConfig.pointLimit,
+      },
+    ],
+    [sevenBridgeConfig.cpuDifficulty, sevenBridgeConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<SevenBridgeResponse, Parameters<typeof sevenBridgeApi.exec>> = useMemo(
     () => ({
       gameName: 'sevenbridge',
       parseCommand: parseSevenBridgeCommand,
       formatResponse: formatSevenBridgeState,
       helpText: SEVENBRIDGE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -117,11 +130,8 @@ function SevenBridgePageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void callApi('reset', undefined, {
-      cpuDifficulty: sevenBridgeConfig.cpuDifficulty,
-      pointLimit: sevenBridgeConfig.pointLimit,
-    });
-  }, [callApi, hideActionLog, sevenBridgeConfig.cpuDifficulty, sevenBridgeConfig.pointLimit]);
+    void callApi(...resetArgs());
+  }, [callApi, hideActionLog, resetArgs]);
 
   const humanPlayer = state?.players?.find((p) => p.isHuman);
   const isDrawPhase = state?.phase === SevenBridgePhase.DRAW;

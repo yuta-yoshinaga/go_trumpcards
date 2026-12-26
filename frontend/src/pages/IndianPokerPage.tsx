@@ -102,6 +102,11 @@ function IndianPokerPageContent() {
   const turnStartRef = useRef(0);
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('indianpoker');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof indianpokerApi.exec> => ['reset', undefined, { ante, bettingLimit, cpuMetaAI }],
+    [ante, bettingLimit, cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<IndianPokerResponse, Parameters<typeof indianpokerApi.exec>> = useMemo(
     () => ({
       gameName: 'indianpoker',
@@ -109,8 +114,9 @@ function IndianPokerPageContent() {
       formatResponse: formatIndianpokerState,
       helpText: INDIANPOKER_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -118,8 +124,8 @@ function IndianPokerPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { ante, bettingLimit, cpuMetaAI });
-  }, [execApi, hideActionLog, ante, bettingLimit, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

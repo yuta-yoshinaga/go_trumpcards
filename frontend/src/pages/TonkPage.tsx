@@ -112,6 +112,18 @@ function TonkPageContent() {
   } = useGameHint('tonk', state);
   const { cardWidth } = useCardDimensions();
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('tonk');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof tonkApi.exec> => [
+      'reset',
+      undefined,
+      {
+        cpuDifficulty: tonkConfig.cpuDifficulty,
+        pointLimit: tonkConfig.pointLimit,
+      },
+    ],
+    [tonkConfig.cpuDifficulty, tonkConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<TonkResponse, Parameters<typeof tonkApi.exec>> = useMemo(
     () => ({
       gameName: 'tonk',
@@ -119,8 +131,9 @@ function TonkPageContent() {
       formatResponse: formatTonkState,
       helpText: TONK_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -146,11 +159,8 @@ function TonkPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      cpuDifficulty: tonkConfig.cpuDifficulty,
-      pointLimit: tonkConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, tonkConfig.cpuDifficulty, tonkConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   if (!state)
     return (

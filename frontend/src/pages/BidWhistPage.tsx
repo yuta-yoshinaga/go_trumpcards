@@ -113,6 +113,7 @@ function BidWhistPageContent() {
     nextRound,
     requestHint,
     reset,
+    resetArgs,
   } = useBidWhistGame();
   const { cardWidth } = useCardDimensions();
   const isMobile = useIsMobile();
@@ -161,8 +162,9 @@ function BidWhistPageContent() {
       parseCommand: parseBidWhistCommand,
       formatResponse: formatBidWhistState,
       helpText: [...BID_WHIST_HELP],
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(apiCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

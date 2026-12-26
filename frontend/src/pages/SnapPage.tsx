@@ -71,14 +71,20 @@ function SnapPageContent() {
   const [clockNow, setClockNow] = useState(() => Date.now());
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('snap');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof snapApi.exec> => ['reset', { playerCnt, cpuDifficulty: difficulty }],
+    [playerCnt, difficulty],
+  );
   const cliConfig: CliGameConfig<SnapResponse, Parameters<typeof snapApi.exec>> = useMemo(
     () => ({
       gameName: 'snap',
       parseCommand: parseSnapCommand,
       formatResponse: formatSnapState,
       helpText: SNAP_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -104,8 +110,8 @@ function SnapPageContent() {
 
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', { playerCnt, cpuDifficulty: difficulty });
-  }, [dispatch, hideActionLog, playerCnt, difficulty]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handleStep = useCallback(() => {
     void dispatch('step');

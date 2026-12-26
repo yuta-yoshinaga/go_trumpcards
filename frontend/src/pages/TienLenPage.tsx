@@ -102,6 +102,7 @@ function TienLenPageContent() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   } = useTienLenGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -119,8 +120,9 @@ function TienLenPageContent() {
       formatResponse: formatTienLenState,
       helpText: [...TIENLEN_HELP],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

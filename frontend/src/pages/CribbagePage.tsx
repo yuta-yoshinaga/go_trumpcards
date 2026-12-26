@@ -197,14 +197,28 @@ function CribbagePageContent() {
   const { cardWidth } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('cribbage');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof cribbageApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: cribbageConfig.cpuDifficulty,
+        pointLimit: cribbageConfig.pointLimit,
+      },
+    ],
+    [cribbageConfig.cpuDifficulty, cribbageConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<CribbageResponse, Parameters<typeof cribbageApi.exec>> = useMemo(
     () => ({
       gameName: 'cribbage',
       parseCommand: parseCribbageCommand,
       formatResponse: formatCribbageState,
       helpText: CRIBBAGE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -234,11 +248,8 @@ function CribbagePageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, undefined, {
-      cpuDifficulty: cribbageConfig.cpuDifficulty,
-      pointLimit: cribbageConfig.pointLimit,
-    });
-  }, [gameExec, hideActionLog, cribbageConfig.cpuDifficulty, cribbageConfig.pointLimit]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   // Auto-Go: when the human is on the pegging turn but holds no playable card,
   // there is no actual decision left — the rule forces a Go declaration.

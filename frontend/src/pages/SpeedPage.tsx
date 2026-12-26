@@ -94,14 +94,20 @@ function SpeedPageContent() {
   );
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('speed');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof speedApi.exec> => ['reset', undefined, undefined, speedConfig],
+    [speedConfig],
+  );
   const cliConfig: CliGameConfig<SpeedResponse, Parameters<typeof speedApi.exec>> = useMemo(
     () => ({
       gameName: 'speed',
       parseCommand: parseSpeedCommand,
       formatResponse: formatSpeedState,
       helpText: SPEED_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -152,8 +158,8 @@ function SpeedPageContent() {
   }, [cliEnabled, keyboardActive, loading]);
 
   const handleManualReset = useCallback(() => {
-    void gameExec('reset', undefined, undefined, speedConfig);
-  }, [gameExec, speedConfig]);
+    void gameExec(...resetArgs());
+  }, [gameExec, resetArgs]);
 
   if (!state || state.players.length < 2) return <SpeedSkeleton />;
 

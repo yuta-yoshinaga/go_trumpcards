@@ -99,10 +99,15 @@ function BrusquembillePageContent() {
     void dispatch('reset', undefined, { playerCnt });
   }, [dispatch]);
 
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof brusquembilleApi.exec> => ['reset', undefined, { playerCnt }],
+    [playerCnt],
+  );
   const handleReset = useCallback(() => {
     hideActionLog();
-    void dispatch('reset', undefined, { playerCnt });
-  }, [dispatch, hideActionLog, playerCnt]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   // **席数を選べなければ 2〜5 人卓は誰にも届かない。** ドメインが席数可変でも、
   // 入口が無ければ既定の 2 人卓しか始まらない。
@@ -143,8 +148,9 @@ function BrusquembillePageContent() {
       parseCommand: parseBrusquembilleCommand,
       formatResponse: formatBrusquembilleState,
       helpText: BRUSQUEMBILLE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

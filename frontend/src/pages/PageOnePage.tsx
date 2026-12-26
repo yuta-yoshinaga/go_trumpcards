@@ -100,14 +100,27 @@ function PageOnePageContent() {
   } = useGameHint('pageone', state);
   const { cardWidth } = useCardDimensions();
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('pageone');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof pageoneApi.exec> => [
+      'reset',
+      undefined,
+      {
+        cpuDifficulty: pageOneConfig.cpuDifficulty,
+        pointLimit: pageOneConfig.pointLimit,
+      },
+    ],
+    [pageOneConfig.cpuDifficulty, pageOneConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<PageOneResponse, Parameters<typeof pageoneApi.exec>> = useMemo(
     () => ({
       gameName: 'pageone',
       parseCommand: parsePageoneCommand,
       formatResponse: formatPageoneState,
       helpText: PAGEONE_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(gameCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -131,11 +144,8 @@ function PageOnePageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameCall('reset', undefined, {
-      cpuDifficulty: pageOneConfig.cpuDifficulty,
-      pointLimit: pageOneConfig.pointLimit,
-    });
-  }, [gameCall, hideActionLog, pageOneConfig.cpuDifficulty, pageOneConfig.pointLimit]);
+    void gameCall(...resetArgs());
+  }, [gameCall, hideActionLog, resetArgs]);
 
   if (!state)
     return (

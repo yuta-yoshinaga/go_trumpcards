@@ -158,6 +158,11 @@ function DramahaPageContent() {
   const turnStartRef = useRef(0);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('dramaha');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof dramahaApi.exec> => ['reset', undefined, { cpuMetaAI }],
+    [cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<DramahaResponse, Parameters<typeof dramahaApi.exec>> = useMemo(
     () => ({
       gameName: 'dramaha',
@@ -165,8 +170,9 @@ function DramahaPageContent() {
       formatResponse: formatDramahaState,
       helpText: DRAMAHA_HELP,
       localCommand: hintLocalCommand(hint),
+      resetArgs,
     }),
-    [hint],
+    [hint, resetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -174,8 +180,8 @@ function DramahaPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void execApi('reset', undefined, { cpuMetaAI });
-  }, [execApi, hideActionLog, cpuMetaAI]);
+    void execApi(...resetArgs());
+  }, [execApi, hideActionLog, resetArgs]);
 
   useEffect(() => {
     if (state?.minRaise && state.minRaise > 0) {

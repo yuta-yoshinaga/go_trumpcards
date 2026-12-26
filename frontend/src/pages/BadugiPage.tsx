@@ -90,20 +90,27 @@ function BadugiPageContent() {
   const execAction = gameHook.exec;
   const { hint, hintEnabled, setHintEnabled } = useGameHint('badugi', state);
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('badugi');
+  const [bettingLimit, setBettingLimit] = useState(0);
+  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof badugiApi.exec> => ['reset', undefined, undefined, { bettingLimit, cpuMetaAI }],
+    [bettingLimit, cpuMetaAI],
+  );
   const cliConfig: CliGameConfig<BadugiResponse, Parameters<typeof badugiApi.exec>> = useMemo(
     () => ({
       gameName: 'badugi',
       parseCommand: parseBadugiCommand,
       formatResponse: formatBadugiState,
       helpText: BADUGI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(execAction, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(10);
-  const [bettingLimit, setBettingLimit] = useState(0);
-  const [cpuMetaAI, setCpuMetaAI] = useState(false);
+
   const turnStartRef = useRef(0);
 
   useEffect(() => {
@@ -196,8 +203,8 @@ function BadugiPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    execAction('reset', undefined, undefined, { bettingLimit, cpuMetaAI });
-  }, [execAction, hideActionLog, bettingLimit, cpuMetaAI]);
+    execAction(...resetArgs());
+  }, [execAction, hideActionLog, resetArgs]);
 
   if (!state)
     return (

@@ -74,14 +74,20 @@ function CucumberPageContent() {
   const [turnAnnouncementNonce, setTurnAnnouncementNonce] = useState(0);
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('cucumber');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof cucumberApi.exec> => ['reset', undefined, { playerCnt, targetScore }],
+    [playerCnt, targetScore],
+  );
   const cliConfig: CliGameConfig<CucumberResponse, Parameters<typeof cucumberApi.exec>> = useMemo(
     () => ({
       gameName: 'cucumber',
       parseCommand: parseCucumberCommand,
       formatResponse: formatCucumberState,
       helpText: CUCUMBER_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -111,8 +117,8 @@ function CucumberPageContent() {
   const handleReset = useCallback(() => {
     hideActionLog();
     resetPendingRef.current = true;
-    void dispatch('reset', undefined, { playerCnt, targetScore });
-  }, [dispatch, hideActionLog, playerCnt, targetScore]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   const handlePlay = useCallback(
     (idx: number) => {

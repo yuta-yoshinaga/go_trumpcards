@@ -123,6 +123,7 @@ function FiveHundredPageContent() {
     nextTrick,
     nextRound,
     reset,
+    resetArgs,
   } = useFiveHundredGame();
   useTutorialMessageParams({ targetScore: state ? state.config.targetScore : config.targetScore });
   const { cardWidth, isMobile } = useCardDimensions();
@@ -165,8 +166,9 @@ function FiveHundredPageContent() {
       parseCommand: parseFiveHundredCommand,
       formatResponse: formatFiveHundredState,
       helpText: [...FIVE_HUNDRED_HELP],
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(apiCall, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

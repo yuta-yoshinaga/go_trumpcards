@@ -132,6 +132,19 @@ function MarriagePageContent() {
   const { cardWidth, isMobile } = useCardDimensions();
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('marriage');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof marriageApi.exec> => [
+      'reset',
+      undefined,
+      {
+        playerCount: marriageConfig.playerCount,
+        cpuDifficulty: marriageConfig.cpuDifficulty,
+        targetRounds: marriageConfig.targetRounds,
+      },
+    ],
+    [marriageConfig.playerCount, marriageConfig.cpuDifficulty, marriageConfig.targetRounds],
+  );
   const cliConfig: CliGameConfig<MarriageResponse, Parameters<typeof marriageApi.exec>> = useMemo(
     () => ({
       gameName: 'marriage',
@@ -139,8 +152,9 @@ function MarriagePageContent() {
       formatResponse: formatMarriageState,
       helpText: MARRIAGE_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -197,12 +211,8 @@ function MarriagePageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      playerCount: marriageConfig.playerCount,
-      cpuDifficulty: marriageConfig.cpuDifficulty,
-      targetRounds: marriageConfig.targetRounds,
-    });
-  }, [gameExec, hideActionLog, marriageConfig.playerCount, marriageConfig.cpuDifficulty, marriageConfig.targetRounds]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   if (!state)
     return (

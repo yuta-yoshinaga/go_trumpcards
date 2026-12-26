@@ -98,6 +98,7 @@ function ZhengPageContent() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   } = useZhengGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -154,8 +155,9 @@ function ZhengPageContent() {
       formatResponse: formatZhengState,
       helpText: [...ZHENG_HELP],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

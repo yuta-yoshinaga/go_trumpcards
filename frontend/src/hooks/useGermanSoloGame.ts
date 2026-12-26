@@ -42,9 +42,11 @@ export function useGermanSoloGame() {
   const { state, loading, error, exec, retry } = useGameApi(germansoloApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof germansoloApi.exec> => ['reset', { config }], [config]);
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Declares a bid in the Bid phase (0=pass, 2=Frage, 3=Solo, 4=Tout). Every
@@ -106,5 +108,6 @@ export function useGermanSoloGame() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   };
 }

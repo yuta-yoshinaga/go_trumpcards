@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kaiserApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
@@ -128,14 +128,20 @@ function KaiserPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('kaiser');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof kaiserApi.exec> => ['reset', { config: { allowNoTrump } }],
+    [allowNoTrump],
+  );
   const cliConfig: CliGameConfig<KaiserResponse, Parameters<typeof kaiserApi.exec>> = useMemo(
     () => ({
       gameName: 'kaiser',
       parseCommand: parseKaiserCommand,
       formatResponse: formatKaiserState,
       helpText: KAISER_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -207,7 +213,7 @@ function KaiserPageContent() {
   const handleManualReset = () => {
     hideActionLog();
     setSelected([]);
-    exec('reset', { config: { allowNoTrump } });
+    exec(...resetArgs());
   };
 
   const bidValues: number[] = [];

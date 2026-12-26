@@ -44,7 +44,9 @@ export function useBidWhistGame() {
   const play = useCallback((cardIndex: number) => apiCall('play', { cardIndex }), [apiCall]);
   const nextTrick = useCallback(() => apiCall('next'), [apiCall]);
   const nextRound = useCallback(() => apiCall('nextround'), [apiCall]);
-  const reset = useCallback(() => apiCall('reset', { config }), [apiCall, config]);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof bidWhistApi.exec> => ['reset', { config }], [config]);
+  const reset = useCallback(() => apiCall(...resetArgs()), [apiCall, resetArgs]);
   // サーバーのヒントを要求する。CUI には HintOutput があるのに、Web からも CLI
   // からも到達できず事実上のデッドコードだった (#4814)。
   const requestHint = useCallback(() => apiCall('hint'), [apiCall]);
@@ -69,5 +71,6 @@ export function useBidWhistGame() {
     nextTrick,
     nextRound,
     reset,
+    resetArgs,
   };
 }

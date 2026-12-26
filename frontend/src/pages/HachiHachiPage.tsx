@@ -73,6 +73,7 @@ function HachiHachiPageContent() {
     playCard,
     handleNextRound,
     handleResetWithConfig,
+    resetArgs,
   } = useHachiHachiGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -90,8 +91,9 @@ function HachiHachiPageContent() {
       parseCommand: parseHachiHachiCommand,
       formatResponse: formatHachiHachiState,
       helpText: HACHIHACHI_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

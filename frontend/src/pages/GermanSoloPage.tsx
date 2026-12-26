@@ -119,6 +119,7 @@ function GermanSoloPageContent() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   } = useGermanSoloGame();
 
   // Two-stage bid flow. Stage 1 picks the contract (Frage / Solo / Tout / pass);
@@ -146,8 +147,9 @@ function GermanSoloPageContent() {
       parseCommand: parseGermanSoloCommand,
       formatResponse: formatGermanSoloState,
       helpText: GERMAN_SOLO_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, germansoloCliConfig, state, { addInput, addOutput, addError, clearLog });
 

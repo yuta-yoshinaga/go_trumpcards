@@ -90,8 +90,9 @@ function PiquetPageContent() {
       parseCommand: parsePiquetCommand,
       formatResponse: formatPiquetState,
       helpText: PIQUET_HELP,
+      resetArgs: game.resetArgs,
     }),
-    [],
+    [game.resetArgs],
   );
   const { handleCommand } = useCliGame(game.exec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

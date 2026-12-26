@@ -38,9 +38,11 @@ export function useMarjapussiGame() {
   const { state, loading, error, exec, retry } = useGameApi(marjapussiApi.exec, { onSuccess });
 
   /** Resets the game, applying the current config. */
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof marjapussiApi.exec> => ['reset', { config }], [config]);
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -73,5 +75,6 @@ export function useMarjapussiGame() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   };
 }

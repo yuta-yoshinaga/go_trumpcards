@@ -20,8 +20,10 @@ export function useContinentalRummyGame() {
   useEffect(() => {
     void game.exec('reset');
   }, [game.exec]);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback((): Parameters<typeof continentalrummyApi.exec> => ['reset', { config }], [config]);
   const handleResetWithConfig = useCallback(() => {
-    void game.exec('reset', { config });
-  }, [game.exec, config]);
-  return { ...game, config, handleConfigChange, handleResetWithConfig };
+    void game.exec(...resetArgs());
+  }, [game.exec, resetArgs]);
+  return { ...game, config, handleConfigChange, handleResetWithConfig, resetArgs };
 }

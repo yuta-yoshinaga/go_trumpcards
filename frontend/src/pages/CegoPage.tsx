@@ -115,6 +115,7 @@ function CegoPageContent() {
     handlePlay,
     handleNextTrick,
     handleNextRound,
+    resetArgs,
   } = useCegoGame();
 
   // Fetch a fresh game on mount.
@@ -131,8 +132,9 @@ function CegoPageContent() {
       parseCommand: parseCegoCommand,
       formatResponse: formatCegoState,
       helpText: CEGO_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(exec, cegoCliConfig, state, { addInput, addOutput, addError, clearLog });
 

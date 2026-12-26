@@ -112,6 +112,7 @@ function CassinoPageContent() {
     playTrail,
     handleResetWithConfig,
     retry,
+    resetArgs,
   } = useCassinoGame();
   const { cardWidth } = useCardDimensions();
   const {
@@ -127,8 +128,9 @@ function CassinoPageContent() {
       parseCommand: parseCassinoCommand,
       formatResponse: formatCassinoState,
       helpText: [...CASSINO_HELP],
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

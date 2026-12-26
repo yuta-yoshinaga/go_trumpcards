@@ -127,6 +127,19 @@ function ChinchonPageContent() {
     hintEnabled: frontendHintEnabled,
     setHintEnabled: setFrontendHintEnabled,
   } = useGameHint('chinchon', state);
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof chinchonApi.exec> => [
+      'reset',
+      undefined,
+      {
+        playerCount: chinchonConfig.playerCount,
+        knockThreshold: chinchonConfig.knockThreshold,
+        eliminationLimit: chinchonConfig.eliminationLimit,
+      },
+    ],
+    [chinchonConfig.playerCount, chinchonConfig.knockThreshold, chinchonConfig.eliminationLimit],
+  );
   const cliConfig: CliGameConfig<ChinchonResponse, Parameters<typeof chinchonApi.exec>> = useMemo(
     () => ({
       gameName: 'chinchon',
@@ -134,8 +147,9 @@ function ChinchonPageContent() {
       formatResponse: formatChinchonState,
       helpText: CHINCHON_HELP,
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(gameExec, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -165,18 +179,8 @@ function ChinchonPageContent() {
 
   const handleManualReset = useCallback(() => {
     hideActionLog();
-    void gameExec('reset', undefined, {
-      playerCount: chinchonConfig.playerCount,
-      knockThreshold: chinchonConfig.knockThreshold,
-      eliminationLimit: chinchonConfig.eliminationLimit,
-    });
-  }, [
-    gameExec,
-    hideActionLog,
-    chinchonConfig.playerCount,
-    chinchonConfig.knockThreshold,
-    chinchonConfig.eliminationLimit,
-  ]);
+    void gameExec(...resetArgs());
+  }, [gameExec, hideActionLog, resetArgs]);
 
   // Knock requires the *post-discard* hand deadwood to be ≤ the threshold. When
   // a card is selected we project that discard; otherwise show the best-case

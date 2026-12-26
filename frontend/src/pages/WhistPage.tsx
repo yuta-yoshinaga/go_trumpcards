@@ -135,14 +135,28 @@ function WhistPageContent() {
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('whist');
+  /** The arguments of a reset, shared by the page and the CLI. */
+  const resetArgs = useCallback(
+    (): Parameters<typeof whistApi.exec> => [
+      'reset',
+      undefined,
+      undefined,
+      {
+        cpuDifficulty: whistConfig.cpuDifficulty,
+        pointLimit: whistConfig.pointLimit,
+      },
+    ],
+    [whistConfig.cpuDifficulty, whistConfig.pointLimit],
+  );
   const cliConfig: CliGameConfig<WhistResponse, Parameters<typeof whistApi.exec>> = useMemo(
     () => ({
       gameName: 'whist',
       parseCommand: parseWhistCommand,
       formatResponse: formatWhistState,
       helpText: WHIST_HELP,
+      resetArgs,
     }),
-    [],
+    [resetArgs],
   );
   const { handleCommand } = useCliGame(dispatch, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -185,11 +199,8 @@ function WhistPageContent() {
     hideActionLog();
     // **設定は 4 番目のスロット。** 2 番目に置くと札のインデックスの席に座り、
     // reset の設定が丸ごと落ちる (#6227)。
-    void dispatch('reset', undefined, undefined, {
-      cpuDifficulty: whistConfig.cpuDifficulty,
-      pointLimit: whistConfig.pointLimit,
-    });
-  }, [dispatch, hideActionLog, whistConfig.cpuDifficulty, whistConfig.pointLimit]);
+    void dispatch(...resetArgs());
+  }, [dispatch, hideActionLog, resetArgs]);
 
   if (!state)
     return <GameSkeleton gameKey="whist" layout={{ kind: 'trick-taking', trickArea: true, footerHandSize: 5 }} />;

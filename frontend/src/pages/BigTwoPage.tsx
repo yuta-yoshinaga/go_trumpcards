@@ -95,6 +95,7 @@ function BigTwoPageContent() {
     handlePass,
     handleResetWithConfig,
     retry,
+    resetArgs,
   } = useBigTwoGame();
   const { cardWidth } = useCardDimensions();
   const [sortMode, setSortMode] = useState<BigTwoSortMode>('strength');
@@ -113,8 +114,9 @@ function BigTwoPageContent() {
       formatResponse: formatBigTwoState,
       helpText: [...BIGTWO_HELP],
       localCommand: hintLocalCommand(frontendHint),
+      resetArgs,
     }),
-    [frontendHint],
+    [frontendHint, resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
