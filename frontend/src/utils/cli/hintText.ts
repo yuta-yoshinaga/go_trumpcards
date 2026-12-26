@@ -24,13 +24,13 @@ export function isHintCommand(input: string): boolean {
  * The hint logic itself is never duplicated here: this only formats what
  * `useGameHint` already decided.
  */
-export function hintCliText(hint: HintResult | null): string {
+export function hintCliText(hint: HintResult | null, gameName?: string): string {
   if (!hint) return i18n.t('cli.hintNone');
 
   // Pass reasonParams. Several pages render the GUI tooltip with a bare
   // t(hint.reason), which silently drops the interpolation values and leaves
   // "{{zone}}" or a generic sentence on screen (#4885 is the same shape).
-  const parts = [i18n.t(hint.reason, hint.reasonParams ?? {})];
+  const parts = [i18n.t(hint.reason, { ...hint.reasonParams, ns: gameName ? [gameName, 'common'] : 'common' })];
 
   if (hint.targetPos !== undefined) {
     parts.push(i18n.t('cli.hintTarget', { pos: hint.targetPos }));
@@ -56,6 +56,7 @@ export function hintCliText(hint: HintResult | null): string {
 export function hintLocalCommand(
   hint: HintResult | null,
   additionalCommand?: (input: string) => string | null,
-): (input: string) => string | null {
-  return (input: string) => (isHintCommand(input) ? hintCliText(hint) : (additionalCommand?.(input) ?? null));
+): (input: string, gameName?: string) => string | null {
+  return (input: string, gameName?: string) =>
+    isHintCommand(input) ? hintCliText(hint, gameName) : (additionalCommand?.(input) ?? null);
 }

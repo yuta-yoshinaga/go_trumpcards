@@ -77,5 +77,14 @@
   },
   "scoreBreakdownDoubled": "Breakdown: base {{base}} x multiplier {{multiplier}} x 2 (doubled on a loss, matadors {{matadors}}) = {{value}}",
   "scoreBreakdownOverbid": "Breakdown: overbid - bid {{bid}} x 2 = {{value}} (base {{base}} x multiplier {{multiplier}} did not reach the bid)",
-  "scoreBreakdownNull": "Breakdown: base {{base}} (no multiplier) = {{value}}"
+  "scoreBreakdownNull": "Breakdown: base {{base}} (no multiplier) = {{value}}",
+  "hint": {
+    "bid": "Your hand is strong enough for this bid, so bid",
+    "pass": "Your hand is not strong enough for this bid, so pass",
+    "pickSkat": "Pick up the Skat and make a strong suit your trump",
+    "handGame": "Leave the Skat and play with your hand as dealt",
+    "discard": "Discard cards that are less useful for points or tricks",
+    "declare": "Choose a game based on your jacks and longest suit",
+    "play": "Use a strong card when you can win; otherwise save points with a low card"
+  }
 }

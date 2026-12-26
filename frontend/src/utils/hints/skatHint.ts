@@ -16,31 +16,31 @@ export function getSkatHint(state: SkatResponse): HintResult | null {
     case SkatPhase.BID:
       return {
         targetAction: state.hint.bid && state.hint.bid > 0 ? 'bid' : 'pass',
-        reason: state.hint.reason || 'hint.bid',
+        reason: (state.hint.bid ?? 0) > 0 ? 'hint.bid' : 'hint.pass',
         confidence: 'moderate',
       };
     case SkatPhase.SKAT_PICKUP:
       return {
         targetAction: state.hint.pickSkat ? 'pickSkat' : 'handGame',
-        reason: state.hint.reason || 'hint.pickSkat',
+        reason: state.hint.pickSkat ? 'hint.pickSkat' : 'hint.handGame',
         confidence: 'moderate',
       };
     case SkatPhase.DISCARD:
       return {
         targetAction: 'discard',
-        reason: state.hint.reason || 'hint.discard',
+        reason: 'hint.discard',
         confidence: 'moderate',
       };
     case SkatPhase.GAME_DECLARATION:
       return {
         targetAction: 'declare',
-        reason: state.hint.reason || 'hint.declare',
+        reason: 'hint.declare',
         confidence: 'moderate',
       };
     case SkatPhase.PLAY:
       return {
         targetAction: 'play',
-        reason: state.hint.reason || 'hint.play',
+        reason: 'hint.play',
         confidence: 'moderate',
       };
     default:

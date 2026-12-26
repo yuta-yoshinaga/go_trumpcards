@@ -11,7 +11,6 @@ const REASON_MAP: Record<string, string> = {
   hint_pass: 'hintReason.hint_pass',
   hint_trump: 'hintReason.hint_trump',
   hint_play: 'hintReason.hint_play',
-  hint_dabb: 'hintReason.hint_dabb',
 };
 
 /**

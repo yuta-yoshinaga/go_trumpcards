@@ -77,5 +77,14 @@
   },
   "scoreBreakdownDoubled": "内訳: 基礎点 {{base}} × 乗数 {{multiplier}} × 2（敗北のため2倍・マタドール {{matadors}}）= {{value}}",
   "scoreBreakdownOverbid": "内訳: オーバービッド — 入札 {{bid}} × 2 = {{value}}（基礎点 {{base}} × 乗数 {{multiplier}} では入札に届かなかった）",
-  "scoreBreakdownNull": "内訳: 基礎点 {{base}}（乗数なし）= {{value}}"
+  "scoreBreakdownNull": "内訳: 基礎点 {{base}}（乗数なし）= {{value}}",
+  "hint": {
+    "bid": "手札がこのビッドに見合う強さなので、ビッドしましょう",
+    "pass": "手札がこのビッドに見合う強さではないので、パスしましょう",
+    "pickSkat": "スカートを拾って、強いスートを切り札にしましょう",
+    "handGame": "スカートを拾わず、手札だけで勝負しましょう",
+    "discard": "得点やトリックにつながりにくい札を捨てましょう",
+    "declare": "ジャックの枚数や長いスートを見てゲームを選びましょう",
+    "play": "勝てそうなら強い札で取り、難しければ低い札を温存しましょう"
+  }
 }
