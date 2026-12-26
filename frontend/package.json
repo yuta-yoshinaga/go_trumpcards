@@ -52,7 +52,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
-    "happy-dom": "^20.14.6",
+    "happy-dom": "^21.0.4",
     "jsdom": "^28.1.0",
     "knip": "^6.41.0",
     "tailwindcss": "^4.3.3",
