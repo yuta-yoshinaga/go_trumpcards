@@ -579,3 +579,24 @@ describe('BostonPage', () => {
     mobileState.isMobile = false;
   });
 });
+
+describe('BostonPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-boston', 'true');
+    localStorage.removeItem('hint_enabled_boston');
+    const view = renderWithProviders(<BostonPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox');
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox')).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-boston');
+      localStorage.removeItem('hint_enabled_boston');
+    }
+  });
+});

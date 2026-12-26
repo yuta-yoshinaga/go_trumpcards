@@ -489,3 +489,21 @@ describe('TexasHoldemBonusPage keyboard shortcuts', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 });
+
+it('keeps the CLI hint setting when returning to GUI', async () => {
+  localStorage.removeItem('cli-mode-texasholdembonus');
+  try {
+    renderWithProviders(<TexasHoldemBonusPage />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'CLIモードに切り替え' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    fireEvent.click(screen.getByText('設定'));
+    const hint = screen.getByRole('checkbox', { name: 'ヒント表示' });
+    const initial = (hint as HTMLInputElement).checked;
+    fireEvent.click(hint);
+    expect(hint).toHaveProperty('checked', !initial);
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(screen.getByRole('checkbox', { name: 'ヒント表示' })).toHaveProperty('checked', !initial);
+  } finally {
+    localStorage.removeItem('cli-mode-texasholdembonus');
+  }
+});

@@ -8,6 +8,7 @@ import { BjBetPhaseControls } from '../components/blackjack/BjBetPhaseControls';
 import { BjEarlySurrenderPhaseControls } from '../components/blackjack/BjEarlySurrenderPhaseControls';
 import { BjEndPhaseControls } from '../components/blackjack/BjEndPhaseControls';
 import { BjInsurancePhaseControls } from '../components/blackjack/BjInsurancePhaseControls';
+import { BjTableSettings } from '../components/blackjack/BjTableSettings';
 import {
   BJ_COUNTING_KO,
   BJ_SIDE_BET_PERFECT_PAIRS,
@@ -313,6 +314,27 @@ function BlackJackPageContent({ variant = 'blackjack' }: BlackJackPageProps) {
   const currentHand = hands[currentHandIdx];
   const playerChips = state?.player?.chips ?? 0;
   const hintEnabled = state?.hintEnabled ?? false;
+  const tableSettingsProps = {
+    deckCount: state?.deckCount ?? 1,
+    onDeckCountChange: (v: number) => exec('setdeckcount', v),
+    cpuPlayerCount,
+    onCpuPlayerCountChange: (v: number) => exec('setcpucount', v),
+    hintEnabled,
+    onToggleHint: () => exec('togglehint'),
+    dealerHitsSoft17,
+    onToggleSoft17: () => exec('togglesoft17'),
+    countingEnabled,
+    onToggleCounting: () => exec('togglecounting'),
+    doubleAfterSplit,
+    onToggleDAS: () => exec('toggledas'),
+    countingSystem,
+    onCountingSystemChange: (v: number) => exec('setcountingsystem', v),
+    deckPenetration,
+    onDeckPenetrationChange: (v: number) => exec('setpenetration', v),
+    surrenderRule,
+    onSurrenderRuleChange: (v: number) => exec('setsurrenderrule', v),
+    loading,
+  };
   const suggestedAction = state?.suggestedAction ?? BJ_SUGGEST_NONE;
   // BlackJack uses backend-driven hintEnabled/suggestedAction for hint banner.
   // getBlackjackHint adapts that into HintResult for the reasoning tooltip.
@@ -417,24 +439,7 @@ function BlackJackPageContent({ variant = 'blackjack' }: BlackJackPageProps) {
       betAmount={betAmount}
       onBetAmountChange={setBetAmount}
       playerChips={playerChips}
-      deckCount={state.deckCount ?? 1}
-      onDeckCountChange={(v) => exec('setdeckcount', v)}
-      cpuPlayerCount={cpuPlayerCount}
-      onCpuPlayerCountChange={(v) => exec('setcpucount', v)}
-      hintEnabled={hintEnabled}
-      onToggleHint={() => exec('togglehint')}
-      dealerHitsSoft17={dealerHitsSoft17}
-      onToggleSoft17={() => exec('togglesoft17')}
-      countingEnabled={countingEnabled}
-      onToggleCounting={() => exec('togglecounting')}
-      doubleAfterSplit={doubleAfterSplit}
-      onToggleDAS={() => exec('toggledas')}
-      countingSystem={countingSystem}
-      onCountingSystemChange={(v) => exec('setcountingsystem', v)}
-      deckPenetration={deckPenetration}
-      onDeckPenetrationChange={(v) => exec('setpenetration', v)}
-      surrenderRule={surrenderRule}
-      onSurrenderRuleChange={(v) => exec('setsurrenderrule', v)}
+      {...tableSettingsProps}
       handCount={handCount}
       onHandCountChange={setHandCount}
       loading={loading}
@@ -498,7 +503,34 @@ function BlackJackPageContent({ variant = 'blackjack' }: BlackJackPageProps) {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {phase === BjPhase.BET && playerChips > 0 && (
+            <details className="px-4 pt-2">
+              <summary className="text-ds-text-primary text-sm cursor-pointer select-none inline-flex items-center gap-1.5 hover:text-ds-accent transition-colors py-1">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                {tc('settings.title')}
+              </summary>
+              <div className="glass-panel rounded-lg p-3 mt-1 text-xs text-ds-text-primary space-y-2">
+                <BjTableSettings {...tableSettingsProps} />
+              </div>
+            </details>
+          )}
+        </>
       ) : (
         <>
           {/* Scrollable: dealer area + CPU players */}

@@ -1342,3 +1342,23 @@ describe('WhiteheadPage Vegas formula', () => {
     expect(screen.queryByTestId('kl-vegas-score')).not.toBeInTheDocument();
   });
 });
+
+it('confirms a CLI configuration change before resetting', async () => {
+  localStorage.removeItem('cli-mode-whitehead');
+  try {
+    renderWithProviders(<WhiteheadPage />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'CLIモードに切り替え' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    fireEvent.click(screen.getByText('設定'));
+    mockExec.mockClear();
+    fireEvent.change(screen.getByLabelText('ドローモード'), { target: { value: '3' } });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '確認' }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, { drawCount: 3, scoringMode: 0 }),
+    );
+  } finally {
+    localStorage.removeItem('cli-mode-whitehead');
+  }
+});

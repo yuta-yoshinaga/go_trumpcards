@@ -5,6 +5,7 @@ import { ActionShortcutsPanel } from '../components/ActionShortcutsPanel';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
 import { ChipBetInput } from '../components/common/ChipBetInput';
+import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
 import { GameMessageBox } from '../components/GameMessageBox';
@@ -33,6 +34,7 @@ import { formatReddogState } from '../utils/cli/formatters/reddogFormatter';
 import type { CliGameConfig } from '../utils/cli/types';
 import { canRedDogRaise } from '../utils/reddogBet';
 import { rankLabel, redDogRank, reddogWinningCardOdds, reddogWinningRanks } from '../utils/reddogWinningRanks';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 const RD_TUTORIAL_STEPS: TutorialStep[] = [
   {
@@ -131,7 +133,13 @@ function RedDogPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <SettingsPanel
+            title={tc('settings.title')}
+            groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+          />
+        </>
       ) : (
         <>
           <div

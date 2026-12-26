@@ -39,6 +39,7 @@ import { formatTexasholdembonusState } from '../utils/cli/formatters/texasholdem
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
+import { hintCheckboxItem } from '../utils/settingsItems';
 import {
   TEXASHOLDEMBONUS_FLOP_MULTIPLIER,
   TEXASHOLDEMBONUS_RAISE_MULTIPLIER,
@@ -208,7 +209,12 @@ function TexasHoldemBonusPageContent() {
           ? t('phase.turn')
           : t('phase.end');
 
-  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
 
   return (
     <GamePageShell
@@ -505,7 +511,6 @@ function TexasHoldemBonusPageContent() {
 
           <GameFooter className={`${gameTheme.texasholdembonus.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="thb-bet-controls">
                 <p className="text-ds-text-primary text-sm tabular-nums" data-testid="thb-bet-summary">

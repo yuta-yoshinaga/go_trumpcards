@@ -120,6 +120,41 @@ describe('check-cli-settings-panel', () => {
     ).toBe(0);
   });
 
+  it('fails when a page has no settings panel at all', () => {
+    const page = `function X() { const cliEnabled = useCli(); return cliEnabled ? <CliTerminal /> : <main />; }`;
+    expect(run(page).stderr).toContain('no SettingsPanel and not in NO_SETTINGS');
+    expect(run(page, 'BassetPage.tsx').status).toBe(0);
+  });
+
+  it('fails when a page listed as having no settings gains a panel', () => {
+    const r = run(
+      `function X() { const cliEnabled = useCli(); return cliEnabled ? <><CliTerminal /><SettingsPanel /></> : <main />; }`,
+      'BassetPage.tsx',
+    );
+    expect(r.stderr).toContain('remove it from NO_SETTINGS');
+  });
+
+  it('fails when only one of two panels renders in CLI mode', () => {
+    const r = run(
+      `function X() { const cliEnabled = useCli(); return cliEnabled ? <><CliTerminal /><SettingsPanel /></> : <main><SettingsPanel /></main>; }`,
+    );
+    expect(r.stderr).toContain('does not render in CLI mode');
+  });
+
+  it('treats a details block titled as settings as a panel', () => {
+    const own = `<details><summary>{tc('settings.title')}</summary></details>`;
+    expect(run(base(own)).stderr).toContain('does not render in CLI mode');
+    const shared = `function X() { const cliEnabled = useCli(); const own = ${own}; return cliEnabled ? <><CliTerminal />{own}</> : <main>{own}</main>; }`;
+    expect(run(shared).status).toBe(0);
+  });
+
+  it('accepts a banner after an early return in CLI mode only behind a negated condition', () => {
+    const page = (banner) =>
+      `function X() { const cliEnabled = useCli(); const p = <SettingsPanel />; if (cliEnabled) return <><CliTerminal />{p}</>; return <main>{p}${banner}</main>; }`;
+    expect(run(page('{!cliEnabled && <LandscapeBanner />}')).status).toBe(0);
+    expect(run(page('<LandscapeBanner />')).stderr).toContain('LandscapeBanner');
+  });
+
   it('fails closed for a CLI conditional it cannot classify', () => {
     expect(run(`function X() { return <>{mode ? <CliTerminal /> : <main><SettingsPanel /></main>}</>; }`).status).toBe(
       1,
@@ -132,4 +167,12 @@ describe('check-cli-settings-panel', () => {
     });
     expect(r.status).toBe(0);
   });
+});
+
+it('rejects an empty SettingsPanel', () => {
+  const r = run(
+    `function X() { const cliEnabled = useCli(); return <><SettingsPanel groups={[]} />{cliEnabled ? <CliTerminal /> : <main />}</>; }`,
+  );
+  expect(r.status).toBe(1);
+  expect(r.stderr).toContain('empty');
 });

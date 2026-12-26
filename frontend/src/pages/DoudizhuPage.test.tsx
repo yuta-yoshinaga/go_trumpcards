@@ -666,6 +666,7 @@ describe('DoudizhuPage', () => {
 
   it('renders the CLI terminal when CLI mode is enabled', async () => {
     localStorage.setItem('cli-mode-doudizhu', 'true');
+    localStorage.removeItem('hint_enabled_doudizhu');
     renderWithProviders(<DoudizhuPage />);
     await waitFor(() => {
       expect(screen.getByRole('textbox')).toBeInTheDocument();
@@ -674,6 +675,7 @@ describe('DoudizhuPage', () => {
 
   it('parses and dispatches CLI commands, and formats state output', async () => {
     localStorage.setItem('cli-mode-doudizhu', 'true');
+    localStorage.removeItem('hint_enabled_doudizhu');
     mockExec.mockResolvedValue({
       ...defaultState,
       tableCards: [{ design: 'CLOVER', value: 13 }],
@@ -742,5 +744,26 @@ describe('DoudizhuPage', () => {
       expect(el).not.toHaveTextContent('cards');
     }
     expect(screen.queryByText(/17 cards/)).not.toBeInTheDocument();
+  });
+});
+
+describe('DoudizhuPage CLI hint settings', () => {
+  it('toggles the hint in CLI settings and keeps it enabled after returning to GUI', async () => {
+    localStorage.setItem('cli-mode-doudizhu', 'true');
+    localStorage.removeItem('hint_enabled_doudizhu');
+    const view = renderWithProviders(<DoudizhuPage />);
+    try {
+      const checkbox = await screen.findByRole('checkbox', { name: 'ヒント表示' });
+      expect(checkbox).not.toBeChecked();
+      fireEvent.click(checkbox);
+      expect(checkbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+      expect(await screen.findByRole('checkbox', { name: 'ヒント' })).toBeChecked();
+    } finally {
+      view.unmount();
+      localStorage.removeItem('cli-mode-doudizhu');
+      localStorage.removeItem('hint_enabled_doudizhu');
+    }
   });
 });

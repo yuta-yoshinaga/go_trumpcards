@@ -47,6 +47,7 @@ import {
   playAmount,
 } from '../utils/mississippiStudBet';
 import { evaluateMississippiStudMadeHand } from '../utils/mississippiStudMadeHand';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 const TUTORIAL_STEPS: TutorialStep[] = [
   {
@@ -212,7 +213,12 @@ function MississippiStudPageContent() {
     </details>
   );
 
-  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
 
   return (
     <GamePageShell
@@ -393,7 +399,6 @@ function MississippiStudPageContent() {
 
           <GameFooter className={`${gameTheme.mississippistud.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            {settingsPanel}
             {isAntePhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="ms-bet-controls">
                 <ChipBetInput

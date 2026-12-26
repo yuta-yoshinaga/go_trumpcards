@@ -3,6 +3,7 @@ import { doudizhuApi } from '../api/gameApi';
 import { ActionLogSection } from '../components/ActionLogSection';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
+import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
 import { GameMessageBox } from '../components/GameMessageBox';
@@ -31,6 +32,7 @@ import type { CliGameConfig, CliParseResult } from '../utils/cli/types';
 import { classifyDoudizhuCombo, doudizhuInvalidReason } from '../utils/doudizhuComboValidator';
 import { findPlayerName } from '../utils/playerUtils';
 import { resolveMessageCode } from '../utils/resolveMessageCode';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 type ApiArgs = {
   command: string;
@@ -248,7 +250,13 @@ function DoudizhuPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <SettingsPanel
+            title={tc('settings.title')}
+            groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+          />
+        </>
       ) : (
         <div className="flex flex-col gap-3 p-3 overflow-y-auto">
           <LandscapeBanner message={t('landscapeBanner', { defaultValue: '' })} />

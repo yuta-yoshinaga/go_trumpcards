@@ -275,12 +275,34 @@ function SpiderPageContent() {
   const dealsRemaining = Math.floor(state.stockCount / 10);
   const autoCompleteReady = state.stockCount === 0 && isTableauAllFaceUp(state.tableau);
 
+  const difficultyOptions = [1, 2, 4].map((value) => ({ value, label: t(`difficulty${value}`) }));
+  // Changing difficulty resets the game; confirm before discarding progress (#2188).
+  const changeDifficulty = (value: string) => {
+    const difficulty = Number(value);
+    if (isEnded) handleResetWithConfig({ difficulty });
+    else requestConfirm(() => handleResetWithConfig({ difficulty }));
+  };
+
   const settingsPanel = (
     <SettingsPanel
       title={tc('settings.title')}
       groups={[
         {
-          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+          items: [
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+            ...(cliEnabled
+              ? [
+                  {
+                    type: 'select' as const,
+                    id: 'cli-difficulty-select',
+                    label: t('difficulty'),
+                    value: currentDifficulty,
+                    options: difficultyOptions,
+                    onSelect: changeDifficulty,
+                  },
+                ]
+              : []),
+          ],
         },
       ]}
     />
@@ -648,22 +670,15 @@ function SpiderPageContent() {
               <div data-tutorial="spd-difficulty">
                 <select
                   value={currentDifficulty}
-                  onChange={(e) => {
-                    const difficulty = Number(e.target.value);
-                    // Mid-game the change discards progress, so confirm first (#2188);
-                    // after the game ends there is nothing to lose.
-                    if (isEnded) {
-                      handleResetWithConfig({ difficulty });
-                    } else {
-                      requestConfirm(() => handleResetWithConfig({ difficulty }));
-                    }
-                  }}
+                  onChange={(e) => changeDifficulty(e.target.value)}
                   className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1"
                   aria-label={t('difficulty')}
                 >
-                  <option value={1}>{t('difficulty1')}</option>
-                  <option value={2}>{t('difficulty2')}</option>
-                  <option value={4}>{t('difficulty4')}</option>
+                  {difficultyOptions.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
                 {/* Per-difficulty stats: win rate + best score/fewest moves (#3062). */}
                 <div data-testid="spd-stats-panel" className="text-game-text-muted text-xs mt-1">

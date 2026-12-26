@@ -1,4 +1,11 @@
 #!/usr/bin/env bun
+/**
+ * Guard: hand-wired pages show their settings in CLI mode, and never the landscape banner (#12132).
+ *
+ * A settings panel is `SettingsPanel`, `BjTableSettings`, or a `<details>` titled with
+ * `settings.title`. Placement is judged from the JSX structure, so this is a heuristic: a shape
+ * it cannot place is reported rather than accepted.
+ */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +15,11 @@ import { assertFloor } from './lib/floor.mjs';
 const FRONTEND = process.env.CLI_SETTINGS_GUARD_ROOT ?? fileURLToPath(new URL('..', import.meta.url));
 const files = (await readdir(join(FRONTEND, 'src/pages'))).filter((f) => f.endsWith('Page.tsx'));
 if (!process.env.CLI_SETTINGS_GUARD_ROOT) assertFloor('cli-settings-panel', files.length, 200, 'page files scanned');
+/** Pages with nothing to set, and why. Any other page without a panel is an error. */
+const NO_SETTINGS = new Map([
+  ['Basset', 'every control is a bet'],
+  ['Tehonbiki', 'every control is a bet'],
+]);
 let inspected = 0;
 const errors = [];
 for (const file of files) {
@@ -46,7 +58,22 @@ for (const file of files) {
     errors.push(`${file}: CLI terminal is not in the enabled branch`);
     continue;
   }
-  const panels = nodes.filter((n) => isTag(n, 'SettingsPanel'));
+  const isOwnPanel = (n) =>
+    isTag(n, 'details') && /<summary\b(?:(?!<\/summary>)[\s\S])*'settings\.title'/.test(n.getText());
+  const panels = nodes.filter((n) => isTag(n, 'SettingsPanel') || isTag(n, 'BjTableSettings') || isOwnPanel(n));
+  for (const panel of panels.filter((n) => isTag(n, 'SettingsPanel'))) {
+    const tag = ts.isJsxElement(panel) ? panel.openingElement : panel;
+    const groups = tag.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText() === 'groups');
+    if (
+      groups?.initializer &&
+      ts.isJsxExpression(groups.initializer) &&
+      groups.initializer.expression &&
+      ts.isArrayLiteralExpression(groups.initializer.expression) &&
+      groups.initializer.expression.elements.length === 0
+    ) {
+      errors.push(`${file}: empty SettingsPanel groups`);
+    }
+  }
   const banners = nodes.filter((n) => isTag(n, 'LandscapeBanner'));
   const cliBranch = conditional?.whenTrue ?? cliIf?.thenStatement;
   const guiBranch = conditional?.whenFalse;
@@ -88,7 +115,11 @@ for (const file of files) {
     }
     return true;
   };
-  if (panels.length && !panels.some((p) => panelUsesCLI(p) || panelIsUnconditional(p))) {
+  const name = file.replace(/Page\.tsx$/, '');
+  if (panels.length === 0 && !NO_SETTINGS.has(name)) errors.push(`${file}: no SettingsPanel and not in NO_SETTINGS`);
+  if (panels.length > 0 && NO_SETTINGS.has(name))
+    errors.push(`${file}: has a SettingsPanel, remove it from NO_SETTINGS`);
+  if (!panels.every((p) => panelUsesCLI(p) || panelIsUnconditional(p))) {
     errors.push(`${file}: SettingsPanel does not render in CLI mode or unconditionally`);
   }
   for (const banner of banners) {
