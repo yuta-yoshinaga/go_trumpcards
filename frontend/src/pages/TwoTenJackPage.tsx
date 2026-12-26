@@ -407,8 +407,10 @@ const twoTenJackDefinition: GameDefinition<
   useView: useTwoTenJackView,
   tutorial: TTJ_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTwoTenJackCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatTwoTenJackState,
     helpText: TWOTENJACK_HELP,
   }),
@@ -431,10 +433,7 @@ const twoTenJackDefinition: GameDefinition<
       <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
     ),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.twoTenJackConfig.cpuDifficulty,
-      pointLimit: game.twoTenJackConfig.pointLimit,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

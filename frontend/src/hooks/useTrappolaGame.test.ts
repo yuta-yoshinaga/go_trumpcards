@@ -26,6 +26,13 @@ beforeEach(() => {
 });
 
 describe('useTrappolaGame', () => {
+  it('exposes reset arguments from the current config', async () => {
+    const { result } = renderHook(() => useTrappolaGame(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+
+    expect(result.current.resetArgs()).toEqual(['reset', undefined, undefined, result.current.trappolaConfig]);
+  });
+
   it('calls reset on mount with default config', async () => {
     renderHook(() => useTrappolaGame(), { wrapper: createWrapper() });
     await waitFor(() =>

@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { spadesApi } from '../api/gameApi';
 import type { SpadesConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const SPADES_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Spades game configuration. */
 export const DEFAULT_SPADES_CONFIG: SpadesConfig = {
@@ -29,10 +32,16 @@ export const BAG_PENALTY_THRESHOLD_OPTIONS = [5, 10, 15] as const;
 
 /** Hook that manages Spades game state, bidding, and player actions. */
 export function useSpadesGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: spadesApi.exec,
     defaultConfig: DEFAULT_SPADES_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof spadesApi.exec>, typeof config>({
+    leading: SPADES_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleBid = useCallback(
@@ -42,5 +51,5 @@ export function useSpadesGame() {
     [exec],
   );
 
-  return { ...rest, exec, spadesConfig: config, handleBid };
+  return { ...rest, exec, resetArgs, onResetArgs, spadesConfig: config, handleBid };
 }

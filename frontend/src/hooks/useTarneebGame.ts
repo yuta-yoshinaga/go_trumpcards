@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { tarneebApi } from '../api/gameApi';
 import type { TarneebConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const TARNEEB_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Tarneeb configuration: Normal CPU, 31-point target, minimum bid 7. */
 export const DEFAULT_TARNEEB_CONFIG: TarneebConfig = {
@@ -28,11 +31,18 @@ export function useTarneebGame() {
   const {
     exec: runAction,
     config,
+    setConfig,
     ...rest
   } = useTrickGameBase({
     apiFn: tarneebApi.exec,
     defaultConfig: DEFAULT_TARNEEB_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof tarneebApi.exec>, typeof config>({
+    leading: TARNEEB_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleBid = useCallback(
@@ -49,5 +59,5 @@ export function useTarneebGame() {
     [runAction],
   );
 
-  return { ...rest, exec: runAction, tarneebConfig: config, handleBid, handleDeclareTrump };
+  return { ...rest, exec: runAction, resetArgs, onResetArgs, tarneebConfig: config, handleBid, handleDeclareTrump };
 }

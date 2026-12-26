@@ -381,8 +381,10 @@ const gaigelDefinition: GameDefinition<GaigelResponse, GaigelGame, Parameters<ty
   useView: useGaigelView,
   tutorial: GAIGEL_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseGaigelCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatGaigelState,
     helpText: GAIGEL_HELP,
   }),
@@ -394,14 +396,7 @@ const gaigelDefinition: GameDefinition<GaigelResponse, GaigelGame, Parameters<ty
     isHumanTurn: state.phase === GaigelPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void (
-      game.exec as unknown as (
-        command: string,
-        a1?: number,
-        ci?: number,
-        cfg?: typeof game.gaigelConfig,
-      ) => Promise<void>
-    )('reset', undefined, undefined, game.gaigelConfig);
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

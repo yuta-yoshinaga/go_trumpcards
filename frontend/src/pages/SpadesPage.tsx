@@ -496,8 +496,10 @@ const spadesDefinition: GameDefinition<SpadesResponse, SpadesGame, Parameters<ty
   useView: useSpadesView,
   tutorial: SP_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSpadesCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatSpadesState,
     helpText: SPADES_HELP,
   }),
@@ -511,12 +513,7 @@ const spadesDefinition: GameDefinition<SpadesResponse, SpadesGame, Parameters<ty
       (state.phase === SpadesPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true),
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.spadesConfig.cpuDifficulty,
-      pointLimit: game.spadesConfig.pointLimit,
-      nilBonus: game.spadesConfig.nilBonus,
-      bagPenaltyThreshold: game.spadesConfig.bagPenaltyThreshold,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

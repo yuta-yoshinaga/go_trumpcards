@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { gaigelApi } from '../api/gameApi';
 import type { GaigelConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const GAIGEL_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Gaigel game configuration. */
 export const DEFAULT_GAIGEL_CONFIG: GaigelConfig = {
@@ -21,10 +24,16 @@ export const TARGET_SCORE_OPTIONS = [101, 201, 301] as const;
 
 /** Hook that manages Gaigel game state and player actions. */
 export function useGaigelGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: gaigelApi.exec,
     defaultConfig: DEFAULT_GAIGEL_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof gaigelApi.exec>, typeof config>({
+    leading: GAIGEL_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleMarriage = useCallback(
@@ -38,5 +47,5 @@ export function useGaigelGame() {
     [exec],
   );
 
-  return { ...rest, exec, gaigelConfig: config, handleMarriage };
+  return { ...rest, exec, resetArgs, onResetArgs, gaigelConfig: config, handleMarriage };
 }

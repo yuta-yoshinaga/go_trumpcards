@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { ohHellApi } from '../api/gameApi';
 import type { OhHellConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const OHHELL_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Oh Hell game configuration. */
 export const DEFAULT_OH_HELL_CONFIG: OhHellConfig = {
@@ -38,11 +41,18 @@ export function useOhHellGame() {
   const {
     exec,
     config: ohHellConfig,
+    setConfig,
     ...base
   } = useTrickGameBase({
     apiFn: ohHellApi.exec,
     defaultConfig: DEFAULT_OH_HELL_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof ohHellApi.exec>, typeof ohHellConfig>({
+    leading: OHHELL_RESET_LEADING,
+    config: ohHellConfig,
+    setConfig,
   });
 
   const handleBid = useCallback(
@@ -55,6 +65,8 @@ export function useOhHellGame() {
   return {
     ...base,
     exec,
+    resetArgs,
+    onResetArgs,
     ohHellConfig,
     handleBid,
   };

@@ -488,8 +488,10 @@ const heartsDefinition: GameDefinition<HeartsResponse, HeartsGame, Parameters<ty
   useView: useHeartsView,
   tutorial: HT_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseHeartsCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatHeartsState,
     helpText: HEARTS_HELP,
   }),
@@ -503,11 +505,7 @@ const heartsDefinition: GameDefinition<HeartsResponse, HeartsGame, Parameters<ty
       (state.phase === HeartsPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true),
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.heartsConfig.cpuDifficulty,
-      pointLimit: game.heartsConfig.pointLimit,
-      omnibusJD: game.heartsConfig.omnibusJD,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

@@ -372,8 +372,10 @@ const definition: GameDefinition<MadrassoResponse, MadrassoGame, Parameters<type
   useView: useMadrassoView,
   tutorial: TR_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseMadrassoCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatMadrassoState,
     helpText: MADRASSO_HELP,
   }),
@@ -430,10 +432,7 @@ const definition: GameDefinition<MadrassoResponse, MadrassoGame, Parameters<type
     );
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.madrassoConfig.cpuDifficulty,
-      targetPoints: game.madrassoConfig.targetPoints,
-    });
+    void game.exec(...game.resetArgs());
   },
   Board,
   FooterHand,
