@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type SutdaConfigInput, sutdaApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SUTDA_RESET_LEADING = ['reset'] as const;
 
 /** Default Sutda configuration. */
 export const DEFAULT_SUTDA_CONFIG: Required<SutdaConfigInput> = {
@@ -28,13 +31,20 @@ export const SUTDA_CHIP_OPTIONS = [500, 1000, 2000, 5000] as const;
  * folding, and moving to the next hand.
  */
 export function useSutdaGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<SutdaConfigInput>>(DEFAULT_SUTDA_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<SutdaConfigInput>>(DEFAULT_SUTDA_CONFIG);
   const { state, loading, error, exec, retry } = useGameApi(sutdaApi.exec);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof sutdaApi.exec>, Required<SutdaConfigInput>>({
+    leading: SUTDA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Calls the current bet (a check when nothing is owed). */
   const handleCall = useCallback(() => {
@@ -65,6 +75,8 @@ export function useSutdaGame() {
     sutdaConfig: config,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handleCall,
     handleRaise,
     handleFold,

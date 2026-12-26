@@ -498,10 +498,12 @@ const piedmonteseTarotDefinition: GameDefinition<
   useView: usePiedmonteseTarotView,
   tutorial: PIEDMONTESE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 19 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parsePiedmonteseTarotCommand,
     formatResponse: formatPiedmonteseTarotState,
     helpText: PIEDMONTESE_TAROT_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === PiedmonteseTarotPhase.GAME_END || state.gameEndFlag;

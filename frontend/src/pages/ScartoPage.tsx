@@ -415,10 +415,12 @@ const scartoDefinition: GameDefinition<ScartoResponse, ScartoGame, Parameters<ty
   useView: useScartoView,
   tutorial: SCARTO_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 25 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseScartoCommand,
     formatResponse: formatScartoState,
     helpText: SCARTO_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === ScartoPhase.GAME_END || state.gameEndFlag;

@@ -3,6 +3,9 @@ import { type QuadrilleConfigInput, quadrilleApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const QUADRILLE_RESET_LEADING = ['reset'] as const;
 
 /** Default Quadrille game configuration. */
 export const DEFAULT_QUADRILLE_CONFIG: Required<QuadrilleConfigInput> = {
@@ -32,7 +35,8 @@ export const TARGET_ROUNDS_OPTIONS = [3, 5, 7] as const;
  */
 export function useQuadrilleGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<QuadrilleConfigInput>>(DEFAULT_QUADRILLE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<QuadrilleConfigInput>>(DEFAULT_QUADRILLE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +44,15 @@ export function useQuadrilleGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(quadrilleApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof quadrilleApi.exec>,
+    Required<QuadrilleConfigInput>
+  >({ leading: QUADRILLE_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Declares a bid in the Bid phase (0=pass, 1=entrar, 2=solo). An entrar/solo
@@ -97,6 +106,8 @@ export function useQuadrilleGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handleCallKing,
     handlePlay,

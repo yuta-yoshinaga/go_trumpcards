@@ -3,9 +3,12 @@ import { type ScartoConfigInput, scartoApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Number of cards the dealer buries in the scarto (discard). */
 export const SCARTO_DISCARD_COUNT = 3;
+
+const SCARTO_RESET_LEADING = ['reset'] as const;
 
 /** Default Scarto (スカルト) game configuration. */
 export const DEFAULT_SCARTO_CONFIG: Required<ScartoConfigInput> = {
@@ -31,7 +34,7 @@ export const CPU_DIFFICULTY_OPTIONS = [
  */
 export function useScartoGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<ScartoConfigInput>>(DEFAULT_SCARTO_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<ScartoConfigInput>>(DEFAULT_SCARTO_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -39,11 +42,20 @@ export function useScartoGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(scartoApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof scartoApi.exec>, Required<ScartoConfigInput>>(
+    {
+      leading: SCARTO_RESET_LEADING,
+      config,
+      setConfig,
+      wrap: true,
+    },
+  );
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
     if (!Number.isInteger(config.targetDeals) || config.targetDeals < 1 || config.targetDeals > 100) return;
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, config.targetDeals, resetArgs]);
 
   /** Buries the 3 currently-selected scarto cards (dealer only, Scarto phase). */
   const handleScarto = useCallback(() => {
@@ -79,6 +91,8 @@ export function useScartoGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleScarto,
     handlePlay,
     handleNextTrick,

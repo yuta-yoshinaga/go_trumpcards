@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type TeenPattiConfigInput, teenPattiApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const TEEN_PATTI_RESET_LEADING = ['reset'] as const;
 
 /** Default Teen Patti game configuration. */
 export const DEFAULT_TEEN_PATTI_CONFIG: Required<TeenPattiConfigInput> = {
@@ -28,14 +31,20 @@ export const STARTING_CHIPS_OPTIONS = [50, 100, 200] as const;
  * accepting or declining it. `next` advances to the following deal.
  */
 export function useTeenPattiGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<TeenPattiConfigInput>>(DEFAULT_TEEN_PATTI_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<TeenPattiConfigInput>>(DEFAULT_TEEN_PATTI_CONFIG);
 
   const { state, loading, error, exec, retry } = useGameApi(teenPattiApi.exec);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof teenPattiApi.exec>,
+    Required<TeenPattiConfigInput>
+  >({ leading: TEEN_PATTI_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Reveals the human's hand (Blind → Seen). */
   const handleSee = useCallback(() => {
@@ -92,6 +101,8 @@ export function useTeenPattiGame() {
     teenPattiConfig: config,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handleSee,
     handleBet,
     handleRaise,

@@ -427,10 +427,12 @@ const suecaDefinition: GameDefinition<SuecaResponse, SuecaGame, Parameters<typeo
   useView: useSuecaView,
   tutorial: SUECA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSuecaCommand,
     formatResponse: formatSuecaState,
     helpText: SUECA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === SuecaPhase.GAME_END || state.gameEndFlag;

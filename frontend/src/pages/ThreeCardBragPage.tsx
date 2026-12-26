@@ -413,10 +413,12 @@ const threeCardBragDefinition: GameDefinition<
   useView: useThreeCardBragView,
   tutorial: THREE_CARD_BRAG_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 3 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseThreeCardBragCommand,
     formatResponse: formatThreeCardBragState,
     helpText: THREE_CARD_BRAG_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === ThreeCardBragPhase.GAME_END || state.gameEndFlag;

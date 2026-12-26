@@ -4,6 +4,9 @@ import { TAROCCHINI_SURPLUS } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const TAROCCHINI_RESET_LEADING = ['reset'] as const;
 
 /** Default Tarocchini game configuration. */
 export const DEFAULT_TAROCCHINI_CONFIG: Required<TarocchiniConfigInput> = {
@@ -28,7 +31,8 @@ export const CPU_DIFFICULTY_OPTIONS = [
  */
 export function useTarocchiniGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<TarocchiniConfigInput>>(DEFAULT_TAROCCHINI_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<TarocchiniConfigInput>>(DEFAULT_TAROCCHINI_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -36,11 +40,21 @@ export function useTarocchiniGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(tarocchiniApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof tarocchiniApi.exec>,
+    Required<TarocchiniConfigInput>
+  >({
+    leading: TAROCCHINI_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
     if (!Number.isInteger(config.targetRounds) || config.targetRounds < 4 || config.targetRounds % 4 !== 0) return;
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, config.targetRounds, resetArgs]);
 
   /** Buries the selected surplus cards. Requires exactly TAROCCHINI_SURPLUS. */
   const handleScarto = useCallback(() => {
@@ -87,6 +101,8 @@ export function useTarocchiniGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleScarto,
     handlePlay,
     handleNextTrick,
