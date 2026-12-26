@@ -287,4 +287,12 @@ describe('RedDogPage keyboard shortcuts', () => {
     await flushPendingDispatch();
     expect(mockApi).not.toHaveBeenCalled();
   });
+  it('shows the hint setting in CLI mode', async () => {
+    const cliState = { ...mockUseCliMode('reddog'), cliEnabled: true };
+    mockUseCliMode.mockReturnValue(cliState);
+    renderWithProviders(<RedDogPage />);
+    expect(await screen.findByRole('textbox', { name: 'コマンドを入力...' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    expect(screen.getByRole('checkbox', { name: 'ヒント表示' })).toBeInTheDocument();
+  });
 });

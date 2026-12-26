@@ -2010,4 +2010,22 @@ describe('PineapplePage', () => {
     expect(screen.getByText('ベット判断の情報')).toBeInTheDocument();
     expect(screen.queryByTestId('equity-display')).not.toBeInTheDocument();
   });
+  it('shows settings in CLI and keeps a changed setting when returning to GUI', async () => {
+    localStorage.clear();
+    renderWithProviders(<PineapplePage />);
+    const cliToggle = await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+    fireEvent.click(cliToggle);
+    expect(await screen.findByRole('textbox', { name: 'コマンドを入力...' })).toBeInTheDocument();
+    const settings = screen.getByText('設定');
+    expect(settings).toBeInTheDocument();
+    fireEvent.click(settings);
+    const hint = screen.getByRole<HTMLInputElement>('checkbox', { name: 'ヒント表示' });
+    const changed = !hint.checked;
+    fireEvent.click(hint);
+    expect(hint.checked).toBe(changed);
+    fireEvent.click(cliToggle);
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'コマンドを入力...' })).not.toBeInTheDocument());
+    expect(screen.getByRole('checkbox', { name: 'ヒント表示' })).toHaveProperty('checked', changed);
+    localStorage.clear();
+  });
 });

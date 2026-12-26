@@ -144,6 +144,8 @@ describe('UltimateTexasHoldemPage', () => {
     await waitFor(() => expect(screen.getByText('チップ: 1000')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
     expect(screen.getByRole('textbox', { name: 'コマンドを入力...' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    expect(screen.getByRole('checkbox', { name: 'ヒント表示' })).toBeInTheDocument();
   });
 
   it('rejects CLI bets above the same page cap and dispatches valid bets with button arguments', async () => {

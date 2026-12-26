@@ -329,6 +329,43 @@ function DramahaPageContent() {
       />
     );
 
+  const settingsControls = (
+    <details className="mb-1" open={learningMode || undefined}>
+      <summary className="cursor-pointer select-none text-ds-text-primary text-sm font-bold py-1">
+        {tc('settings.title')}
+      </summary>
+      <div className="flex flex-col gap-2 py-1">
+        <div className="flex items-center gap-2" data-testid="learning-mode-toggle">
+          <label
+            htmlFor="learningModeCheckbox"
+            className="text-ds-text-primary text-sm cursor-pointer flex items-center gap-2 min-h-[44px]"
+          >
+            {t('learning.toggle')}
+            <input
+              id="learningModeCheckbox"
+              type="checkbox"
+              checked={learningMode}
+              onChange={(e) => setLearningMode(e.target.checked)}
+            />
+          </label>
+        </div>
+        {learningMode && state?.equity && state.potOdds != null && (
+          <EquityDisplay equity={state.equity} potOdds={state.potOdds} />
+        )}
+        <div className="flex items-center gap-3">
+          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
+            <input type="checkbox" checked={hintEnabled} onChange={(e) => setHintEnabled(e.target.checked)} />
+            {tc('hint.toggle', { ns: 'tutorial' })}
+          </label>
+          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
+            <input type="checkbox" checked={cpuMetaAI} onChange={(e) => setCpuMetaAI(e.target.checked)} />
+            {t('settings.cpuMetaAI')}
+          </label>
+        </div>
+      </div>
+    </details>
+  );
+
   return (
     <GamePageShell
       title={tc('nav.dramaha')}
@@ -366,7 +403,10 @@ function DramahaPageContent() {
         {rebuyAnnouncement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <div className="px-4 pt-2">{settingsControls}</div>
+        </>
       ) : (
         <>
           {/* Scrollable: community cards + CPU players */}
@@ -556,40 +596,7 @@ function DramahaPageContent() {
             )}
 
             {/* Settings + Reset */}
-            <details className="mb-1" open={learningMode || undefined}>
-              <summary className="cursor-pointer select-none text-ds-text-primary text-sm font-bold py-1">
-                {tc('settings.title')}
-              </summary>
-              <div className="flex flex-col gap-2 py-1">
-                <div className="flex items-center gap-2" data-testid="learning-mode-toggle">
-                  <label
-                    htmlFor="learningModeCheckbox"
-                    className="text-ds-text-primary text-sm cursor-pointer flex items-center gap-2 min-h-[44px]"
-                  >
-                    {t('learning.toggle')}
-                    <input
-                      id="learningModeCheckbox"
-                      type="checkbox"
-                      checked={learningMode}
-                      onChange={(e) => setLearningMode(e.target.checked)}
-                    />
-                  </label>
-                </div>
-                {learningMode && state?.equity && state.potOdds != null && (
-                  <EquityDisplay equity={state.equity} potOdds={state.potOdds} />
-                )}
-                <div className="flex items-center gap-3">
-                  <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
-                    <input type="checkbox" checked={hintEnabled} onChange={(e) => setHintEnabled(e.target.checked)} />
-                    {tc('hint.toggle', { ns: 'tutorial' })}
-                  </label>
-                  <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
-                    <input type="checkbox" checked={cpuMetaAI} onChange={(e) => setCpuMetaAI(e.target.checked)} />
-                    {t('settings.cpuMetaAI')}
-                  </label>
-                </div>
-              </div>
-            </details>
+            {settingsControls}
             <GameResetButton
               isGameEnd={phase === DramahaPhase.SHOWDOWN || phase === DramahaPhase.END}
               onReset={handleManualReset}

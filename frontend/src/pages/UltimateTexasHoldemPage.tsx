@@ -5,6 +5,7 @@ import { ActionShortcutsPanel } from '../components/ActionShortcutsPanel';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
 import { ChipBetInput } from '../components/common/ChipBetInput';
+import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
 import { GameMessageBox } from '../components/GameMessageBox';
@@ -37,6 +38,7 @@ import {
 import { formatUltimateTexasHoldemState } from '../utils/cli/formatters/ultimatetexasholdemFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
+import { hintCheckboxItem } from '../utils/settingsItems';
 import {
   anteMax,
   canPlay,
@@ -259,7 +261,13 @@ function UltimateTexasHoldemPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          <SettingsPanel
+            title={tc('settings.title')}
+            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+          />
+        </>
       ) : (
         <>
           <div
