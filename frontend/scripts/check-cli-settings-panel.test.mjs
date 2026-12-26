@@ -168,3 +168,11 @@ describe('check-cli-settings-panel', () => {
     expect(r.status).toBe(0);
   });
 });
+
+it('rejects an empty SettingsPanel', () => {
+  const r = run(
+    `function X() { const cliEnabled = useCli(); return <><SettingsPanel groups={[]} />{cliEnabled ? <CliTerminal /> : <main />}</>; }`,
+  );
+  expect(r.status).toBe(1);
+  expect(r.stderr).toContain('empty');
+});

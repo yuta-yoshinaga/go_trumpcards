@@ -1049,3 +1049,20 @@ describe('SpiderPage', () => {
     expect(region).toHaveClass('sr-only');
   });
 });
+
+it('confirms a CLI configuration change before resetting', async () => {
+  localStorage.removeItem('cli-mode-spider');
+  try {
+    renderWithProviders(<SpiderPage />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'CLIモードに切り替え' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    fireEvent.click(screen.getByText('設定'));
+    mockExec.mockClear();
+    fireEvent.change(screen.getByLabelText('難易度'), { target: { value: '2' } });
+    expect(mockExec).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '確認' }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, { difficulty: 2 }));
+  } finally {
+    localStorage.removeItem('cli-mode-spider');
+  }
+});

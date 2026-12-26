@@ -4,6 +4,7 @@ import { ActionLogSection } from '../components/ActionLogSection';
 import { CardImage } from '../components/CardImage';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
+import type { SettingsGroup } from '../components/common/SettingsPanel';
 import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
@@ -32,6 +33,7 @@ import { cardAlt } from '../utils/cardAlt';
 import { KAISER_HELP, parseKaiserCommand } from '../utils/cli/commands/kaiserCommands';
 import { formatKaiserState } from '../utils/cli/formatters/kaiserFormatter';
 import type { CliGameConfig } from '../utils/cli/types';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 /** Suit glyphs by design value (1=Spade … 4=Diamond). */
 const SUIT_GLYPHS: Readonly<Record<number, string>> = { 1: '♠', 2: '♣', 3: '♥', 4: '♦' };
@@ -217,22 +219,28 @@ function KaiserPageContent() {
     <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
   );
 
+  const groups: SettingsGroup[] = [
+    {
+      items: [
+        {
+          type: 'checkbox',
+          id: 'kaiser-allow-no-trump',
+          label: t('settings.allowNoTrump'),
+          checked: allowNoTrump,
+          onToggle: setAllowNoTrump,
+        },
+      ],
+    },
+  ];
+
   const settingsPanel = (
     <SettingsPanel
       title={t('settings.title')}
-      groups={[
-        {
-          items: [
-            {
-              type: 'checkbox',
-              id: 'kaiser-allow-no-trump',
-              label: t('settings.allowNoTrump'),
-              checked: allowNoTrump,
-              onToggle: setAllowNoTrump,
-            },
-          ],
-        },
-      ]}
+      groups={
+        cliEnabled
+          ? [...groups, { items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]
+          : groups
+      }
     />
   );
 

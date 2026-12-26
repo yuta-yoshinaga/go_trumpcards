@@ -35,6 +35,7 @@ import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
 import { oichokabuDealerPolicy } from '../utils/oichokabuDealerPolicy';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 const OK_TUTORIAL_STEPS: TutorialStep[] = [
   {
@@ -124,7 +125,12 @@ function OichoKabuPageContent() {
 
   const phaseName = isBetPhase ? t('phase.bet') : isDrawPhase ? t('phase.draw') : t('phase.end');
 
-  const settingsPanel = <SettingsPanel title={tc('settings.title')} groups={[]} />;
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
 
   return (
     <GamePageShell
@@ -252,7 +258,6 @@ function OichoKabuPageContent() {
 
           <GameFooter className={`${gameTheme.oichokabu.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="ok-bet-controls">
                 <div className="flex items-center gap-2">

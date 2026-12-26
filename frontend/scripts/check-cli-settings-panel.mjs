@@ -61,6 +61,19 @@ for (const file of files) {
   const isOwnPanel = (n) =>
     isTag(n, 'details') && /<summary\b(?:(?!<\/summary>)[\s\S])*'settings\.title'/.test(n.getText());
   const panels = nodes.filter((n) => isTag(n, 'SettingsPanel') || isTag(n, 'BjTableSettings') || isOwnPanel(n));
+  for (const panel of panels.filter((n) => isTag(n, 'SettingsPanel'))) {
+    const tag = ts.isJsxElement(panel) ? panel.openingElement : panel;
+    const groups = tag.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText() === 'groups');
+    if (
+      groups?.initializer &&
+      ts.isJsxExpression(groups.initializer) &&
+      groups.initializer.expression &&
+      ts.isArrayLiteralExpression(groups.initializer.expression) &&
+      groups.initializer.expression.elements.length === 0
+    ) {
+      errors.push(`${file}: empty SettingsPanel groups`);
+    }
+  }
   const banners = nodes.filter((n) => isTag(n, 'LandscapeBanner'));
   const cliBranch = conditional?.whenTrue ?? cliIf?.thenStatement;
   const guiBranch = conditional?.whenFalse;

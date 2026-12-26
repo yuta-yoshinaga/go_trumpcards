@@ -38,6 +38,7 @@ import { LETITRIDE_HELP, parseLetitrideCommand } from '../utils/cli/commands/let
 import { formatLetitrideState } from '../utils/cli/formatters/letitrideFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 /** Let It Ride tutorial step definitions. */
 const LIR_TUTORIAL_STEPS: TutorialStep[] = [
@@ -192,7 +193,12 @@ function LetItRidePageContent() {
         ? t('phase.secondDecision')
         : t('phase.end');
 
-  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
 
   return (
     <GamePageShell
@@ -390,7 +396,6 @@ function LetItRidePageContent() {
 
           <GameFooter className={`${gameTheme.letitride.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="lir-bet-controls">
                 <ChipBetInput

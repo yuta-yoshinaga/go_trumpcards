@@ -5,6 +5,7 @@ import { CardFan } from '../components/CardFan';
 import { CpuAccordion } from '../components/CpuAccordion';
 import { CliTerminal } from '../components/cli/CliTerminal';
 import { CliToggle } from '../components/cli/CliToggle';
+import type { SettingsGroup } from '../components/common/SettingsPanel';
 import { SettingsPanel } from '../components/common/SettingsPanel';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { GameFooter } from '../components/GameFooter';
@@ -34,6 +35,7 @@ import { formatCariocaState } from '../utils/cli/formatters/cariocaFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { type HandSortMode, sortedHandForDisplay } from '../utils/handDisplaySort';
+import { hintCheckboxItem } from '../utils/settingsItems';
 
 /** Phase identifiers for Carioca. */
 const CA_PHASE = {
@@ -266,54 +268,60 @@ function CariocaPageContent() {
     );
   }
 
+  const groups: SettingsGroup[] = [
+    {
+      items: [
+        {
+          type: 'select',
+          id: 'carioca-player-count',
+          label: t('settings.playerCount'),
+          value: state.config.playerCount,
+          options: [3, 4, 5, 6].map((value) => ({ value, label: String(value) })),
+          onSelect: (value) =>
+            handleConfigChange({
+              playerCount: Number(value),
+              cpuDifficulty: state.config.cpuDifficulty,
+              failContractPenalty: state.config.failContractPenalty,
+            }),
+        },
+        {
+          type: 'select',
+          id: 'carioca-cpu-difficulty',
+          label: t('settings.cpuDifficulty'),
+          value: state.config.cpuDifficulty,
+          options: [0, 1, 2].map((value) => ({ value, label: t(`settings.difficulty.${value}`) })),
+          onSelect: (value) =>
+            handleConfigChange({
+              playerCount: state.config.playerCount,
+              cpuDifficulty: Number(value),
+              failContractPenalty: state.config.failContractPenalty,
+            }),
+        },
+        {
+          type: 'select',
+          id: 'carioca-fail-contract-penalty',
+          label: t('settings.failContractPenalty'),
+          value: state.config.failContractPenalty,
+          options: [0, 25, 50, 100].map((value) => ({ value, label: String(value) })),
+          onSelect: (value) =>
+            handleConfigChange({
+              playerCount: state.config.playerCount,
+              cpuDifficulty: state.config.cpuDifficulty,
+              failContractPenalty: Number(value),
+            }),
+        },
+      ],
+    },
+  ];
+
   const settingsPanel = (
     <SettingsPanel
       title={tc('settings.title')}
-      groups={[
-        {
-          items: [
-            {
-              type: 'select',
-              id: 'carioca-player-count',
-              label: t('settings.playerCount'),
-              value: state.config.playerCount,
-              options: [3, 4, 5, 6].map((value) => ({ value, label: String(value) })),
-              onSelect: (value) =>
-                handleConfigChange({
-                  playerCount: Number(value),
-                  cpuDifficulty: state.config.cpuDifficulty,
-                  failContractPenalty: state.config.failContractPenalty,
-                }),
-            },
-            {
-              type: 'select',
-              id: 'carioca-cpu-difficulty',
-              label: t('settings.cpuDifficulty'),
-              value: state.config.cpuDifficulty,
-              options: [0, 1, 2].map((value) => ({ value, label: t(`settings.difficulty.${value}`) })),
-              onSelect: (value) =>
-                handleConfigChange({
-                  playerCount: state.config.playerCount,
-                  cpuDifficulty: Number(value),
-                  failContractPenalty: state.config.failContractPenalty,
-                }),
-            },
-            {
-              type: 'select',
-              id: 'carioca-fail-contract-penalty',
-              label: t('settings.failContractPenalty'),
-              value: state.config.failContractPenalty,
-              options: [0, 25, 50, 100].map((value) => ({ value, label: String(value) })),
-              onSelect: (value) =>
-                handleConfigChange({
-                  playerCount: state.config.playerCount,
-                  cpuDifficulty: state.config.cpuDifficulty,
-                  failContractPenalty: Number(value),
-                }),
-            },
-          ],
-        },
-      ]}
+      groups={
+        cliEnabled
+          ? [...groups, { items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]
+          : groups
+      }
     />
   );
 

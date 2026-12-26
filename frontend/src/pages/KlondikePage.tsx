@@ -279,12 +279,61 @@ function KlondikePageContent() {
   // (Waste cards are always face-up and AutoComplete pops them, so no waste check is needed.)
   const autoCompleteReady = state.stockCount === 0 && isTableauAllFaceUp(state.tableau);
 
+  const drawOptions = [1, 3].map((value) => ({ value, label: t(`drawMode${value}`) }));
+  const scoringOptions = [
+    { value: 0, label: t('scoringNone') },
+    { value: 1, label: t('scoringVegas') },
+  ];
+  // Changing the draw mode resets the game; confirm before discarding progress (#2179).
+  const changeDrawMode = (value: string) => {
+    const n = Number(value);
+    const apply = () => {
+      setDrawCountSetting(n);
+      handleResetWithConfig({ drawCount: n, scoringMode: scoringModeSetting });
+      resetTimer();
+    };
+    if (isEnded || state.moveCount === 0) apply();
+    else requestConfirm(apply);
+  };
+  const changeScoringMode = (value: string) => {
+    const n = Number(value);
+    const apply = () => {
+      setScoringModeSetting(n);
+      handleResetWithConfig({ drawCount: drawCountSetting, scoringMode: n });
+      resetTimer();
+    };
+    if (isEnded || state.moveCount === 0) apply();
+    else requestConfirm(apply);
+  };
+
   const settingsPanel = (
     <SettingsPanel
       title={tc('settings.title')}
       groups={[
         {
-          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+          items: [
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+            ...(cliEnabled
+              ? [
+                  {
+                    type: 'select' as const,
+                    id: 'cli-draw-mode-select',
+                    label: t('drawMode'),
+                    value: drawCountSetting,
+                    options: drawOptions,
+                    onSelect: changeDrawMode,
+                  },
+                  {
+                    type: 'select' as const,
+                    id: 'cli-scoring-mode-select',
+                    label: t('scoringMode'),
+                    value: scoringModeSetting,
+                    options: scoringOptions,
+                    onSelect: changeScoringMode,
+                  },
+                ]
+              : []),
+          ],
         },
       ]}
     />
@@ -704,25 +753,15 @@ function KlondikePageContent() {
               <select
                 id="draw-mode-select"
                 value={drawCountSetting}
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  // Mid-game the change discards progress, so confirm first (#2179);
-                  // the local setting state only updates on confirm, reverting the
-                  // controlled select on cancel. A fresh deal (no moves yet) and a
-                  // finished game have nothing to lose, so they skip the dialog.
-                  const apply = () => {
-                    setDrawCountSetting(n);
-                    handleResetWithConfig({ drawCount: n, scoringMode: scoringModeSetting });
-                    resetTimer();
-                  };
-                  if (isEnded || state.moveCount === 0) apply();
-                  else requestConfirm(apply);
-                }}
+                onChange={(e) => changeDrawMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1 min-h-[44px]"
                 aria-label={t('drawMode')}
               >
-                <option value={1}>{t('drawMode1')}</option>
-                <option value={3}>{t('drawMode3')}</option>
+                {drawOptions.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
               {/* Scoring mode toggle */}
               <label htmlFor="scoring-mode-select" className="text-sm text-ds-text-muted">
@@ -731,21 +770,15 @@ function KlondikePageContent() {
               <select
                 id="scoring-mode-select"
                 value={scoringModeSetting}
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  const apply = () => {
-                    setScoringModeSetting(n);
-                    handleResetWithConfig({ drawCount: drawCountSetting, scoringMode: n });
-                    resetTimer();
-                  };
-                  if (isEnded || state.moveCount === 0) apply();
-                  else requestConfirm(apply);
-                }}
+                onChange={(e) => changeScoringMode(e.target.value)}
                 className="bg-ds-surface-elevated text-ds-text-primary text-sm rounded px-2 py-1 min-h-[44px]"
                 aria-label={t('scoringMode')}
               >
-                <option value={0}>{t('scoringNone')}</option>
-                <option value={1}>{t('scoringVegas')}</option>
+                {scoringOptions.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
               {/* **Vegas を選んだプレイヤーは計算式を知る手段が無かった。** ヘッダーには
                   生の数字しか出ず、チュートリアルにもスコアリングの説明が無い (#5493)。
