@@ -520,10 +520,12 @@ const euchreDefinition: GameDefinition<EuchreResponse, EuchreGame, Parameters<ty
   useView: useEuchreView,
   tutorial: EU_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseEuchreCommand,
     formatResponse: formatEuchreState,
     helpText: EUCHRE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -542,10 +544,7 @@ const euchreDefinition: GameDefinition<EuchreResponse, EuchreGame, Parameters<ty
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, undefined, {
-      cpuDifficulty: game.euchreConfig.cpuDifficulty,
-      pointLimit: game.euchreConfig.pointLimit,
-    });
+    void game.apiExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

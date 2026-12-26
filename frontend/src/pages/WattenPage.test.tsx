@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, wattenApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -13,6 +13,7 @@ vi.mock('../api/gameApi', () => ({
 }));
 
 const mockExec = vi.mocked(wattenApi.exec);
+afterEach(() => localStorage.removeItem('cli-mode-watten'));
 const mockActionLog = vi.mocked(actionLogApi.watten);
 
 /** Builds a minimal action-log entry for tests. */
@@ -79,6 +80,23 @@ beforeEach(() => {
 });
 
 describe('WattenPage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<WattenPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('targetScore') as HTMLSelectElement, { target: { value: '21' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, undefined, undefined, {
+        cpuDifficulty: 1,
+        targetScore: 21,
+        maxRaises: 4,
+      }),
+    );
+  });
   it('renders the game message inside the footer message region', async () => {
     mockExec.mockResolvedValue(makeWattenState({ message: 'Footer message' }));
     renderWithProviders(<WattenPage />);

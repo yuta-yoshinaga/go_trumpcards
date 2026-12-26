@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bouillotteApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeBouillotteState } from '../test/stateFactories';
@@ -11,6 +11,7 @@ vi.mock('../api/gameApi', () => ({
 }));
 
 const mockExec = vi.mocked(bouillotteApi.exec);
+afterEach(() => localStorage.removeItem('cli-mode-bouillotte'));
 
 const bettingState = makeBouillotteState({ phase: 0, isHumanTurn: true, canRaise: true });
 const cpuTurnState = makeBouillotteState({ phase: 0, isHumanTurn: false, canRaise: false });
@@ -100,6 +101,44 @@ beforeEach(() => {
 });
 
 describe('BouillottePage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<BouillottePage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('playerCount') as HTMLSelectElement, { target: { value: '3' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
+        playerCount: 3,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+  });
+  it('merges a CLI setting change with the other config and reflects it in the panel', async () => {
+    renderWithProviders(<BouillottePage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    mockExec.mockClear();
+    mockExec.mockResolvedValueOnce(bettingState);
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'sp 3' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
+        playerCount: 3,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /GUI/i }));
+    expect(await screen.findByDisplayValue('3')).toBeInTheDocument();
+  });
   it('shows the human turn instruction once', async () => {
     mockExec.mockResolvedValue(
       makeBouillotteState({ message: 'あなたの番です — コール・レイズ（ヴィ）・フォールドを選んでください。' }),

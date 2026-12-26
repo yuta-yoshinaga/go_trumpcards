@@ -3,6 +3,9 @@ import { type SpoilFiveConfigInput, spoilFiveApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SPOIL_FIVE_RESET_LEADING = ['reset'] as const;
 
 /** Default Spoil Five game configuration. */
 export const DEFAULT_SPOIL_FIVE_CONFIG: Required<SpoilFiveConfigInput> = {
@@ -33,7 +36,8 @@ export const TARGET_POINTS_OPTIONS = [20, 30, 40] as const;
  */
 export function useSpoilFiveGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SpoilFiveConfigInput>>(DEFAULT_SPOIL_FIVE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<SpoilFiveConfigInput>>(DEFAULT_SPOIL_FIVE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -41,10 +45,15 @@ export function useSpoilFiveGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(spoilFiveApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof spoilFiveApi.exec>,
+    Required<SpoilFiveConfigInput>
+  >({ leading: SPOIL_FIVE_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -74,6 +83,8 @@ export function useSpoilFiveGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

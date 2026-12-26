@@ -149,6 +149,26 @@ beforeEach(() => {
 });
 
 describe('PanPage', () => {
+  it('preserves GUI settings on CLI reset', async () => {
+    renderWithProviders(<PanPage />);
+    try {
+      fireEvent.click(await screen.findByText('設定'));
+      fireEvent.change(screen.getByLabelText('プレイヤー数'), { target: { value: '3' } });
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+      fireEvent.change(prompt, { target: { value: 'reset' } });
+      fireEvent.keyDown(prompt, { key: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, {
+          playerCount: 3,
+          cpuDifficulty: 1,
+          targetRounds: 3,
+        }),
+      );
+    } finally {
+      localStorage.removeItem('cli-mode-pan');
+    }
+  });
   it.each([
     {
       name: 'Pan declaration',

@@ -326,10 +326,12 @@ const gutsDefinition: GameDefinition<GutsResponse, GutsGame, Parameters<typeof g
   useView: useGutsView,
   tutorial: GUTS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 2 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseGutsCommand,
     formatResponse: formatGutsState,
     helpText: GUTS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -342,7 +344,7 @@ const gutsDefinition: GameDefinition<GutsResponse, GutsGame, Parameters<typeof g
     isHumanTurn: state.phase === GutsPhase.DECLARE && !state.gameEndFlag,
   }),
   reset: ({ game }) => {
-    game.reset();
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

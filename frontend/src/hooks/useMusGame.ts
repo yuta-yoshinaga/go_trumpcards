@@ -3,6 +3,9 @@ import { type MusConfigInput, musApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const MUS_RESET_LEADING = ['reset'] as const;
 
 /** Default Mus game configuration. */
 export const DEFAULT_MUS_CONFIG: Required<MusConfigInput> = {
@@ -30,7 +33,7 @@ export const TARGET_AMARRAKOS_OPTIONS = [30, 40, 50] as const;
  */
 export function useMusGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<MusConfigInput>>(DEFAULT_MUS_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<MusConfigInput>>(DEFAULT_MUS_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -38,10 +41,16 @@ export function useMusGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(musApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof musApi.exec>, Required<MusConfigInput>>({
+    leading: MUS_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Declares Mus (`true` = call Mus and exchange) or Corte/cut (`false` =
@@ -89,6 +98,8 @@ export function useMusGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleMus,
     handleDiscard,
     handleBet,

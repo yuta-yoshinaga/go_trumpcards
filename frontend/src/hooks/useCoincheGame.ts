@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { coincheApi } from '../api/gameApi';
 import type { CoincheConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const COINCHE_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Coinche game configuration. */
 export const DEFAULT_COINCHE_CONFIG: CoincheConfig = {
@@ -23,10 +26,15 @@ export const TARGET_SCORE_OPTIONS = [500, 750, 1000, 1500] as const;
 
 /** Hook that manages Coinche game state and player actions. */
 export function useCoincheGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: coincheApi.exec,
     defaultConfig: DEFAULT_COINCHE_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof coincheApi.exec>, CoincheConfig>({
+    leading: COINCHE_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   /**
@@ -65,6 +73,8 @@ export function useCoincheGame() {
     ...rest,
     exec,
     coincheConfig: config,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePass,
     handleCoinche,

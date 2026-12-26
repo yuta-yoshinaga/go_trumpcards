@@ -340,10 +340,12 @@ const primeroDefinition: GameDefinition<
   useView: usePrimeroView,
   tutorial: PRIMERO_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 4 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parsePrimeroCommand,
     formatResponse: formatPrimeroState,
     helpText: PRIMERO_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isResultPhase = state.phase === PrimeroPhase.RESULT;
@@ -358,7 +360,7 @@ const primeroDefinition: GameDefinition<
     isHumanTurn: state.phase === PrimeroPhase.BETTING && state.isHumanTurn && !state.gameEndFlag,
   }),
   reset: ({ game }) => {
-    game.reset();
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

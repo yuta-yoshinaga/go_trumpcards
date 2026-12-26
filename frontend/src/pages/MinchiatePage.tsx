@@ -360,10 +360,12 @@ const minchiateDefinition: GameDefinition<
   useView: useMinchiateView,
   tutorial: MINCHIATE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 21 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseMinchiateCommand,
     formatResponse: formatMinchiateState,
     helpText: MINCHIATE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === MinchiatePhase.GAME_END || state.gameEndFlag;

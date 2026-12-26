@@ -3,6 +3,9 @@ import { type SedmaConfigInput, sedmaApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SEDMA_RESET_LEADING = ['reset'] as const;
 
 /** Default Sedma game configuration. */
 export const DEFAULT_SEDMA_CONFIG: Required<SedmaConfigInput> = {
@@ -31,7 +34,7 @@ export const TARGET_POINTS_OPTIONS = [51, 101, 151] as const;
  */
 export function useSedmaGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SedmaConfigInput>>(DEFAULT_SEDMA_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<SedmaConfigInput>>(DEFAULT_SEDMA_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -43,10 +46,17 @@ export function useSedmaGame() {
     state !== null &&
     (config.cpuDifficulty !== state.config.cpuDifficulty || config.targetPoints !== state.config.targetPoints);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof sedmaApi.exec>, Required<SedmaConfigInput>>({
+    leading: SEDMA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -77,6 +87,8 @@ export function useSedmaGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

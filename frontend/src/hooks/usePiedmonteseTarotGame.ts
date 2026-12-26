@@ -3,6 +3,9 @@ import { type PiedmonteseTarotConfigInput, piedmonteseTarotApi } from '../api/ga
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const PIEDMONTESE_TAROT_RESET_LEADING = ['reset'] as const;
 
 /** Default Tarocco Piemontese game configuration. */
 export const DEFAULT_PIEDMONTESE_TAROT_CONFIG: Required<PiedmonteseTarotConfigInput> = {
@@ -37,7 +40,7 @@ export const PIEDMONTESE_TARGET_DEALS_OPTIONS = [2, 4, 6] as const;
  */
 export function usePiedmonteseTarotGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<PiedmonteseTarotConfigInput>>(
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<PiedmonteseTarotConfigInput>>(
     DEFAULT_PIEDMONTESE_TAROT_CONFIG,
   );
 
@@ -47,10 +50,20 @@ export function usePiedmonteseTarotGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(piedmonteseTarotApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof piedmonteseTarotApi.exec>,
+    Required<PiedmonteseTarotConfigInput>
+  >({
+    leading: PIEDMONTESE_TAROT_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Buries the selected cards.
@@ -94,6 +107,8 @@ export function usePiedmonteseTarotGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleScarto,
     handlePlay,
     handleNextTrick,

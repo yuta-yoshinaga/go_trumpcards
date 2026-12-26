@@ -4,6 +4,9 @@ import type { MachiavelliConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const MACHIAVELLI_RESET_LEADING = ['reset', undefined] as const;
 
 /** Default Machiavelli game configuration. */
 export const DEFAULT_MACHIAVELLI_CONFIG: MachiavelliConfig = {
@@ -20,8 +23,17 @@ export const TARGET_ROUNDS_OPTIONS = [1, 3, 5, 10] as const;
 /** Hook that manages Machiavelli game state and player actions. */
 export function useMachiavelliGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: machiavelliConfig, handleConfigChange } =
-    useGameConfig<MachiavelliConfig>(DEFAULT_MACHIAVELLI_CONFIG);
+  const {
+    config: machiavelliConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<MachiavelliConfig>(DEFAULT_MACHIAVELLI_CONFIG);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof machiavelliApi.exec>, MachiavelliConfig>({
+    leading: MACHIAVELLI_RESET_LEADING,
+    config: machiavelliConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -69,6 +81,8 @@ export function useMachiavelliGame() {
     error,
     exec,
     machiavelliConfig,
+    resetArgs,
+    onResetArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

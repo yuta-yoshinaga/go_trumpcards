@@ -455,7 +455,9 @@ const cinchDefinition: GameDefinition<CinchResponse, CinchGame, Parameters<typeo
   useView: useCinchView,
   tutorial: CINCH_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCinchCommand,
     formatResponse: formatCinchState,
     helpText: CINCH_HELP,

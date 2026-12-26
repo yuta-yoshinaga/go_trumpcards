@@ -8,6 +8,7 @@ import { FrontendHintTooltip } from '../components/hint/FrontendHintTooltip';
 import { useCardDimensions } from '../hooks/useCardDimensions';
 import { useGameApi } from '../hooks/useGameApi';
 import { useMountReset } from '../hooks/useMountReset';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { useSound } from '../providers/SoundProvider';
 import { btnSuccess } from '../styles/buttonStyles';
 import { lgCardAreaConstraint } from '../styles/gameStyles';
@@ -70,6 +71,8 @@ const RISTIKONTRA_PHASE_KEYS: Readonly<Record<string, string>> = {
   gameEnd: 'phase.gameEnd',
 };
 
+const RISTIKONTRA_RESET_LEADING = ['reset'] as const;
+
 type RistikontraGame = ReturnType<typeof useGame>;
 type RistikontraView = ReturnType<typeof useView>;
 type RistikontraContext = GamePageContext<RistikontraResponse, RistikontraGame, RistikontraView>;
@@ -82,6 +85,18 @@ function useGame() {
   // クローン元のピシュティは 2〜4 人を選べたが、その選択肢を残すとチームを
   // 組めない卓を頼めてしまう (バックエンドは弾くので、押しても何も起きない)。
   const playerCnt = RISTIKONTRA_PLAYER_COUNT;
+  const config = useMemo(() => ({ cpuDifficulty, playerCnt }), [cpuDifficulty]);
+  const setConfig = useCallback((next: typeof config | ((current: typeof config) => typeof config)) => {
+    setCpuDifficulty((current) =>
+      typeof next === 'function' ? next({ cpuDifficulty: current, playerCnt }).cpuDifficulty : next.cpuDifficulty,
+    );
+  }, []);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof ristikontraApi.exec>, typeof config>({
+    leading: RISTIKONTRA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   // Fetch a fresh game on mount.
   useMountReset(exec);
@@ -96,8 +111,8 @@ function useGame() {
   );
 
   const handleReset = useCallback(() => {
-    void exec('reset', { config: { cpuDifficulty, playerCnt } });
-  }, [cpuDifficulty, exec]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   return {
     state,
@@ -108,6 +123,8 @@ function useGame() {
     cpuDifficulty,
     handleDifficultyChange,
     handleReset,
+    resetArgs,
+    onResetArgs,
   };
 }
 
@@ -388,10 +405,12 @@ const ristikontraDefinition: GameDefinition<
   useView,
   tutorial: RISTIKONTRA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 4 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseRistikontraCommand,
     formatResponse: formatRistikontraState,
     helpText: RISTIKONTRA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => {

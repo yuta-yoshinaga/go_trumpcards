@@ -485,7 +485,9 @@ const frenchTarotDefinition: GameDefinition<
   useView: useFrenchTarotView,
   tutorial: FRENCH_TAROT_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 18 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseFrenchTarotCommand,
     formatResponse: formatFrenchTarotState,
     helpText: FRENCH_TAROT_HELP,

@@ -437,7 +437,9 @@ const dilotiDefinition: GameDefinition<DilotiResponse, DilotiGame, Parameters<ty
   useView: useDilotiView,
   tutorial: DILOTI_TUTORIAL_STEPS,
   skeleton: { kind: 'casino-table', sections: [4], footerStyle: 'hand', footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseDilotiCommand,
     formatResponse: formatDilotiState,
     helpText: DILOTI_HELP,

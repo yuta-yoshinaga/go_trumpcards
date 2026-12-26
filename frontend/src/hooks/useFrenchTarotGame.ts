@@ -3,9 +3,12 @@ import { type FrenchTarotConfigInput, frenchtarotApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Number of cards the declarer buries in the écart (chien exchange). */
 export const FRENCH_TAROT_ECART_COUNT = 6;
+
+const FRENCH_TAROT_RESET_LEADING = ['reset'] as const;
 
 /** Default French Tarot (フレンチタロット) game configuration. */
 export const DEFAULT_FRENCH_TAROT_CONFIG: Required<FrenchTarotConfigInput> = {
@@ -37,7 +40,8 @@ export type FrenchTarotContractName = 'petite' | 'garde' | 'gardesans' | 'gardec
  */
 export function useFrenchTarotGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<FrenchTarotConfigInput>>(DEFAULT_FRENCH_TAROT_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<FrenchTarotConfigInput>>(DEFAULT_FRENCH_TAROT_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -45,10 +49,15 @@ export function useFrenchTarotGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(frenchtarotApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof frenchtarotApi.exec>,
+    Required<FrenchTarotConfigInput>
+  >({ leading: FRENCH_TAROT_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares a contract in the Bid phase. */
   const handleBid = useCallback(
@@ -97,6 +106,8 @@ export function useFrenchTarotGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePass,
     handleDiscard,

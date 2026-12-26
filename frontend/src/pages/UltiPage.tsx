@@ -489,10 +489,12 @@ const ultiDefinition: GameDefinition<UltiResponse, UltiGame, Parameters<typeof u
   useView: useUltiView,
   tutorial: ULTI_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 10 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseUltiCommand,
     formatResponse: formatUltiState,
     helpText: ULTI_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === UltiPhase.GAME_END || state.gameEndFlag;

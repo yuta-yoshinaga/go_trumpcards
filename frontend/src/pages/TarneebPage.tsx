@@ -475,8 +475,10 @@ const tarneebDefinition: GameDefinition<
   useView: useTarneebView,
   tutorial: TARNEEB_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTarneebCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatTarneebState,
     helpText: TARNEEB_HELP,
   }),
@@ -497,11 +499,7 @@ const tarneebDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.tarneebConfig.cpuDifficulty,
-      pointLimit: game.tarneebConfig.pointLimit,
-      minBid: game.tarneebConfig.minBid,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

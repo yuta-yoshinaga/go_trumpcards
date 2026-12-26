@@ -3,6 +3,9 @@ import { type SuecaConfigInput, suecaApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SUECA_RESET_LEADING = ['reset'] as const;
 
 /** Default Sueca game configuration. */
 export const DEFAULT_SUECA_CONFIG: Required<SuecaConfigInput> = {
@@ -31,7 +34,7 @@ export const TARGET_GAME_POINTS_OPTIONS = [2, 4, 6, 8] as const;
  */
 export function useSuecaGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<SuecaConfigInput>>(DEFAULT_SUECA_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<SuecaConfigInput>>(DEFAULT_SUECA_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -39,10 +42,17 @@ export function useSuecaGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(suecaApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof suecaApi.exec>, Required<SuecaConfigInput>>({
+    leading: SUECA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -72,6 +82,8 @@ export function useSuecaGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleNextTrick,
     handleNextRound,

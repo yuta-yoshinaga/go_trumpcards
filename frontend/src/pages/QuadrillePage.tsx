@@ -486,10 +486,12 @@ const quadrilleDefinition: GameDefinition<
   useView: useQuadrilleView,
   tutorial: QUADRILLE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseQuadrilleCommand,
     formatResponse: formatQuadrilleState,
     helpText: QUADRILLE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === QuadrillePhase.GAME_END || state.gameEndFlag;

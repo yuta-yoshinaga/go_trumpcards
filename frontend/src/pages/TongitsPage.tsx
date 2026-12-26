@@ -470,10 +470,12 @@ const tongitsDefinition: GameDefinition<
   useView: useTongitsView,
   tutorial: TONGITS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, footerHandSize: 5 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseTongitsCommand,
     formatResponse: formatTongitsState,
     helpText: TONGITS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => ({
@@ -486,10 +488,7 @@ const tongitsDefinition: GameDefinition<
       state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.tongitsConfig.cpuDifficulty,
-      pointLimit: game.tongitsConfig.pointLimit,
-    });
+    void game.exec(...game.resetArgs());
   },
   resetTutorialId: 'tongits-reset-button',
   actionsClassName: 'flex gap-2 items-center flex-wrap',

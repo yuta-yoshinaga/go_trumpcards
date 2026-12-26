@@ -413,10 +413,12 @@ const musDefinition: GameDefinition<MusResponse, MusGame, Parameters<typeof musA
   useView: useMusView,
   tutorial: MUS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 4 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseMusCommand,
     formatResponse: formatMusState,
     helpText: MUS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === MusPhase.GAME_END || state.gameEndFlag;

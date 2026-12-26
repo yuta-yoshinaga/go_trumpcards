@@ -4,6 +4,9 @@ import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useIsMounted } from './useIsMounted';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const DOPPELKOPF_RESET_LEADING = ['reset'] as const;
 
 /** Default Doppelkopf game configuration. */
 export const DEFAULT_DOPPELKOPF_CONFIG: Required<DoppelkopfConfigInput> = {
@@ -33,13 +36,19 @@ export const TARGET_CHIPS_OPTIONS = [40, 60, 100, 200] as const;
  */
 export function useDoppelkopfGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<DoppelkopfConfigInput>>(DEFAULT_DOPPELKOPF_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<DoppelkopfConfigInput>>(DEFAULT_DOPPELKOPF_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
   }, [clearSelection]);
 
   const { state, loading, error, exec, retry } = useGameApi(doppelkopfApi.exec, { onSuccess });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof doppelkopfApi.exec>,
+    Required<DoppelkopfConfigInput>
+  >({ leading: DOPPELKOPF_RESET_LEADING, config, setConfig, wrap: true });
 
   const [hintLoading, setHintLoading] = useState(false);
 
@@ -58,8 +67,8 @@ export function useDoppelkopfGame() {
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -94,6 +103,8 @@ export function useDoppelkopfGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleAnnounce,
     handleNextTrick,

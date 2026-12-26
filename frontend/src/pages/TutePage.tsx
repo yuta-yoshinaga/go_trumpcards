@@ -360,10 +360,12 @@ const tuteDefinition: GameDefinition<TuteResponse, TuteGame, Parameters<typeof t
   useView: useTuteView,
   tutorial: TUTE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTuteCommand,
     formatResponse: formatTuteState,
     helpText: TUTE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanIdx = state.players.findIndex((p) => p.isHuman);

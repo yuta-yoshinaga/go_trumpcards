@@ -681,10 +681,12 @@ const bridgeDefinition: GameDefinition<BridgeResponse, BridgeGame, Parameters<ty
   useView: useBridgeView,
   tutorial: BR_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 13 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBridgeCommand,
     formatResponse: formatBridgeState,
     helpText: BRIDGE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -695,9 +697,7 @@ const bridgeDefinition: GameDefinition<BridgeResponse, BridgeGame, Parameters<ty
     return { isHumanTurn: isHumanBidTurn || isHumanTurn };
   },
   reset: ({ game }) => {
-    void game.apiExec('reset', undefined, undefined, undefined, undefined, {
-      cpuDifficulty: game.bridgeConfig.cpuDifficulty,
-    });
+    void game.apiExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

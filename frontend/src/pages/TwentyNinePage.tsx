@@ -469,10 +469,12 @@ const twentyNineDefinition: GameDefinition<
   useView: useTwentyNineView,
   tutorial: TWENTY_NINE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTwentyNineCommand,
     formatResponse: formatTwentyNineState,
     helpText: TWENTY_NINE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === TwentyNinePhase.GAME_END || state.gameEndFlag;

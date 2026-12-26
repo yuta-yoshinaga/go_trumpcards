@@ -12,6 +12,7 @@ import { useBreakpoint, useCardDimensions } from '../hooks/useCardDimensions';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { useGameApi } from '../hooks/useGameApi';
 import { usePhaseNames } from '../hooks/usePhaseNames';
+import { useResetConfigArgs } from '../hooks/useResetConfigArgs';
 import { btnPrimary, btnSuccess } from '../styles/buttonStyles';
 import { focusRingCard, selectedCardStyle } from '../styles/cardStyles';
 import { lgCardAreaConstraint, lgTwoColGrid } from '../styles/gameStyles';
@@ -32,6 +33,7 @@ const BURY_COUNT = 3;
 
 /** Default Ninety-Nine configuration. */
 const DEFAULT_CONFIG = { cpuDifficulty: 1, targetScore: 100 } as const;
+const RESET_LEADING_ARGS = ['reset', undefined, undefined] as const;
 
 /** CPU difficulty options for Ninety-Nine settings. */
 const CPU_DIFFICULTY_OPTIONS = [
@@ -97,6 +99,13 @@ type NinetyNineContext = GamePageContext<NinetyNineResponse, NinetyNineGame, Nin
 
 function useNinetyNineGame() {
   const [config, setConfig] = useState<{ cpuDifficulty: number; targetScore: number }>({ ...DEFAULT_CONFIG });
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof ninetyNineApi.exec>, typeof config>({
+    leading: RESET_LEADING_ARGS,
+    config,
+    setConfig,
+  });
+  const configRef = useRef(config);
+  configRef.current = config;
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection, setSelected } = useCardSelection();
 
   // Server-computed hint (fetched via the `hint` command). Separate from the
@@ -111,8 +120,6 @@ function useNinetyNineGame() {
   }, [clearSelection]);
   const { state, loading, error, exec, retry } = useGameApi(ninetyNineApi.exec, { onSuccess });
 
-  const configRef = useRef(config);
-  configRef.current = config;
   useEffect(() => {
     void exec('reset', undefined, undefined, configRef.current);
   }, [exec]);
@@ -172,6 +179,8 @@ function useNinetyNineGame() {
     exec,
     config,
     configRef,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     selectedCardIndices,
     toggleCard,
@@ -588,10 +597,12 @@ const ninetyNineDefinition: GameDefinition<
   useView: useNinetyNineView,
   tutorial: NN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseNinetynineCommand,
     formatResponse: formatNinetynineState,
     helpText: NINETYNINE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -604,7 +615,7 @@ const ninetyNineDefinition: GameDefinition<
       (state.phase === NinetyNinePhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true),
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, game.configRef.current);
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

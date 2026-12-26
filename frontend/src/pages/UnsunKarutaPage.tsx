@@ -389,10 +389,12 @@ const unsunKarutaDefinition: GameDefinition<
   useView: useUnsunKarutaView,
   tutorial: UNSUN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseUnsunKarutaCommand,
     formatResponse: formatUnsunKarutaState,
     helpText: UNSUN_KARUTA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === UnsunKarutaPhase.GAME_END || state.gameEndFlag;

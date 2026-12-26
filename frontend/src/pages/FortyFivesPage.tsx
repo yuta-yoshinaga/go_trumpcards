@@ -442,7 +442,9 @@ const fortyFivesDefinition: GameDefinition<
   useView: useFortyFivesView,
   tutorial: FORTY_FIVES_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseFortyFivesCommand,
     formatResponse: formatFortyFivesState,
     helpText: FORTY_FIVES_HELP,

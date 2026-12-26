@@ -443,8 +443,10 @@ const jassDefinition: GameDefinition<JassResponse, JassGame, Parameters<typeof j
   useView: useJassView,
   tutorial: JASS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseJassCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatJassState,
     helpText: JASS_HELP,
   }),
@@ -464,9 +466,7 @@ const jassDefinition: GameDefinition<JassResponse, JassGame, Parameters<typeof j
     };
   },
   reset: ({ game }) => {
-    void (
-      game.exec as unknown as (command: string, s?: number, ci?: number, cfg?: typeof game.jassConfig) => Promise<void>
-    )('reset', undefined, undefined, game.jassConfig);
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

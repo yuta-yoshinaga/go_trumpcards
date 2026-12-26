@@ -127,6 +127,19 @@ afterEach(() => {
 });
 
 describe('PinochlePage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<PinochlePage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('cpuDifficulty') as HTMLSelectElement, { target: { value: '2' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuDifficulty: 2, pointLimit: 1500 }),
+    );
+  });
   it('keeps player score labels together while allowing the score row to wrap', async () => {
     renderWithProviders(<PinochlePage />);
     const score = (await screen.findAllByText(/トリック得点/))[0];

@@ -29,6 +29,22 @@ const gameEndState = makeSambaState({ phase: 4, gameEndFlag: true, winnerIdx: 0 
 const cpuTurnState = makeSambaState({ currentPlayerIdx: 1 });
 
 describe('SambaPage', () => {
+  it('preserves GUI settings on CLI reset', async () => {
+    renderWithProviders(<SambaPage />);
+    try {
+      fireEvent.click(await screen.findByText('設定'));
+      fireEvent.change(screen.getByLabelText('目標スコア'), { target: { value: '5000' } });
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+      fireEvent.change(prompt, { target: { value: 'reset' } });
+      fireEvent.keyDown(prompt, { key: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuDifficulty: 1, pointLimit: 5000 }),
+      );
+    } finally {
+      localStorage.removeItem('cli-mode-samba');
+    }
+  });
   it('renders the game message in the footer message slot', async () => {
     mobileState.isMobile = false;
     mockExec.mockResolvedValue({

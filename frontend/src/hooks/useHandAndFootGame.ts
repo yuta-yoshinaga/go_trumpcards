@@ -4,6 +4,7 @@ import type { HandAndFootConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Hand and Foot game configuration. */
 export const DEFAULT_HANDANDFOOT_CONFIG: HandAndFootConfig = {
@@ -20,12 +21,21 @@ export const CPU_DIFFICULTY_OPTIONS = [
 
 /** Available point limit options for Hand and Foot. */
 export const POINT_LIMIT_OPTIONS = [3000, 5000, 7500, 10000] as const;
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Hook that manages Hand and Foot game state and player actions. */
 export function useHandAndFootGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: handAndFootConfig, handleConfigChange } =
-    useGameConfig<HandAndFootConfig>(DEFAULT_HANDANDFOOT_CONFIG);
+  const {
+    config: handAndFootConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<HandAndFootConfig>(DEFAULT_HANDANDFOOT_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof handandfootApi.exec>, HandAndFootConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: handAndFootConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -75,6 +85,7 @@ export function useHandAndFootGame() {
     error,
     gameExec,
     handAndFootConfig,
+    ...resetConfigArgs,
     handleConfigChange,
     selectedCardIndices,
     toggleCard,

@@ -366,8 +366,10 @@ const trappolaDefinition: GameDefinition<
   useView: useTrappolaView,
   tutorial: TR_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTrappolaCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatTrappolaState,
     helpText: TRAPPOLA_HELP,
   }),
@@ -379,10 +381,7 @@ const trappolaDefinition: GameDefinition<
     isHumanTurn: state.phase === TrappolaPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.trappolaConfig.cpuDifficulty,
-      targetPoints: game.trappolaConfig.targetPoints,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

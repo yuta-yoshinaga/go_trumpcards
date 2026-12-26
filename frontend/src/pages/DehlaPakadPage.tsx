@@ -452,7 +452,9 @@ const dehlaPakadDefinition: GameDefinition<
   useView: useDehlaPakadView,
   tutorial: DEHLA_PAKAD_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 13 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseDehlaPakadCommand,
     formatResponse: formatDehlaPakadState,
     helpText: DEHLA_PAKAD_HELP,

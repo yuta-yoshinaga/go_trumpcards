@@ -419,10 +419,12 @@ const sheepsheadDefinition: GameDefinition<
   useView: useSheepsheadView,
   tutorial: SH_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSheepsheadCommand,
     formatResponse: formatSheepsheadState,
     helpText: SHEEPSHEAD_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === SheepsheadPhase.GAME_END || state.gameEndFlag;

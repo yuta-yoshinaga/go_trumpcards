@@ -420,10 +420,12 @@ const memoryDefinition: GameDefinition<MemoryResponse, MemoryGame, Parameters<ty
     gridClassName: 'lg:grid-rows-4 lg:h-full',
     topPills: 4,
   },
-  cli: ({ state, view, frontendHint }) => ({
+  cli: ({ game, state, view, frontendHint }) => ({
     parseCommand: parseMemoryCommand,
     formatResponse: formatMemoryState,
     helpText: MEMORY_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hintEnabled && state ? getMemoryHint(state, view.knownMatchIdx) : null),
   }),
   phase: ({ state, view }) => {
@@ -452,10 +454,7 @@ const memoryDefinition: GameDefinition<MemoryResponse, MemoryGame, Parameters<ty
   },
   reset: ({ game, view }) => {
     view.setSeen(new Map());
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.memoryConfig.cpuDifficulty,
-      pairCount: game.memoryConfig.pairCount,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint, view, hideActionLog }) => [
     {

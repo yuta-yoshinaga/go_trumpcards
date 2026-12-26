@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { type MichiganConfigInput, michiganApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Michigan game configuration. */
 export const DEFAULT_MICHIGAN_CONFIG: Required<MichiganConfigInput> = {
@@ -10,6 +11,7 @@ export const DEFAULT_MICHIGAN_CONFIG: Required<MichiganConfigInput> = {
   startingChips: 200,
   targetRounds: 10,
 };
+const RESET_LEADING_ARGS = ['reset', undefined, undefined] as const;
 
 /** Available player-count options for Michigan. */
 export const PLAYER_COUNT_OPTIONS = [3, 4, 5, 6, 8] as const;
@@ -34,14 +36,19 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * starting chips, target rounds) is only accepted on `reset`.
  */
 export function useMichiganGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<MichiganConfigInput>>(DEFAULT_MICHIGAN_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<MichiganConfigInput>>(DEFAULT_MICHIGAN_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof michiganApi.exec>,
+    Required<MichiganConfigInput>
+  >({ leading: RESET_LEADING_ARGS, config, setConfig });
 
   const { state, loading, error, exec, retry } = useGameApi(michiganApi.exec);
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Places the human's boodle bets — a length-4 chip distribution summing to betBudget. */
   const handleBet = useCallback(
@@ -71,6 +78,8 @@ export function useMichiganGame() {
     exec,
     retry,
     michiganConfig: config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     reset,
     handleBet,

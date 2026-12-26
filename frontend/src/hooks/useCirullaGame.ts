@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react';
 import { type CirullaConfigInput, cirullaApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const CIRULLA_RESET_LEADING = ['reset'] as const;
 
 /** Default Cirulla configuration. */
 export const DEFAULT_CIRULLA_CONFIG: Required<CirullaConfigInput> = {
@@ -29,7 +32,7 @@ export const CIRULLA_TARGET_OPTIONS = [11, 21, 31, 51] as const;
  */
 export function useCirullaGame() {
   const [selectedHandIdx, setSelectedHandIdx] = useState<number | null>(null);
-  const { config, handleConfigChange } = useGameConfig<Required<CirullaConfigInput>>(DEFAULT_CIRULLA_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<CirullaConfigInput>>(DEFAULT_CIRULLA_CONFIG);
 
   const onSuccess = useCallback(() => {
     setSelectedHandIdx(null);
@@ -37,10 +40,20 @@ export function useCirullaGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(cirullaApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof cirullaApi.exec>,
+    Required<CirullaConfigInput>
+  >({
+    leading: CIRULLA_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Selects (or deselects) a hand card. */
   const selectHand = useCallback((idx: number) => {
@@ -77,5 +90,7 @@ export function useCirullaGame() {
     play,
     handleNextRound,
     reset,
+    resetArgs,
+    onResetArgs,
   };
 }

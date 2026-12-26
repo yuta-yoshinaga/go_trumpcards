@@ -439,10 +439,12 @@ const klaverjasDefinition: GameDefinition<
   useView: useKlaverjasView,
   tutorial: KLAVERJAS_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseKlaverjasCommand,
     formatResponse: formatKlaverjasState,
     helpText: KLAVERJAS_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === KlaverjasPhase.GAME_END || state.gameEndFlag;

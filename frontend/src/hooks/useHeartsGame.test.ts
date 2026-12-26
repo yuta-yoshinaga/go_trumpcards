@@ -88,6 +88,13 @@ beforeEach(() => {
 });
 
 describe('useHeartsGame', () => {
+  it('exposes reset arguments from the current config', async () => {
+    const { result } = renderHook(() => useHeartsGame(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+
+    expect(result.current.resetArgs()).toEqual(['reset', undefined, undefined, result.current.heartsConfig]);
+  });
+
   it('calls reset on mount', async () => {
     renderHook(() => useHeartsGame(), { wrapper: createWrapper() });
     await waitFor(() =>

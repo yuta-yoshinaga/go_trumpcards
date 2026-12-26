@@ -365,10 +365,12 @@ const bauernschnapsenDefinition: GameDefinition<
   useView: useBauernschnapsenView,
   tutorial: BAUERNSCHNAPSEN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBauernschnapsenCommand,
     formatResponse: formatBauernschnapsenState,
     helpText: BAUERNSCHNAPSEN_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -379,7 +381,7 @@ const bauernschnapsenDefinition: GameDefinition<
     isHumanTurn: state.phase === BauernschnapsenPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, game.bauernschnapsenConfig);
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

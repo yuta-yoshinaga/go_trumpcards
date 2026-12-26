@@ -540,8 +540,10 @@ const ohHellDefinition: GameDefinition<OhHellResponse, OhHellGame, Parameters<ty
   useView: useOhHellView,
   tutorial: OH_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseOhhellCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatOhhellState,
     helpText: OHHELL_HELP,
   }),
@@ -559,12 +561,7 @@ const ohHellDefinition: GameDefinition<OhHellResponse, OhHellGame, Parameters<ty
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.ohHellConfig.cpuDifficulty,
-      maxHandSize: game.ohHellConfig.maxHandSize,
-      scoringVariant: game.ohHellConfig.scoringVariant,
-      roundDirection: game.ohHellConfig.roundDirection,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

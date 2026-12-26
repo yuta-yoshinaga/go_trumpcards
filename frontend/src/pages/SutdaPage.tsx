@@ -295,11 +295,13 @@ const sutdaDefinition: GameDefinition<SutdaResponse, SutdaGame, Parameters<typeo
   useView: useSutdaView,
   tutorial: SUTDA_TUTORIAL_STEPS,
   skeleton: { kind: 'casino-table', sections: [2, 2, 2], footerStyle: 'hand', footerHandSize: 2 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSutdaCommand,
     formatResponse: formatSutdaState,
     helpText: SUTDA_HELP,
     localCommand: sutdaLocalCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase] ?? view.phaseNames[SutdaPhase.BET] ?? '',

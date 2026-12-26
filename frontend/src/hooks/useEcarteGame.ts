@@ -3,6 +3,9 @@ import { type EcarteConfigInput, ecarteApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const ECARTE_RESET_LEADING = ['reset'] as const;
 
 /** Default Écarté game configuration. */
 export const DEFAULT_ECARTE_CONFIG: Required<EcarteConfigInput> = {
@@ -26,7 +29,7 @@ export const TARGET_SCORE_OPTIONS = [3, 5, 7] as const;
  */
 export function useEcarteGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<EcarteConfigInput>>(DEFAULT_ECARTE_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<EcarteConfigInput>>(DEFAULT_ECARTE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -34,10 +37,14 @@ export function useEcarteGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(ecarteApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof ecarteApi.exec>, Required<EcarteConfigInput>>(
+    { leading: ECARTE_RESET_LEADING, config, setConfig, wrap: true },
+  );
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -85,6 +92,8 @@ export function useEcarteGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handlePropose,
     handleStand,

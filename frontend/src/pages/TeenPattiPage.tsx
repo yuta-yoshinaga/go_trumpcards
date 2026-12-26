@@ -430,10 +430,12 @@ const teenPattiDefinition: GameDefinition<
   useView: useTeenPattiView,
   tutorial: TEEN_PATTI_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 3 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTeenPattiCommand,
     formatResponse: formatTeenPattiState,
     helpText: TEEN_PATTI_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === TeenPattiPhase.GAME_END || state.gameEndFlag;

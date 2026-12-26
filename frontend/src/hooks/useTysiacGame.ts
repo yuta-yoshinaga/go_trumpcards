@@ -3,6 +3,9 @@ import { type TysiacConfigInput, tysiacApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const TYSIAC_RESET_LEADING = ['reset'] as const;
 
 /** Default Tysiąc (Thousand) game configuration. */
 export const DEFAULT_TYSIAC_CONFIG: Required<TysiacConfigInput> = {
@@ -32,7 +35,7 @@ export const TARGET_POINTS_OPTIONS = [500, 1000, 1500] as const;
  */
 export function useTysiacGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<TysiacConfigInput>>(DEFAULT_TYSIAC_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<TysiacConfigInput>>(DEFAULT_TYSIAC_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -40,10 +43,19 @@ export function useTysiacGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(tysiacApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof tysiacApi.exec>, Required<TysiacConfigInput>>(
+    {
+      leading: TYSIAC_RESET_LEADING,
+      config,
+      setConfig,
+      wrap: true,
+    },
+  );
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Raises (+10) or passes in the Bid phase. */
   const handleBid = useCallback(
@@ -87,6 +99,8 @@ export function useTysiacGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handleDiscard,
     handlePlay,

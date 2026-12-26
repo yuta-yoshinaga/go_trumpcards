@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gutsApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeGutsState } from '../test/stateFactories';
@@ -12,6 +12,7 @@ vi.mock('../api/gameApi', () => ({
 }));
 
 const mockExec = vi.mocked(gutsApi.exec);
+afterEach(() => localStorage.removeItem('cli-mode-guts'));
 
 const declareState = makeGutsState({ phase: 0 });
 const resultState = makeGutsState({
@@ -94,6 +95,44 @@ beforeEach(() => {
 });
 
 describe('GutsPage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<GutsPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('playerCount') as HTMLSelectElement, { target: { value: '5' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+  });
+  it('merges a CLI setting change with the other config and reflects it in the panel', async () => {
+    renderWithProviders(<GutsPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    mockExec.mockClear();
+    mockExec.mockResolvedValueOnce(declareState);
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'sp 5' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
+        playerCount: 5,
+        ante: 10,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /GUI/i }));
+    expect(await screen.findByDisplayValue('5')).toBeInTheDocument();
+  });
   it('shows the human turn instruction once', async () => {
     mockExec.mockResolvedValue(
       makeGutsState({ message: 'あなたの番です — イン（残る）かアウト（降りる）を選んでください。' }),

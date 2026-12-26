@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beziqueApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeBeziqueState } from '../test/stateFactories';
@@ -69,7 +69,24 @@ beforeEach(() => {
   mockExec.mockResolvedValue(playPhaseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-bezique'));
+
 describe('BeziquePage', () => {
+  it('preserves GUI settings on CLI reset and updates the panel after a CLI setting', async () => {
+    renderWithProviders(<BeziquePage />);
+    fireEvent.click(await screen.findByText('設定'));
+    fireEvent.change(screen.getByLabelText('目標スコア'), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { targetScore: 500 } }));
+    fireEvent.change(prompt, { target: { value: 'st 1500' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { targetScore: 1500 } }));
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByLabelText('目標スコア')).toHaveValue('1500');
+  });
   it('shows the translated no-trump label before a trump is declared', async () => {
     mockExec.mockResolvedValue(makeBeziqueState({ trumpSuit: 0 }));
     renderWithProviders(<BeziquePage />);

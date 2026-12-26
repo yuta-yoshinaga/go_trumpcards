@@ -4,6 +4,7 @@ import type { GinRummyConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Gin Rummy game configuration. */
 export const DEFAULT_GINRUMMY_CONFIG: GinRummyConfig = {
@@ -20,11 +21,21 @@ export const CPU_DIFFICULTY_OPTIONS = [
 
 /** Available point limit options for Gin Rummy. */
 export const POINT_LIMIT_OPTIONS = [50, 100, 150, 200] as const;
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Hook that manages Gin Rummy game state and player actions. */
 export function useGinRummyGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: ginRummyConfig, handleConfigChange } = useGameConfig<GinRummyConfig>(DEFAULT_GINRUMMY_CONFIG);
+  const {
+    config: ginRummyConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<GinRummyConfig>(DEFAULT_GINRUMMY_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof ginrummyApi.exec>, GinRummyConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: ginRummyConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -73,6 +84,7 @@ export function useGinRummyGame() {
     error,
     exec,
     ginRummyConfig,
+    ...resetConfigArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type ThreeCardBragConfigInput, threeCardBragApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const THREE_CARD_BRAG_RESET_LEADING = ['reset'] as const;
 
 /** Default Three Card Brag game configuration. */
 export const DEFAULT_THREE_CARD_BRAG_CONFIG: Required<ThreeCardBragConfigInput> = {
@@ -26,15 +29,20 @@ export const STARTING_CHIPS_OPTIONS = [50, 100, 200] as const;
  * advances to the following deal.
  */
 export function useThreeCardBragGame() {
-  const { config, handleConfigChange } =
+  const { config, setConfig, handleConfigChange } =
     useGameConfig<Required<ThreeCardBragConfigInput>>(DEFAULT_THREE_CARD_BRAG_CONFIG);
 
   const { state, loading, error, exec, retry } = useGameApi(threeCardBragApi.exec);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof threeCardBragApi.exec>,
+    Required<ThreeCardBragConfigInput>
+  >({ leading: THREE_CARD_BRAG_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Reveals the human's hand (Blind → Seen). */
   const handleSee = useCallback(() => {
@@ -78,6 +86,8 @@ export function useThreeCardBragGame() {
     threeCardBragConfig: config,
     handleConfigChange,
     reset,
+    resetArgs,
+    onResetArgs,
     handleSee,
     handleBet,
     handleRaise,

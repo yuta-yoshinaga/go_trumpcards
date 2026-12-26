@@ -5,6 +5,7 @@ import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useHintRequest } from './useHintRequest';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Bridge game configuration. */
 export const DEFAULT_BRIDGE_CONFIG: BridgeConfig = {
@@ -17,11 +18,17 @@ export const CPU_DIFFICULTY_OPTIONS = [
   { value: 1, label: 'Normal' },
   { value: 2, label: 'Hard' },
 ] as const;
+const RESET_LEADING_ARGS = ['reset', undefined, undefined, undefined, undefined] as const;
 
 /** Hook that manages Bridge game state, bidding, and player actions. */
 export function useBridgeGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: bridgeConfig, handleConfigChange } = useGameConfig<BridgeConfig>(DEFAULT_BRIDGE_CONFIG);
+  const { config: bridgeConfig, setConfig, handleConfigChange } = useGameConfig<BridgeConfig>(DEFAULT_BRIDGE_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof bridgeApi.exec>, BridgeConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: bridgeConfig,
+    setConfig,
+  });
   const [hint, setHint] = useState<BridgeHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -75,6 +82,7 @@ export function useBridgeGame() {
     hintLoading,
     apiExec,
     bridgeConfig,
+    ...resetConfigArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

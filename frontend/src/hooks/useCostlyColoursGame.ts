@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type CostlyColoursConfigInput, costlycoloursApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const COSTLYCOLOURS_RESET_LEADING = ['reset'] as const;
 
 /** Default Costly Colours configuration. */
 export const DEFAULT_COSTLYCOLOURS_CONFIG: Required<CostlyColoursConfigInput> = {
@@ -32,14 +35,19 @@ export const COSTLYCOLOURS_TARGET_OPTIONS = [31, 61, 121] as const;
  * take the count past 31 cannot be played.
  */
 export function useCostlyColoursGame() {
-  const { config, handleConfigChange } =
+  const { config, setConfig, handleConfigChange } =
     useGameConfig<Required<CostlyColoursConfigInput>>(DEFAULT_COSTLYCOLOURS_CONFIG);
   const { state, loading, error, exec, retry } = useGameApi(costlycoloursApi.exec);
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof costlycoloursApi.exec>,
+    Required<CostlyColoursConfigInput>
+  >({ leading: COSTLYCOLOURS_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /**
    * Answers the exchange offer.
@@ -79,5 +87,7 @@ export function useCostlyColoursGame() {
     play,
     handleNextDeal,
     reset,
+    resetArgs,
+    onResetArgs,
   };
 }

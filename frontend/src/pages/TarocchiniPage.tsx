@@ -324,10 +324,12 @@ const tarocchiniDefinition: GameDefinition<
   useView: useTarocchiniView,
   tutorial: TAROCCHINI_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 15 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTarocchiniCommand,
     formatResponse: formatTarocchiniState,
     helpText: TAROCCHINI_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanPlayer = state.players.find((p) => p.isHuman);

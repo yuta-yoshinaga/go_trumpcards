@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { jassApi } from '../api/gameApi';
 import type { JassConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const JASS_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Jass (Schieber) game configuration. */
 export const DEFAULT_JASS_CONFIG: JassConfig = {
@@ -23,10 +26,16 @@ export const TARGET_SCORE_OPTIONS = [500, 1000, 1500, 2500] as const;
 
 /** Hook that manages Jass (Schieber) game state and player actions. */
 export function useJassGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: jassApi.exec,
     defaultConfig: DEFAULT_JASS_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof jassApi.exec>, typeof config>({
+    leading: JASS_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleCallTrump = useCallback(
@@ -40,5 +49,5 @@ export function useJassGame() {
     void (exec as unknown as (command: string) => Promise<void>)('schieben');
   }, [exec]);
 
-  return { ...rest, exec, jassConfig: config, handleCallTrump, handleSchieben };
+  return { ...rest, exec, resetArgs, onResetArgs, jassConfig: config, handleCallTrump, handleSchieben };
 }

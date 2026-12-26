@@ -505,10 +505,12 @@ const ginRummyDefinition: GameDefinition<
   useView: useGinRummyView,
   tutorial: GR_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 10 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseGinrummyCommand,
     formatResponse: formatGinrummyState,
     helpText: GINRUMMY_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => ({
@@ -526,10 +528,7 @@ const ginRummyDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.ginRummyConfig.cpuDifficulty,
-      pointLimit: game.ginRummyConfig.pointLimit,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

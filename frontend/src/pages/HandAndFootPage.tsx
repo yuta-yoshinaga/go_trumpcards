@@ -530,10 +530,12 @@ const handAndFootDefinition: GameDefinition<
   useView: useHandAndFootView,
   tutorial: HF_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 3, centerCard: true, trickArea: true, footerHandSize: 11 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseHandAndFootCommand,
     formatResponse: formatHandAndFootState,
     helpText: HANDANDFOOT_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -543,10 +545,7 @@ const handAndFootDefinition: GameDefinition<
     isHumanTurn: view.isHumanTurn,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.handAndFootConfig.cpuDifficulty,
-      pointLimit: game.handAndFootConfig.pointLimit,
-    });
+    void game.gameExec(...game.resetArgs());
   },
   cardNav: ({ game, view }) => ({
     cardCount: view.humanCardCount,

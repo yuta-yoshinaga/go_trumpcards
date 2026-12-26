@@ -417,10 +417,11 @@ const pochDefinition: GameDefinition<PochResponse, PochGame, Parameters<typeof p
   useView: usePochView,
   tutorial: PC_TUTORIAL_STEPS,
   skeleton: { kind: 'tableau', topRow: 3, tableau: 4 },
-  cli: () => ({
+  cli: ({ state }) => ({
     parseCommand: parsePochCommand,
     formatResponse: formatPochState,
     helpText: POCH_HELP,
+    resetArgs: () => ['reset', undefined, { cpuDifficulty: state?.config?.cpuDifficulty ?? 1 }],
   }),
   phase: ({ state, view }) => {
     const ended = state.phase === PochPhase.GAME_END;

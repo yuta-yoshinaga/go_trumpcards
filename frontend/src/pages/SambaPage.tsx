@@ -739,7 +739,9 @@ const sambaDefinition: GameDefinition<SambaResponse, SambaGame, Parameters<typeo
   useView: useSambaView,
   tutorial: SA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 3, centerCard: true, trickArea: true, footerHandSize: 13 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseSambaCommand,
     formatResponse: formatSambaState,
     helpText: SAMBA_HELP,
@@ -751,10 +753,7 @@ const sambaDefinition: GameDefinition<SambaResponse, SambaGame, Parameters<typeo
   }),
   shell: ({ view }) => ({ isHumanTurn: view.isHumanTurn }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.sambaConfig.cpuDifficulty,
-      pointLimit: game.sambaConfig.pointLimit,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

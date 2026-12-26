@@ -610,10 +610,12 @@ const batakDefinition: GameDefinition<BatakResponse, BatakGame, Parameters<typeo
   useView: useBatakView,
   tutorial: BATAK_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBatakCommand,
     formatResponse: formatBatakState,
     helpText: BATAK_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -629,10 +631,7 @@ const batakDefinition: GameDefinition<BatakResponse, BatakGame, Parameters<typeo
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.batakConfig.cpuDifficulty,
-      maxRounds: game.batakConfig.maxRounds,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

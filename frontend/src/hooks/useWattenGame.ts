@@ -3,6 +3,7 @@ import { type WattenConfigInput, wattenApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Watten (ヴァッテン) game configuration. */
 export const DEFAULT_WATTEN_CONFIG: Required<WattenConfigInput> = {
@@ -10,6 +11,7 @@ export const DEFAULT_WATTEN_CONFIG: Required<WattenConfigInput> = {
   targetScore: 15,
   maxRaises: 4,
 };
+const RESET_LEADING_ARGS = ['reset', undefined, undefined, undefined, undefined] as const;
 
 /** CPU difficulty level options for Watten. */
 export const CPU_DIFFICULTY_OPTIONS = [
@@ -32,7 +34,10 @@ export const TARGET_SCORE_OPTIONS = [11, 15, 21] as const;
  */
 export function useWattenGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<WattenConfigInput>>(DEFAULT_WATTEN_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<WattenConfigInput>>(DEFAULT_WATTEN_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof wattenApi.exec>, Required<WattenConfigInput>>(
+    { leading: RESET_LEADING_ARGS, config, setConfig },
+  );
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -42,8 +47,8 @@ export function useWattenGame() {
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, undefined, undefined, undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares the Schlag rank + critical (trump) suit (dealer only, Declare phase). */
   const handleDeclare = useCallback(
@@ -89,6 +94,8 @@ export function useWattenGame() {
     exec,
     retry,
     wattenConfig: config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     selectedCardIndices,
     toggleCard,

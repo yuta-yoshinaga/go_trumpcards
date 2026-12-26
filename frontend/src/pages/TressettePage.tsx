@@ -457,8 +457,10 @@ const tressetteDefinition: GameDefinition<
   useView: useTressetteView,
   tutorial: TR_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTressetteCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatTressetteState,
     helpText: TRESSETTE_HELP,
   }),
@@ -470,10 +472,7 @@ const tressetteDefinition: GameDefinition<
     isHumanTurn: state.phase === TressettePhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.tressetteConfig.cpuDifficulty,
-      targetPoints: game.tressetteConfig.targetPoints,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

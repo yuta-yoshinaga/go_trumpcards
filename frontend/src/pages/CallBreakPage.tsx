@@ -512,8 +512,10 @@ const callBreakDefinition: GameDefinition<
   useView: useCallBreakView,
   tutorial: CB_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseCallBreakCommand,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     formatResponse: formatCallBreakState,
     helpText: CALLBREAK_HELP,
   }),
@@ -531,10 +533,7 @@ const callBreakDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, undefined, {
-      cpuDifficulty: game.callBreakConfig.cpuDifficulty,
-      maxRounds: game.callBreakConfig.maxRounds,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

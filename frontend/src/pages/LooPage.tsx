@@ -407,10 +407,12 @@ const looDefinition: GameDefinition<LooResponse, LooGame, Parameters<typeof looA
   useView: useLooView,
   tutorial: LOO_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseLooCommand,
     formatResponse: formatLooState,
     helpText: LOO_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],

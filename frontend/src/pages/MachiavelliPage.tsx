@@ -677,7 +677,9 @@ const machiavelliDefinition: GameDefinition<
   useView: useMachiavelliView,
   tutorial: MV_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 13 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseMachiavelliCommand,
     formatResponse: formatMachiavelliState,
     helpText: MACHIAVELLI_HELP,
@@ -689,10 +691,7 @@ const machiavelliDefinition: GameDefinition<
   }),
   shell: ({ state }) => ({ isHumanTurn: isHumanTurnOf(state) }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      playerCount: game.machiavelliConfig.playerCount,
-      targetRounds: game.machiavelliConfig.targetRounds,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

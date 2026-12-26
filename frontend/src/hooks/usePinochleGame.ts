@@ -5,6 +5,7 @@ import { describeApiFailure } from '../utils/describeApiFailure';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useIsMounted } from './useIsMounted';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /**
  * Server-computed hint returned by the Pinochle `hint` command. Exactly one of
@@ -25,6 +26,7 @@ export const DEFAULT_PINOCHLE_CONFIG: PinochleConfig = {
   cpuDifficulty: 1,
   pointLimit: 1500,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** CPU difficulty level options for Pinochle. */
 export const CPU_DIFFICULTY_OPTIONS = [
@@ -38,7 +40,16 @@ export const POINT_LIMIT_OPTIONS = [500, 1000, 1500, 2000, 3000] as const;
 
 /** Hook that manages Pinochle game state and player actions. */
 export function usePinochleGame() {
-  const { config: pinochleConfig, handleConfigChange } = useGameConfig<PinochleConfig>(DEFAULT_PINOCHLE_CONFIG);
+  const {
+    config: pinochleConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<PinochleConfig>(DEFAULT_PINOCHLE_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof pinochleApi.exec>, PinochleConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: pinochleConfig,
+    setConfig,
+  });
 
   const [hint, setHint] = useState<PinochleHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -55,8 +66,8 @@ export function usePinochleGame() {
   }, [gameExec]);
 
   const handleReset = useCallback(() => {
-    gameExec('reset', undefined, pinochleConfig);
-  }, [gameExec, pinochleConfig]);
+    gameExec(...resetArgs());
+  }, [gameExec, resetArgs]);
 
   const handleBid = useCallback(
     (amount: number) => {
@@ -129,6 +140,8 @@ export function usePinochleGame() {
     exec: rawExec,
     pinochleConfig,
     handleConfigChange,
+    resetArgs,
+    onResetArgs,
     handleReset,
     handleBid,
     handlePass,

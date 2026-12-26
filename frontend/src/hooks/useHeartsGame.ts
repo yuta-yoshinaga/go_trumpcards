@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { heartsApi } from '../api/gameApi';
 import type { HeartsConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const HEARTS_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Hearts game configuration. */
 export const DEFAULT_HEARTS_CONFIG: HeartsConfig = {
@@ -22,15 +25,21 @@ export const POINT_LIMIT_OPTIONS = [50, 100, 150, 200] as const;
 
 /** Hook that manages Hearts game state and player actions. */
 export function useHeartsGame() {
-  const { exec, selectedCardIndices, config, ...rest } = useTrickGameBase({
+  const { exec, selectedCardIndices, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: heartsApi.exec,
     defaultConfig: DEFAULT_HEARTS_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof heartsApi.exec>, typeof config>({
+    leading: HEARTS_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handlePass = useCallback(() => {
     exec('pass', selectedCardIndices);
   }, [exec, selectedCardIndices]);
 
-  return { ...rest, exec, heartsConfig: config, selectedCardIndices, handlePass };
+  return { ...rest, exec, resetArgs, onResetArgs, heartsConfig: config, selectedCardIndices, handlePass };
 }

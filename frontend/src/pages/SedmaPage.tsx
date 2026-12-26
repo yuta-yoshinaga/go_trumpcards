@@ -334,10 +334,12 @@ const sedmaDefinition: GameDefinition<SedmaResponse, SedmaGame, Parameters<typeo
   useView: useSedmaView,
   tutorial: SEDMA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSedmaCommand,
     formatResponse: formatSedmaState,
     helpText: SEDMA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === SedmaPhase.GAME_END || state.gameEndFlag;

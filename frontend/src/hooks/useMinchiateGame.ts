@@ -4,6 +4,9 @@ import { MINCHIATE_SURPLUS } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const MINCHIATE_RESET_LEADING = ['reset'] as const;
 
 /** Default Minchiate game configuration. */
 export const DEFAULT_MINCHIATE_CONFIG: Required<MinchiateConfigInput> = {
@@ -37,7 +40,8 @@ export const TARGET_ROUNDS_OPTIONS = [4, 8, 12] as const;
  */
 export function useMinchiateGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<MinchiateConfigInput>>(DEFAULT_MINCHIATE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<MinchiateConfigInput>>(DEFAULT_MINCHIATE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -45,10 +49,19 @@ export function useMinchiateGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(minchiateApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof minchiateApi.exec>,
+    Required<MinchiateConfigInput>
+  >({
+    leading: MINCHIATE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Buries the selected surplus cards. Requires exactly MINCHIATE_SURPLUS. */
   const handleScarto = useCallback(() => {
@@ -95,6 +108,8 @@ export function useMinchiateGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleScarto,
     handlePlay,
     handleNextTrick,

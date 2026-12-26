@@ -5,6 +5,7 @@ import { describeApiFailure } from '../utils/describeApiFailure';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useIsMounted } from './useIsMounted';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /**
  * Server-computed hint returned by the Binokel `hint` command. Exactly one of
@@ -25,6 +26,7 @@ export const DEFAULT_BINOKEL_CONFIG: BinokelConfig = {
   cpuDifficulty: 1,
   pointLimit: 1500,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** CPU difficulty level options for Binokel. */
 export const CPU_DIFFICULTY_OPTIONS = [
@@ -38,7 +40,12 @@ export const POINT_LIMIT_OPTIONS = [500, 1000, 1500, 2000, 3000] as const;
 
 /** Hook that manages Binokel game state and player actions. */
 export function useBinokelGame() {
-  const { config: binokelConfig, handleConfigChange } = useGameConfig<BinokelConfig>(DEFAULT_BINOKEL_CONFIG);
+  const { config: binokelConfig, setConfig, handleConfigChange } = useGameConfig<BinokelConfig>(DEFAULT_BINOKEL_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof binokelApi.exec>, BinokelConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: binokelConfig,
+    setConfig,
+  });
 
   const [hint, setHint] = useState<BinokelHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -55,8 +62,8 @@ export function useBinokelGame() {
   }, [gameExec]);
 
   const handleReset = useCallback(() => {
-    gameExec('reset', undefined, binokelConfig);
-  }, [gameExec, binokelConfig]);
+    gameExec(...resetArgs());
+  }, [gameExec, resetArgs]);
 
   const handleBid = useCallback(
     (amount: number) => {
@@ -136,6 +143,8 @@ export function useBinokelGame() {
     exec: rawExec,
     binokelConfig,
     handleConfigChange,
+    resetArgs,
+    onResetArgs,
     handleReset,
     handleBid,
     handlePass,

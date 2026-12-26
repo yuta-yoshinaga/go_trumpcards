@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react';
 import { type DilotiConfigInput, dilotiApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const DILOTI_RESET_LEADING = ['reset'] as const;
 
 /** Default Diloti configuration. */
 export const DEFAULT_DILOTI_CONFIG: Required<DilotiConfigInput> = {
@@ -30,7 +33,7 @@ export const DILOTI_TARGET_OPTIONS = [21, 41, 61, 101] as const;
  */
 export function useDilotiGame() {
   const [selectedHandIdx, setSelectedHandIdx] = useState<number | null>(null);
-  const { config, handleConfigChange } = useGameConfig<Required<DilotiConfigInput>>(DEFAULT_DILOTI_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<DilotiConfigInput>>(DEFAULT_DILOTI_CONFIG);
 
   const onSuccess = useCallback(() => {
     setSelectedHandIdx(null);
@@ -38,10 +41,14 @@ export function useDilotiGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(dilotiApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof dilotiApi.exec>, Required<DilotiConfigInput>>(
+    { leading: DILOTI_RESET_LEADING, config, setConfig, wrap: true },
+  );
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Selects (or deselects) a hand card. */
   const selectHand = useCallback((idx: number) => {
@@ -102,5 +109,7 @@ export function useDilotiGame() {
     trail,
     handleNextRound,
     reset,
+    resetArgs,
+    onResetArgs,
   };
 }

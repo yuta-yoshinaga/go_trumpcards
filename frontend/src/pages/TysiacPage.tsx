@@ -433,10 +433,12 @@ const tysiacDefinition: GameDefinition<TysiacResponse, TysiacGame, Parameters<ty
   useView: useTysiacView,
   tutorial: TYSIAC_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 7 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseTysiacCommand,
     formatResponse: formatTysiacState,
     helpText: TYSIAC_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === TysiacPhase.GAME_END || state.gameEndFlag;

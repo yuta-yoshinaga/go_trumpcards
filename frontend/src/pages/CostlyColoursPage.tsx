@@ -374,7 +374,9 @@ const costlyColoursDefinition: GameDefinition<
   useView: useCostlyColoursView,
   tutorial: COSTLYCOLOURS_TUTORIAL_STEPS,
   skeleton: { kind: 'casino-table', sections: [1], footerStyle: 'hand', footerHandSize: 3 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCostlyColoursCommand,
     formatResponse: formatCostlyColoursState,
     helpText: COSTLYCOLOURS_HELP,

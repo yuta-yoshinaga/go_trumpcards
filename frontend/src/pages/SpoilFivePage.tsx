@@ -363,10 +363,12 @@ const spoilFiveDefinition: GameDefinition<
   useView: useSpoilFiveView,
   tutorial: SPOIL_FIVE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseSpoilFiveCommand,
     formatResponse: formatSpoilFiveState,
     helpText: SPOIL_FIVE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === SpoilFivePhase.GAME_END || state.gameEndFlag;

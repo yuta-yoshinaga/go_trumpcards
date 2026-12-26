@@ -117,6 +117,22 @@ beforeEach(() => {
 });
 
 describe('MachiavelliPage', () => {
+  it('preserves GUI settings on CLI reset', async () => {
+    renderWithProviders(<MachiavelliPage />);
+    try {
+      fireEvent.click(await screen.findByText('設定'));
+      fireEvent.change(screen.getByLabelText('プレイヤー数'), { target: { value: '3' } });
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+      fireEvent.change(prompt, { target: { value: 'reset' } });
+      fireEvent.keyDown(prompt, { key: 'Enter' });
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { playerCount: 3, targetRounds: 3 }),
+      );
+    } finally {
+      localStorage.removeItem('cli-mode-machiavelli');
+    }
+  });
   it('uses CardFan and wrapping meld groups on large desktop', async () => {
     mockUseBreakpoint.mockReturnValue('largeDesktop');
     mockExec.mockResolvedValue({ ...turnState, table: [tableMeld, tableMeld] });

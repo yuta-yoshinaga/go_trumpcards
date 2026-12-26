@@ -4,6 +4,7 @@ import type { BurracoConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Burraco game configuration. */
 export const DEFAULT_CANASTA_CONFIG: BurracoConfig = {
@@ -20,11 +21,17 @@ export const CPU_DIFFICULTY_OPTIONS = [
 
 /** Available point limit options for Burraco. */
 export const POINT_LIMIT_OPTIONS = [3000, 5000, 7500, 10000] as const;
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Hook that manages Burraco game state and player actions. */
 export function useBurracoGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: burracoConfig, handleConfigChange } = useGameConfig<BurracoConfig>(DEFAULT_CANASTA_CONFIG);
+  const { config: burracoConfig, setConfig, handleConfigChange } = useGameConfig<BurracoConfig>(DEFAULT_CANASTA_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof burracoApi.exec>, BurracoConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: burracoConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -74,6 +81,7 @@ export function useBurracoGame() {
     error,
     gameExec,
     burracoConfig,
+    ...resetConfigArgs,
     handleConfigChange,
     selectedCardIndices,
     toggleCard,

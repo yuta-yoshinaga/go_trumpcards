@@ -26,6 +26,13 @@ beforeEach(() => {
 });
 
 describe('useTressetteGame', () => {
+  it('exposes reset arguments from the current config', async () => {
+    const { result } = renderHook(() => useTressetteGame(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+
+    expect(result.current.resetArgs()).toEqual(['reset', undefined, undefined, result.current.tressetteConfig]);
+  });
+
   it('calls reset on mount with default config', async () => {
     renderHook(() => useTressetteGame(), { wrapper: createWrapper() });
     await waitFor(() =>

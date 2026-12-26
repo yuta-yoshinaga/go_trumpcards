@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { twoTenJackApi } from '../api/gameApi';
 import type { TwoTenJackConfig } from '../types/card';
+import { useResetConfigArgs } from './useResetConfigArgs';
 import { useTrickGameBase } from './useTrickGameBase';
+
+const TWOTENJACK_RESET_LEADING = ['reset', undefined, undefined] as const;
 
 /** Default Two Ten Jack game configuration. */
 export const DEFAULT_TWOTENJACK_CONFIG: TwoTenJackConfig = {
@@ -27,11 +30,18 @@ export function useTwoTenJackGame() {
   const {
     exec: dispatch,
     config,
+    setConfig,
     ...rest
   } = useTrickGameBase({
     apiFn: twoTenJackApi.exec,
     defaultConfig: DEFAULT_TWOTENJACK_CONFIG,
     getHint: (state) => state.hint ?? null,
+  });
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof twoTenJackApi.exec>, typeof config>({
+    leading: TWOTENJACK_RESET_LEADING,
+    config,
+    setConfig,
   });
 
   const handleDeclare = useCallback(
@@ -41,5 +51,5 @@ export function useTwoTenJackGame() {
     [dispatch],
   );
 
-  return { ...rest, exec: dispatch, twoTenJackConfig: config, handleDeclare };
+  return { ...rest, exec: dispatch, resetArgs, onResetArgs, twoTenJackConfig: config, handleDeclare };
 }

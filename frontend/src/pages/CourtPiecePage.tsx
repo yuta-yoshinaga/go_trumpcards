@@ -381,7 +381,9 @@ const def: GameDefinition<CourtPieceResponse, CourtPieceGame, Parameters<typeof 
   useView: useCourtPieceView,
   tutorial: COURT_PIECE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 13 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCourtPieceCommand,
     formatResponse: formatCourtPieceState,
     helpText: COURT_PIECE_HELP,
