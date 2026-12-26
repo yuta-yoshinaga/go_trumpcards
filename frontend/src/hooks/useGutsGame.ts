@@ -3,6 +3,7 @@ import { type GutsConfigInput, gutsApi } from '../api/gameApi';
 import { GutsDeclaration } from '../types/phases';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Guts game configuration. */
 export const DEFAULT_GUTS_CONFIG: Required<GutsConfigInput> = {
@@ -11,6 +12,7 @@ export const DEFAULT_GUTS_CONFIG: Required<GutsConfigInput> = {
   startingChips: 200,
   targetRounds: 10,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Available player-count options for Guts. */
 export const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7] as const;
@@ -34,14 +36,19 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * starting chips, target rounds) is only accepted on `reset`.
  */
 export function useGutsGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<GutsConfigInput>>(DEFAULT_GUTS_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<GutsConfigInput>>(DEFAULT_GUTS_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof gutsApi.exec>, Required<GutsConfigInput>>({
+    leading: RESET_LEADING_ARGS,
+    config,
+    setConfig,
+  });
 
   const { state, loading, error, exec, retry } = useGameApi(gutsApi.exec);
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares In (stay) — the human keeps their hand and vies for the pot. */
   const handleIn = useCallback(() => {
@@ -65,6 +72,8 @@ export function useGutsGame() {
     exec,
     retry,
     gutsConfig: config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     reset,
     handleIn,

@@ -586,10 +586,12 @@ const wattenDefinition: GameDefinition<WattenResponse, WattenGame, Parameters<ty
   useView: useWattenView,
   tutorial: WATTEN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseWattenCommand,
     formatResponse: formatWattenState,
     helpText: WATTEN_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === WattenPhase.GAME_END || state.gameEndFlag;
@@ -610,7 +612,7 @@ const wattenDefinition: GameDefinition<WattenResponse, WattenGame, Parameters<ty
     };
   },
   reset: ({ game }) => {
-    game.reset();
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

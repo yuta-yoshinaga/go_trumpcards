@@ -5,6 +5,7 @@ import { MemoryPhase } from '../types/phases';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useLocalStorageNumber } from './useLocalStorageToggle';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Pair-count options, from a quick board to the full deck (ADR-0035). */
 export const PAIR_COUNT_OPTIONS = [6, 10, 15, 20, 26] as const;
@@ -36,6 +37,7 @@ export const DEFAULT_MEMORY_CONFIG: MemoryConfig = {
   cpuDifficulty: 1,
   pairCount: FULL_DECK_PAIRS,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** CPU difficulty level options for Memory. */
 export const CPU_DIFFICULTY_OPTIONS = [
@@ -64,7 +66,12 @@ export function useMemoryGame() {
   // 40-card board, and the plain Reset button then re-dealt 52 — silently undoing
   // ADR-0035 on the very screen it exists for.
   const initialConfigRef = useRef<MemoryConfig>({ ...DEFAULT_MEMORY_CONFIG, pairCount: initialPairCount() });
-  const { config: memoryConfig, handleConfigChange } = useGameConfig<MemoryConfig>(initialConfigRef.current);
+  const { config: memoryConfig, setConfig, handleConfigChange } = useGameConfig<MemoryConfig>(initialConfigRef.current);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof memoryApi.exec>, MemoryConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: memoryConfig,
+    setConfig,
+  });
   const [autoNextDelayMs, setAutoNextDelayMs] = useLocalStorageNumber(
     AUTO_NEXT_DELAY_STORAGE_KEY,
     DEFAULT_AUTO_NEXT_DELAY_MS,
@@ -112,6 +119,8 @@ export function useMemoryGame() {
     error,
     exec: runApi,
     memoryConfig,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     autoNextDelayMs,
     setAutoNextDelayMs,

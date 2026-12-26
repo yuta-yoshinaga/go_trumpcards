@@ -457,10 +457,12 @@ const michiganDefinition: GameDefinition<
   useView: useMichiganView,
   tutorial: MICHIGAN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseMichiganCommand,
     formatResponse: formatMichiganState,
     helpText: MICHIGAN_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanWonMatch = state.matchWinnerIdx >= 0 && (state.players[state.matchWinnerIdx]?.isHuman ?? false);
@@ -474,7 +476,7 @@ const michiganDefinition: GameDefinition<
     isHumanTurn: state.isHumanTurn && state.phase !== MichiganPhase.RESULT && !state.gameEndFlag,
   }),
   reset: ({ game }) => {
-    game.reset();
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

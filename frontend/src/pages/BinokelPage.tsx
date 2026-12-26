@@ -743,10 +743,12 @@ const binokelDefinition: GameDefinition<
   useView: useBinokelView,
   tutorial: BN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 15 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBinokelCommand,
     formatResponse: formatBinokelState,
     helpText: BINOKEL_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],

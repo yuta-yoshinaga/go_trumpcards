@@ -581,10 +581,12 @@ const pinochleDefinition: GameDefinition<
   useView: usePinochleView,
   tutorial: PN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 12 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parsePinochleCommand,
     formatResponse: formatPinochleState,
     helpText: PINOCHLE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isGameEnd = state.phase === PinochlePhase.GAME_END || state.gameEndFlag;

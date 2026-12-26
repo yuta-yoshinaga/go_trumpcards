@@ -118,10 +118,24 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.removeItem('cli-mode-ninetynine');
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1024 });
 });
 
 describe('NinetyNinePage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<NinetyNinePage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('targetScore') as HTMLSelectElement, { target: { value: '150' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, { cpuDifficulty: 1, targetScore: 150 }),
+    );
+  });
   it('keeps status labels intact and wraps between items', async () => {
     renderWithProviders(<NinetyNinePage />);
     const row = await screen.findByTestId('nn-status-row');

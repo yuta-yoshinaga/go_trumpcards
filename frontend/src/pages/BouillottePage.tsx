@@ -350,10 +350,12 @@ const bouillotteDefinition: GameDefinition<
   useView: useBouillotteView,
   tutorial: BOUILLOTTE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 3 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBouillotteCommand,
     formatResponse: formatBouillotteState,
     helpText: BOUILLOTTE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const isResultPhase = state.phase === BouillottePhase.RESULT;
@@ -368,7 +370,7 @@ const bouillotteDefinition: GameDefinition<
     isHumanTurn: state.phase === BouillottePhase.BETTING && state.isHumanTurn && !state.gameEndFlag,
   }),
   reset: ({ game }) => {
-    game.reset();
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

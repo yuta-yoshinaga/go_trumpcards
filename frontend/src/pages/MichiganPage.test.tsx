@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { michiganApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeMichiganState } from '../test/stateFactories';
@@ -12,6 +12,7 @@ vi.mock('../api/gameApi', () => ({
 }));
 
 const mockExec = vi.mocked(michiganApi.exec);
+afterEach(() => localStorage.removeItem('cli-mode-michigan'));
 
 const betState = makeMichiganState({ phase: 0, isHumanTurn: true, humanBetPlaced: false });
 const cpuTurnState = makeMichiganState({ phase: 1, isHumanTurn: false, humanBetPlaced: true });
@@ -65,6 +66,44 @@ beforeEach(() => {
 });
 
 describe('MichiganPage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<MichiganPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('playerCount') as HTMLSelectElement, { target: { value: '6' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, {
+        playerCount: 6,
+        ante: 8,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+  });
+  it('merges a CLI setting change with the other config and reflects it in the panel', async () => {
+    renderWithProviders(<MichiganPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    mockExec.mockClear();
+    mockExec.mockResolvedValueOnce(betState);
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'sp 6' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, {
+        playerCount: 6,
+        ante: 8,
+        startingChips: 200,
+        targetRounds: 10,
+      }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /GUI/i }));
+    expect(await screen.findByDisplayValue('6')).toBeInTheDocument();
+  });
   it('lays out bet counters in a two-column mobile grid', async () => {
     renderWithProviders(<MichiganPage />);
     const grid = await screen.findByTestId('michigan-bet-grid');

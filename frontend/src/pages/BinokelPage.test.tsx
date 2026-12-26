@@ -197,6 +197,19 @@ afterEach(() => {
 });
 
 describe('BinokelPage', () => {
+  it('sends the configured GUI reset arguments from CLI', async () => {
+    renderWithProviders(<BinokelPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(document.getElementById('cpuDifficulty') as HTMLSelectElement, { target: { value: '2' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox');
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuDifficulty: 2, pointLimit: 1500 }),
+    );
+  });
   it('lets the CPU accordion span the two remaining desktop player columns', async () => {
     renderWithProviders(<BinokelPage />);
     const cpuAccordion = await screen.findByTestId('cpu-accordion');

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { type BouillotteConfigInput, bouillotteApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Bouillotte game configuration. */
 export const DEFAULT_BOUILLOTTE_CONFIG: Required<BouillotteConfigInput> = {
@@ -10,6 +11,7 @@ export const DEFAULT_BOUILLOTTE_CONFIG: Required<BouillotteConfigInput> = {
   startingChips: 200,
   targetRounds: 10,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Available player-count options for Bouillotte. */
 export const PLAYER_COUNT_OPTIONS = [3, 4] as const;
@@ -34,14 +36,19 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * on `reset`.
  */
 export function useBouillotteGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<BouillotteConfigInput>>(DEFAULT_BOUILLOTTE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<BouillotteConfigInput>>(DEFAULT_BOUILLOTTE_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof bouillotteApi.exec>,
+    Required<BouillotteConfigInput>
+  >({ leading: RESET_LEADING_ARGS, config, setConfig });
 
   const { state, loading, error, exec, retry } = useGameApi(bouillotteApi.exec);
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Calls — the human matches the current bet and stays in the round. */
   const handleCall = useCallback(() => {
@@ -70,6 +77,8 @@ export function useBouillotteGame() {
     exec,
     retry,
     bouillotteConfig: config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     reset,
     handleCall,

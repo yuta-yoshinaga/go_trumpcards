@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { type PrimeroConfigInput, primeroApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Primero game configuration. */
 export const DEFAULT_PRIMERO_CONFIG: Required<PrimeroConfigInput> = {
@@ -10,6 +11,7 @@ export const DEFAULT_PRIMERO_CONFIG: Required<PrimeroConfigInput> = {
   startingChips: 200,
   targetRounds: 10,
 };
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Available player-count options for Primero. */
 export const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6] as const;
@@ -34,14 +36,18 @@ export const TARGET_ROUNDS_OPTIONS = [5, 10, 20] as const;
  * `reset`.
  */
 export function usePrimeroGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<PrimeroConfigInput>>(DEFAULT_PRIMERO_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<PrimeroConfigInput>>(DEFAULT_PRIMERO_CONFIG);
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof primeroApi.exec>,
+    Required<PrimeroConfigInput>
+  >({ leading: RESET_LEADING_ARGS, config, setConfig });
 
   const { state, loading, error, exec, retry } = useGameApi(primeroApi.exec);
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', undefined, config);
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Calls — the human matches the current bet and stays in the round. */
   const handleCall = useCallback(() => {
@@ -70,6 +76,8 @@ export function usePrimeroGame() {
     exec,
     retry,
     primeroConfig: config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     reset,
     handleCall,
