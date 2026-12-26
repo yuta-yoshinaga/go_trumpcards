@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, blackjackApi, doubleexposureApi, spanish21Api } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -168,7 +168,38 @@ beforeEach(() => {
   mockDoubleExposureExec.mockResolvedValue(betPhaseState);
 });
 
+afterEach(() => {
+  localStorage.removeItem('cli-mode-blackjack');
+});
+
 describe('BlackJackPage', () => {
+  it('shows table settings in CLI during betting and sends deck changes through the shared command', async () => {
+    localStorage.setItem('cli-mode-blackjack', 'true');
+    mockExec.mockResolvedValueOnce(betPhaseState);
+    renderWithProviders(<BlackJackPage />);
+    const settings = await screen.findByText('設定');
+    fireEvent.click(settings);
+    await waitFor(() => expect(screen.getByLabelText('デッキ数:')).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('デッキ数:'), { target: { value: '4' } });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('setdeckcount', 4));
+  });
+
+  it('hides table settings in CLI during the action phase', async () => {
+    localStorage.setItem('cli-mode-blackjack', 'true');
+    mockExec.mockResolvedValueOnce(actionPhaseState);
+    renderWithProviders(<BlackJackPage />);
+    await screen.findByText('アクション');
+    expect(screen.queryByText('設定')).not.toBeInTheDocument();
+  });
+
+  it('hides table settings in CLI when the player has no chips to bet', async () => {
+    localStorage.setItem('cli-mode-blackjack', 'true');
+    mockExec.mockResolvedValueOnce({ ...betPhaseState, player: { chips: 0 } });
+    renderWithProviders(<BlackJackPage />);
+    await screen.findByText('ベット');
+    expect(screen.queryByText('設定')).not.toBeInTheDocument();
+  });
+
   it('shows settled per-hand result and net change only in the end phase', async () => {
     mockExec.mockResolvedValueOnce(actionPhaseState);
     const { unmount } = renderWithProviders(<BlackJackPage />);
