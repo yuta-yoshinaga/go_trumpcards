@@ -298,6 +298,17 @@ function BakersGamePageContent() {
     selectedSource.cell === cell &&
     selectedSource.cardIndex === cardIndex;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.bakersgame')}
@@ -329,7 +340,10 @@ function BakersGamePageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -673,14 +687,7 @@ function BakersGamePageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.bakersgame.footer} px-4 py-2.5`}>
             <ErrorAlert message={error ?? hintError} onRetry={retry} />

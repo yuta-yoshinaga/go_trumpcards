@@ -216,6 +216,27 @@ function BrusquembillePageContent() {
 
   const phaseName = isGameEnd ? t('phase.gameEnd') : isTrickEnd ? t('phase.trickEnd') : t('phase.play');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'playerCnt',
+              label: t('settings.playerCount'),
+              value: playerCnt,
+              options: BRUSQUEMBILLE_SEAT_OPTIONS.map((n) => ({ value: n, label: String(n) })),
+              onSelect: handlePlayerCountChange,
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   if (cliEnabled) {
     return (
       <GamePageShell
@@ -233,6 +254,7 @@ function BrusquembillePageContent() {
         headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
       >
         <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        {settingsPanel}
       </GamePageShell>
     );
   }
@@ -433,24 +455,7 @@ function BrusquembillePageContent() {
        */}
       {!serverHint && <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />}
 
-      <SettingsPanel
-        title={tc('settings.title')}
-        groups={[
-          {
-            items: [
-              {
-                type: 'select',
-                id: 'playerCnt',
-                label: t('settings.playerCount'),
-                value: playerCnt,
-                options: BRUSQUEMBILLE_SEAT_OPTIONS.map((n) => ({ value: n, label: String(n) })),
-                onSelect: handlePlayerCountChange,
-              },
-              hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-            ],
-          },
-        ]}
-      />
+      {settingsPanel}
 
       <ActionLogSection
         isEndPhase={isGameEnd}

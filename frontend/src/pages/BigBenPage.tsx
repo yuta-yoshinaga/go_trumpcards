@@ -280,6 +280,13 @@ function BigBenPageContent() {
     );
   };
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.bigben')}
@@ -307,13 +314,16 @@ function BigBenPageContent() {
         </>
       }
     >
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
       <span id={selectSourceHintId} className="sr-only">
         {tc('label.selectSourceFirst')}
       </span>
 
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* 12 x 80 + 11 x 4 = 1004px; keep enough content width for the clock row. */}
@@ -439,10 +449,7 @@ function BigBenPageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.bigben.footer} px-4 py-2.5`}>
             <ErrorAlert message={error ?? hintError} onRetry={retry} />

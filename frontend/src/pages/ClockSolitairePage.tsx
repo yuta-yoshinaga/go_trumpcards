@@ -327,6 +327,33 @@ function ClockSolitairePageContent() {
     return parts.filter(Boolean).join(' ');
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'autoPlaySpeed',
+              testId: 'autoplay-speed-select',
+              label: t('settings.speed'),
+              tooltip: t('settings.speedHelp'),
+              value: autoPlaySpeed,
+              options: [
+                { value: 'slow', label: t('settings.speedSlow') },
+                { value: 'normal', label: t('settings.speedNormal') },
+                { value: 'fast', label: t('settings.speedFast') },
+              ],
+              onSelect: handleSelectSpeed,
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.clocksolitaire')}
@@ -357,7 +384,10 @@ function ClockSolitairePageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -550,30 +580,7 @@ function ClockSolitairePageContent() {
           {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'autoPlaySpeed',
-                    testId: 'autoplay-speed-select',
-                    label: t('settings.speed'),
-                    tooltip: t('settings.speedHelp'),
-                    value: autoPlaySpeed,
-                    options: [
-                      { value: 'slow', label: t('settings.speedSlow') },
-                      { value: 'normal', label: t('settings.speedNormal') },
-                      { value: 'fast', label: t('settings.speedFast') },
-                    ],
-                    onSelect: handleSelectSpeed,
-                  },
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${theme.footer} px-4 py-2.5`}>
             <div className="flex flex-wrap items-center gap-2">

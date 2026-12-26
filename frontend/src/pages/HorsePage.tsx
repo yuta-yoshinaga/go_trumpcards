@@ -205,6 +205,35 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
   const roundKey: string | undefined = roundKeys[state.tablePhase];
   const roundLabel = roundKey ? t(`round.${roundKey}`) : '';
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'seats',
+              label: t('settings.seats'),
+              value: String(seats),
+              options: seatOptions.map((v) => ({ value: String(v), label: String(v) })),
+              onSelect: (v: string) => setSeats(Number.parseInt(v, 10)),
+            },
+            {
+              type: 'select' as const,
+              id: 'handsPerDiscipline',
+              label: t('settings.handsPerDiscipline'),
+              value: String(handsPerDiscipline),
+              options: HANDS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
+              onSelect: (v: string) => setHandsPerDiscipline(Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc(`nav.${gameKey}`)}
@@ -221,7 +250,10 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -351,32 +383,7 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
             />
           </div>
 
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'seats',
-                    label: t('settings.seats'),
-                    value: String(seats),
-                    options: seatOptions.map((v) => ({ value: String(v), label: String(v) })),
-                    onSelect: (v: string) => setSeats(Number.parseInt(v, 10)),
-                  },
-                  {
-                    type: 'select' as const,
-                    id: 'handsPerDiscipline',
-                    label: t('settings.handsPerDiscipline'),
-                    value: String(handsPerDiscipline),
-                    options: HANDS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
-                    onSelect: (v: string) => setHandsPerDiscipline(Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter
             className={`${gameTheme[gameKey].footer} px-4 py-2.5`}

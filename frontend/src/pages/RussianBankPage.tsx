@@ -306,6 +306,13 @@ function RussianBankPageContent() {
     </div>
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.russianbank')}
@@ -322,7 +329,10 @@ function RussianBankPageContent() {
       cancelReset={cancelReset}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-3 lg:px-8" data-tutorial="rb-board">
@@ -434,10 +444,7 @@ function RussianBankPageContent() {
 
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-            />
+            {settingsPanel}
 
             <ActionLogSection
               isEndPhase={isGameEnd}

@@ -218,6 +218,25 @@ function OasisPokerPageContent() {
 
   const exchangePreviewFee = state.anteBet * selectedIndices.length;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox',
+              id: 'oasispoker-hint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.oasispoker')}
@@ -242,7 +261,10 @@ function OasisPokerPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite" data-testid="oasis-exchange-fee-announcement">
@@ -445,22 +467,7 @@ function OasisPokerPageContent() {
           <GameFooter className={`${gameTheme.oasispoker.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox',
-                      id: 'oasispoker-hint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="oasis-bet-controls">
                 <div className="flex flex-col items-center gap-1">

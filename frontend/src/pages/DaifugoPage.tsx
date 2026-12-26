@@ -256,6 +256,17 @@ function DaifugoPageContent() {
     { mode: 2, label: t('sort.number') },
   ] as const;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.daifugo')}
@@ -271,7 +282,10 @@ function DaifugoPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {inversionToast && (
@@ -287,14 +301,7 @@ function DaifugoPageContent() {
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
             <DaifugoSettingsPanel config={configInput} onChange={handleConfigChange} />
             <ReplaySpeedSettingsPanel />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isMobile ? (
               <div className="flex gap-1.5 mb-2 overflow-x-auto py-3">
                 {cpuPlayers.map((player) => (

@@ -118,6 +118,23 @@ beforeEach(() => {
 });
 
 describe('FortyAndEightPage', () => {
+  it('keeps editable settings available in CLI mode without the landscape banner', async () => {
+    const setHintEnabled = vi.fn();
+    vi.mocked(useGameHint).mockReturnValue({ hint: null, hintEnabled: false, setHintEnabled });
+    mockExec.mockResolvedValue(playingState);
+    const { container } = renderWithProviders(<FortyAndEightPage />);
+    await screen.findByTestId('phase-indicator');
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    expect(container.querySelector('details')).toBeInTheDocument();
+    expect(screen.queryByText(/横向き/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    const checkbox = screen.getByRole('checkbox');
+    fireEvent.click(checkbox);
+    expect(setHintEnabled).toHaveBeenCalledWith(true);
+    localStorage.removeItem('cli-mode-fortyandeight');
+  });
+
   it('renders skeleton when no state', () => {
     mockExec.mockReturnValue(new Promise(() => undefined));
     renderWithProviders(<FortyAndEightPage />);

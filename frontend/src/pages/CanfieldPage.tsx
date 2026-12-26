@@ -296,6 +296,26 @@ function CanfieldPageContent() {
   const isHintToFoundation = (col: number) => hint?.toZone === 'foundation' && hint.toCol === col;
   const isHintToTableau = (col: number) => hint?.toZone === 'tableau' && hint.toCol === col;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[
+        {
+          items: [
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+            {
+              type: 'checkbox' as const,
+              id: 'collapseColActions',
+              label: t('collapseColumnActions'),
+              checked: collapseColActions,
+              onToggle: setCollapseColActions,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.canfield')}
@@ -324,26 +344,13 @@ function CanfieldPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                  {
-                    type: 'checkbox' as const,
-                    id: 'collapseColActions',
-                    label: t('collapseColumnActions'),
-                    checked: collapseColActions,
-                    onToggle: setCollapseColActions,
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <LandscapeBanner message={t('landscapeBanner')} />
 

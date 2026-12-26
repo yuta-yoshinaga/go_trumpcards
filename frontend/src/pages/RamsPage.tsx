@@ -159,6 +159,13 @@ function RamsPageContent() {
       : t('result.cpuWin', { idx: String(state.winnerIdx), chips: String(winner?.chips ?? 0) });
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.rams')}
@@ -175,7 +182,10 @@ function RamsPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -287,10 +297,7 @@ function RamsPageContent() {
               </div>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

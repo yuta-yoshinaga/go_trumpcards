@@ -483,6 +483,23 @@ const karnoffelDefinition: GameDefinition<
     };
   },
   settingsPlacement: 'none',
+  cliSettings: ({ game, t }) => [
+    {
+      items: [
+        {
+          type: 'select',
+          id: 'targetHands',
+          label: t('targetHandsLabel'),
+          value: game.targetHands,
+          options: Array.from({ length: 10 }, (_, index) => {
+            const value = index + 1;
+            return { value: String(value), label: String(value) };
+          }),
+          onSelect: (value) => game.setTargetHands(Number(value)),
+        },
+      ],
+    },
+  ],
   contentClassName: `pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`,
   message: ({ state, view }) =>
     !view.isMobile ? (

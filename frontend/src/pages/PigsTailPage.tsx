@@ -195,6 +195,31 @@ function PigsTailPageContent() {
   // flip animation re-fires on every new draw (each draw changes circleCount).
   const drawSig = `${state.circleCount}-${state.centerCount}-${state.lastDrawCard ? `${state.lastDrawCard.design}${state.lastDrawCard.value}` : 'none'}`;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('setup.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'playerCount',
+              label: t('setup.playerCount'),
+              description: playerCount !== state.players.length ? t('setup.playerCountAppliesAfterReset') : undefined,
+              value: playerCount,
+              options: PIGTAIL_PLAYER_COUNT_OPTIONS.map((n) => ({
+                value: n,
+                label: t('setup.playerCountUnit', { count: n }),
+              })),
+              onSelect: (v) => setPlayerCount(Number(v)),
+              testId: 'pigtail-player-count',
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.pigtail')}
@@ -213,32 +238,13 @@ function PigsTailPageContent() {
         {announcement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('setup.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'playerCount',
-                    label: t('setup.playerCount'),
-                    description:
-                      playerCount !== state.players.length ? t('setup.playerCountAppliesAfterReset') : undefined,
-                    value: playerCount,
-                    options: PIGTAIL_PLAYER_COUNT_OPTIONS.map((n) => ({
-                      value: n,
-                      label: t('setup.playerCountUnit', { count: n }),
-                    })),
-                    onSelect: (v) => setPlayerCount(Number(v)),
-                    testId: 'pigtail-player-count',
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           {penaltyFlash > 0 && (
             <div
               aria-hidden="true"

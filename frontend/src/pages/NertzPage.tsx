@@ -412,6 +412,32 @@ function NertzPageContent() {
     );
   }
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'nertzCpuSpeed',
+              testId: 'nertz-cpu-speed-select',
+              label: t('settings.cpuSpeed'),
+              tooltip: t('settings.cpuSpeedHelp'),
+              value: cpuSpeed,
+              options: [
+                { value: 'slow', label: t('settings.speedSlow') },
+                { value: 'normal', label: t('settings.speedNormal') },
+                { value: 'fast', label: t('settings.speedFast') },
+              ],
+              onSelect: handleSelectCpuSpeed,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.nertz')}
@@ -427,7 +453,10 @@ function NertzPageContent() {
       headerExtra={<CliToggle cliEnabled={cliMode.cliEnabled} onToggle={cliMode.toggleCli} />}
     >
       {cliMode.cliEnabled ? (
-        <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-2 py-1 sm:px-3 sm:py-2 space-y-2 sm:space-y-4">
@@ -618,29 +647,7 @@ function NertzPageContent() {
               </CpuAccordion>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select' as const,
-                      id: 'nertzCpuSpeed',
-                      testId: 'nertz-cpu-speed-select',
-                      label: t('settings.cpuSpeed'),
-                      tooltip: t('settings.cpuSpeedHelp'),
-                      value: cpuSpeed,
-                      options: [
-                        { value: 'slow', label: t('settings.speedSlow') },
-                        { value: 'normal', label: t('settings.speedNormal') },
-                        { value: 'fast', label: t('settings.speedFast') },
-                      ],
-                      onSelect: handleSelectCpuSpeed,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
 
             <ActionLogSection
               isEndPhase={isGameEnd || isRoundEnd}

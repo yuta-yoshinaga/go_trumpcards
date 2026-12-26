@@ -63,6 +63,22 @@ const gameOverState: AmericanToadResponse = {
 };
 
 describe('AmericanToadPage', () => {
+  it('shows editable settings in CLI mode without the landscape banner', async () => {
+    localStorage.clear();
+    const setHintEnabled = vi.fn();
+    vi.mocked(useGameHint).mockReturnValue({ hint: null, hintEnabled: false, setHintEnabled });
+    mockExec.mockResolvedValue(playingState);
+    renderWithProviders(<AmericanToadPage />);
+    await screen.findByTestId('phase-indicator');
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    expect(screen.queryByText(/横向き/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(setHintEnabled).toHaveBeenCalledWith(true);
+    localStorage.removeItem('cli-mode-americantoad');
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useGameHint).mockReturnValue({ hint: null, hintEnabled: false, setHintEnabled: vi.fn() });

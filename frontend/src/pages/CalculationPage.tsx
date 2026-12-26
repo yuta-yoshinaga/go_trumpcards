@@ -362,6 +362,17 @@ function CalculationPageContent() {
   const hintStock = requestedHint?.fromZone === 'stock';
   const hintStockToWaste = requestedHint?.fromZone === 'stockToWaste' ? requestedHint.wasteIdx : -1;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.calculation')}
@@ -387,17 +398,13 @@ function CalculationPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
           <LandscapeBanner message={t('landscapeBanner')} />
 
           <div className="flex-1 overflow-y-auto pt-3 px-2 sm:px-4 lg:px-8">

@@ -192,6 +192,8 @@ function LetItRidePageContent() {
         ? t('phase.secondDecision')
         : t('phase.end');
 
+  const settingsPanel = <SettingsPanel title={t('settings.title')} groups={[]} />;
+
   return (
     <GamePageShell
       title={tc('nav.letitride')}
@@ -224,7 +226,10 @@ function LetItRidePageContent() {
         {revealedCardsAnnouncement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -385,7 +390,7 @@ function LetItRidePageContent() {
 
           <GameFooter className={`${gameTheme.letitride.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel title={t('settings.title')} groups={[]} />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="lir-bet-controls">
                 <ChipBetInput

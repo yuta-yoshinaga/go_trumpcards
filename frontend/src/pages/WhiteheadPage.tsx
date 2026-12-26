@@ -284,6 +284,17 @@ function WhiteheadPageContent() {
   // (Waste cards are always face-up and AutoComplete pops them, so no waste check is needed.)
   const autoCompleteReady = state.stockCount === 0 && isTableauAllFaceUp(state.tableau);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.whitehead')}
@@ -326,7 +337,10 @@ function WhiteheadPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -654,14 +668,7 @@ function WhiteheadPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Footer */}
           <GameFooter className={`${gameTheme.whitehead.footer} px-4 py-2.5`}>

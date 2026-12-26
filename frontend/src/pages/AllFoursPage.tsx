@@ -200,6 +200,39 @@ function AllFoursPageContent() {
 
   const phaseName = t(`phase.${PHASE_KEYS[state.phase] ?? 'beg'}`);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: cpuDifficulty,
+              options: [
+                { value: 0, label: t('settings.easy') },
+                { value: 1, label: t('settings.normal') },
+                { value: 2, label: t('settings.hard') },
+              ],
+              onSelect: (v) => handleConfigChange('cpuDifficulty', Number(v)),
+            },
+            {
+              type: 'select',
+              id: 'pointLimit',
+              label: t('settings.pointLimit'),
+              value: pointLimit,
+              options: [5, 7, 9, 11, 15, 21].map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('pointLimit', Number(v)),
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.allfours')}
@@ -216,7 +249,10 @@ function AllFoursPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="overflow-y-auto pt-3 px-4 lg:px-8 flex-1">
@@ -445,36 +481,7 @@ function AllFoursPageContent() {
 
           <GameFooter className={`${gameTheme.allfours.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'cpuDifficulty',
-                      label: t('settings.cpuDifficulty'),
-                      value: cpuDifficulty,
-                      options: [
-                        { value: 0, label: t('settings.easy') },
-                        { value: 1, label: t('settings.normal') },
-                        { value: 2, label: t('settings.hard') },
-                      ],
-                      onSelect: (v) => handleConfigChange('cpuDifficulty', Number(v)),
-                    },
-                    {
-                      type: 'select',
-                      id: 'pointLimit',
-                      label: t('settings.pointLimit'),
-                      value: pointLimit,
-                      options: [5, 7, 9, 11, 15, 21].map((v) => ({ value: v, label: String(v) })),
-                      onSelect: (v) => handleConfigChange('pointLimit', Number(v)),
-                    },
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
 
             {isBegPhase && isHumanBegTurn && (
               <div data-tutorial="af-beg-controls" className="flex flex-wrap gap-2 items-center justify-center pb-2">

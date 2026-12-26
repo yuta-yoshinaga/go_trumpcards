@@ -258,6 +258,37 @@ function DurakPageContent() {
 
   const humanWon = isGameEnd && humanPlayer !== undefined && state.loserIdx >= 0 && state.loserIdx !== humanPlayer.id;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: durakConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(`settings.difficulty${opt.label.charAt(0).toUpperCase()}${opt.label.slice(1)}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'checkbox',
+              id: 'transferEnabled',
+              label: t('settings.transferEnabled'),
+              checked: durakConfig.transferEnabled,
+              onToggle: (checked) => handleConfigToggle('transferEnabled', checked),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.durak')}
@@ -274,38 +305,14 @@ function DurakPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Settings panel */}
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: durakConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((opt) => ({
-                      value: opt.value,
-                      label: t(`settings.difficulty${opt.label.charAt(0).toUpperCase()}${opt.label.slice(1)}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'checkbox',
-                    id: 'transferEnabled',
-                    label: t('settings.transferEnabled'),
-                    checked: durakConfig.transferEnabled,
-                    onToggle: (checked) => handleConfigToggle('transferEnabled', checked),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Scrollable area */}
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>

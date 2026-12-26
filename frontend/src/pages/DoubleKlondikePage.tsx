@@ -285,6 +285,13 @@ function DoubleKlondikePageContent() {
   const wasteDisplay = state.waste.slice(-3);
   const foundationCount = state.foundation.reduce((sum, pile) => sum + pile.length, 0);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.doubleklondike')}
@@ -303,7 +310,10 @@ function DoubleKlondikePageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-2 lg:px-6">
@@ -443,10 +453,7 @@ function DoubleKlondikePageContent() {
             />
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-            />
+            {settingsPanel}
 
             <ActionLogSection
               isEndPhase={isEnd}

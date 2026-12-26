@@ -332,6 +332,63 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'sevencardstudAnte',
+              label: t('settings.ante'),
+              tooltip: t('settings.anteHelp'),
+              value: ante,
+              options: [
+                { value: 1, label: '1' },
+                { value: 2, label: '2' },
+                { value: 5, label: '5' },
+                { value: 10, label: '10' },
+              ],
+              onSelect: (value) => setAnte(Number(value)),
+              testId: 'sevencardstud-ante-select',
+            },
+            {
+              type: 'select' as const,
+              id: 'sevencardstudBettingLimit',
+              label: t('settings.bettingLimit'),
+              tooltip: t('settings.bettingLimitHelp'),
+              value: bettingLimit,
+              options: [
+                { value: 0, label: t('settings.fixedLimit') },
+                { value: 1, label: t('settings.potLimit') },
+                { value: 2, label: t('settings.noLimit') },
+              ],
+              onSelect: (value) => setBettingLimit(Number(value)),
+              testId: 'sevencardstud-betting-limit-select',
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'sevencardstudTournamentMode',
+              label: t('settings.tournamentMode'),
+              tooltip: t('settings.tournamentModeHelp'),
+              checked: tournamentMode,
+              onToggle: setTournamentMode,
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+            {
+              type: 'checkbox' as const,
+              id: 'cpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc(`nav.${gameKey}`)}
@@ -384,7 +441,10 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players */}
@@ -600,60 +660,7 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'sevencardstudAnte',
-                    label: t('settings.ante'),
-                    tooltip: t('settings.anteHelp'),
-                    value: ante,
-                    options: [
-                      { value: 1, label: '1' },
-                      { value: 2, label: '2' },
-                      { value: 5, label: '5' },
-                      { value: 10, label: '10' },
-                    ],
-                    onSelect: (value) => setAnte(Number(value)),
-                    testId: 'sevencardstud-ante-select',
-                  },
-                  {
-                    type: 'select' as const,
-                    id: 'sevencardstudBettingLimit',
-                    label: t('settings.bettingLimit'),
-                    tooltip: t('settings.bettingLimitHelp'),
-                    value: bettingLimit,
-                    options: [
-                      { value: 0, label: t('settings.fixedLimit') },
-                      { value: 1, label: t('settings.potLimit') },
-                      { value: 2, label: t('settings.noLimit') },
-                    ],
-                    onSelect: (value) => setBettingLimit(Number(value)),
-                    testId: 'sevencardstud-betting-limit-select',
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'sevencardstudTournamentMode',
-                    label: t('settings.tournamentMode'),
-                    tooltip: t('settings.tournamentModeHelp'),
-                    checked: tournamentMode,
-                    onToggle: setTournamentMode,
-                  },
-                  hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  {
-                    type: 'checkbox' as const,
-                    id: 'cpuMetaAI',
-                    label: t('settings.cpuMetaAI'),
-                    checked: cpuMetaAI,
-                    onToggle: setCpuMetaAI,
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Sticky footer: player hand + buttons */}
           <GameFooter

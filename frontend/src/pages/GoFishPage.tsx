@@ -200,6 +200,30 @@ function GoFishPageContent() {
   const humanRanks = humanPlayer ? [...new Set(humanPlayer.cards.map((c) => c.value))].sort((a, b) => a - b) : [];
   const humanRankSet = new Set(humanRanks);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('setup.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('setup.cpuDifficulty'),
+              value: goFishConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`setup.${o.label}`),
+              })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.gofish')}
@@ -216,30 +240,13 @@ function GoFishPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={t('setup.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('setup.cpuDifficulty'),
-                    value: goFishConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`setup.${o.label}`),
-                    })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Scrollable area */}
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>

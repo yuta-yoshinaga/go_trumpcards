@@ -178,6 +178,13 @@ function SergeantMajorPageContent() {
     <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.sergeantmajor')}
@@ -197,7 +204,10 @@ function SergeantMajorPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -312,10 +322,7 @@ function SergeantMajorPageContent() {
               </div>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

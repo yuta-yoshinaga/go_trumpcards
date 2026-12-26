@@ -145,6 +145,42 @@ function ShitheadPageContent() {
   const isHumanTurn = state.players[state.currentTurn]?.isHuman === true && !isGameEnd;
   const phaseName = isGameEnd ? t('phase.gameEnd') : t('phase.play');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'shitheadCpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: shitheadConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v) => {
+                handleConfigChange('cpuDifficulty', String(v));
+                handleResetWithConfig({ ...shitheadConfig, cpuDifficulty: Number(v) });
+              },
+            },
+            ...MAGIC_TOGGLES.map((key) => ({
+              type: 'checkbox' as const,
+              id: `shithead-${key}`,
+              label: t(`settings.${key}`),
+              checked: shitheadConfig[key],
+              onToggle: (checked: boolean) => {
+                handleMagicToggle(key, checked);
+                handleResetWithConfig({ ...shitheadConfig, [key]: checked });
+              },
+            })),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.shithead')}
@@ -160,7 +196,10 @@ function ShitheadPageContent() {
       headerExtra={<CliToggle cliEnabled={cliMode.cliEnabled} onToggle={cliMode.toggleCli} />}
     >
       {cliMode.cliEnabled ? (
-        <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-4">
@@ -368,39 +407,7 @@ function ShitheadPageContent() {
           </GameFooter>
           {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
 
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'shitheadCpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: shitheadConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v) => {
-                      handleConfigChange('cpuDifficulty', String(v));
-                      handleResetWithConfig({ ...shitheadConfig, cpuDifficulty: Number(v) });
-                    },
-                  },
-                  ...MAGIC_TOGGLES.map((key) => ({
-                    type: 'checkbox' as const,
-                    id: `shithead-${key}`,
-                    label: t(`settings.${key}`),
-                    checked: shitheadConfig[key],
-                    onToggle: (checked: boolean) => {
-                      handleMagicToggle(key, checked);
-                      handleResetWithConfig({ ...shitheadConfig, [key]: checked });
-                    },
-                  })),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* **フックは設定機構を全部エクスポートしていたのに、ページが一切
               使っておらず常に既定値固定だった。**マジックカードの有無は

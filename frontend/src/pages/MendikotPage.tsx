@@ -165,6 +165,13 @@ function MendikotPageContent() {
     return t('result.tie', params);
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.mendikot')}
@@ -184,7 +191,10 @@ function MendikotPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -398,10 +408,7 @@ function MendikotPageContent() {
             )}
           </GameFooter>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-          />
+          {settingsPanel}
 
           <ActionLogSection
             isEndPhase={isGameEnd}

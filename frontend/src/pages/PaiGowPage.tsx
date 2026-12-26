@@ -228,6 +228,25 @@ function PaiGowPageContent() {
 
   const phaseName = isBetPhase ? t('phase.bet') : isSetHandsPhase ? t('phase.setHands') : t('phase.end');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'checkbox',
+              id: 'paigow-hint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.paigow')}
@@ -251,7 +270,10 @@ function PaiGowPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -420,22 +442,7 @@ function PaiGowPageContent() {
           <GameFooter className={`${gameTheme.paigow.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'checkbox',
-                      id: 'paigow-hint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="pg-bet-controls">
                 <p data-testid="paigow-bet-guidance" className="text-ds-text-muted text-xs text-center">

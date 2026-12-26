@@ -260,6 +260,17 @@ function AgnesPageContent() {
 
   if (!state) return null;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.agnes')}
@@ -305,17 +316,13 @@ function AgnesPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <LandscapeBanner message={t('landscapeBanner')} />
 

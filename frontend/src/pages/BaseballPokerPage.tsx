@@ -170,6 +170,47 @@ function BaseballPokerPageContent() {
     </div>
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'number',
+              id: 'bb-seats',
+              label: t('settings.seats'),
+              value: tableConfig.seats,
+              min: 2,
+              max: 6,
+              onSelect: (v) => setTableConfig({ ...tableConfig, seats: Number(v) }),
+            },
+            {
+              type: 'number',
+              id: 'bb-initial-chips',
+              label: t('settings.initialChips'),
+              value: tableConfig.initialChips,
+              min: 100,
+              max: 100000,
+              step: 100,
+              onSelect: (v) => setTableConfig({ ...tableConfig, initialChips: Number(v) }),
+            },
+            {
+              type: 'number',
+              id: 'bb-ante',
+              label: t('settings.ante'),
+              value: tableConfig.ante,
+              min: 5,
+              max: 100,
+              onSelect: (v) => setTableConfig({ ...tableConfig, ante: Number(v) }),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.baseballpoker')}
@@ -193,7 +234,10 @@ function BaseballPokerPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div data-testid="card-area" className={`overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -302,44 +346,7 @@ function BaseballPokerPageContent() {
 
           <GameFooter className={`${gameTheme.baseballpoker.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'number',
-                      id: 'bb-seats',
-                      label: t('settings.seats'),
-                      value: tableConfig.seats,
-                      min: 2,
-                      max: 6,
-                      onSelect: (v) => setTableConfig({ ...tableConfig, seats: Number(v) }),
-                    },
-                    {
-                      type: 'number',
-                      id: 'bb-initial-chips',
-                      label: t('settings.initialChips'),
-                      value: tableConfig.initialChips,
-                      min: 100,
-                      max: 100000,
-                      step: 100,
-                      onSelect: (v) => setTableConfig({ ...tableConfig, initialChips: Number(v) }),
-                    },
-                    {
-                      type: 'number',
-                      id: 'bb-ante',
-                      label: t('settings.ante'),
-                      value: tableConfig.ante,
-                      min: 5,
-                      max: 100,
-                      onSelect: (v) => setTableConfig({ ...tableConfig, ante: Number(v) }),
-                    },
-                    hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
             <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="bb-actions">

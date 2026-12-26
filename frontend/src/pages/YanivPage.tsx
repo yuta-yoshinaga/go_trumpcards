@@ -204,6 +204,35 @@ function YanivPageContent() {
     <GameMessageBox message={state.message} messageCode={state.messageCode} messageParams={state.messageParams} />
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(cpuDifficulty),
+              options: DIFFICULTY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
+              onSelect: (v: string) => setCpuDifficulty(Number.parseInt(v, 10)),
+            },
+            {
+              type: 'select' as const,
+              id: 'scoreLimit',
+              label: t('settings.scoreLimit'),
+              value: String(scoreLimit),
+              options: SCORE_LIMIT_OPTIONS,
+              onSelect: (v: string) => setScoreLimit(Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.yaniv')}
@@ -220,7 +249,10 @@ function YanivPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -447,32 +479,7 @@ function YanivPageContent() {
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(cpuDifficulty),
-                    options: DIFFICULTY_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
-                    onSelect: (v: string) => setCpuDifficulty(Number.parseInt(v, 10)),
-                  },
-                  {
-                    type: 'select' as const,
-                    id: 'scoreLimit',
-                    label: t('settings.scoreLimit'),
-                    value: String(scoreLimit),
-                    options: SCORE_LIMIT_OPTIONS,
-                    onSelect: (v: string) => setScoreLimit(Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.yaniv.footer} px-4 py-2.5`} message={isMobile ? undefined : messageBox}>
             {discardWarning && (

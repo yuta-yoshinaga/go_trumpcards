@@ -160,6 +160,30 @@ function BhabhiPageContent() {
     return state.bhabhiIdx === 0 ? t('result.you') : t('result.cpu', { name });
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+            {
+              type: 'select',
+              id: 'bh-player-cnt',
+              label: t('settings.playerCnt'),
+              tooltip: t('settings.playerCntHelp'),
+              value: state.config.playerCnt,
+              options: PLAYER_COUNTS.map((n) => ({ value: n, label: String(n) })),
+              onSelect: handlePlayerCnt,
+              disabled: loading,
+              testId: 'bh-player-cnt',
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.bhabhi')}
@@ -176,7 +200,10 @@ function BhabhiPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -379,27 +406,7 @@ function BhabhiPageContent() {
               )}
             </div>
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                    {
-                      type: 'select',
-                      id: 'bh-player-cnt',
-                      label: t('settings.playerCnt'),
-                      tooltip: t('settings.playerCntHelp'),
-                      value: state.config.playerCnt,
-                      options: PLAYER_COUNTS.map((n) => ({ value: n, label: String(n) })),
-                      onSelect: handlePlayerCnt,
-                      disabled: loading,
-                      testId: 'bh-player-cnt',
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
           </div>
 
           <ActionLogSection

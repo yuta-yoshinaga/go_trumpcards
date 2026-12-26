@@ -209,6 +209,55 @@ function PresidentPageContent() {
   const canPlay = isHumanTurn && selectedIndices.length > 0;
   const phaseName = isGameEnd ? t('phase.end') : t('phase.play');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(configInput.cpuDifficulty ?? 1),
+              options: [
+                { value: '0', label: t('settings.difficulty.easy') },
+                { value: '1', label: t('settings.difficulty.normal') },
+                { value: '2', label: t('settings.difficulty.hard') },
+              ],
+              onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'revolutionEnabled',
+              label: t('settings.revolution'),
+              tooltip: t('settings.revolutionHelp'),
+              checked: configInput.revolutionEnabled ?? true,
+              onToggle: (v: boolean) => handleConfigChange('revolutionEnabled', v),
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'cardExchangeEnabled',
+              label: t('settings.cardExchange'),
+              tooltip: t('settings.cardExchangeHelp'),
+              checked: configInput.cardExchangeEnabled ?? true,
+              onToggle: (v: boolean) => handleConfigChange('cardExchangeEnabled', v),
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'passFieldFlushEnabled',
+              label: t('settings.passFieldFlush'),
+              tooltip: t('settings.passFieldFlushHelp'),
+              checked: configInput.passFieldFlushEnabled ?? true,
+              onToggle: (v: boolean) => handleConfigChange('passFieldFlushEnabled', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.president')}
@@ -229,7 +278,10 @@ function PresidentPageContent() {
         message={state.revolutionActive ? t('flash.revolutionStart') : ''}
       />
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {revolutionFlash > 0 && (
@@ -366,52 +418,7 @@ function PresidentPageContent() {
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(configInput.cpuDifficulty ?? 1),
-                    options: [
-                      { value: '0', label: t('settings.difficulty.easy') },
-                      { value: '1', label: t('settings.difficulty.normal') },
-                      { value: '2', label: t('settings.difficulty.hard') },
-                    ],
-                    onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'revolutionEnabled',
-                    label: t('settings.revolution'),
-                    tooltip: t('settings.revolutionHelp'),
-                    checked: configInput.revolutionEnabled ?? true,
-                    onToggle: (v: boolean) => handleConfigChange('revolutionEnabled', v),
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'cardExchangeEnabled',
-                    label: t('settings.cardExchange'),
-                    tooltip: t('settings.cardExchangeHelp'),
-                    checked: configInput.cardExchangeEnabled ?? true,
-                    onToggle: (v: boolean) => handleConfigChange('cardExchangeEnabled', v),
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'passFieldFlushEnabled',
-                    label: t('settings.passFieldFlush'),
-                    tooltip: t('settings.passFieldFlushHelp'),
-                    checked: configInput.passFieldFlushEnabled ?? true,
-                    onToggle: (v: boolean) => handleConfigChange('passFieldFlushEnabled', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           <div role="status" aria-live="polite" data-testid="president-settings-status">
             {hasPendingConfigChanges && <p className="mt-2 text-sm text-ds-warning">{t('settings.pendingReset')}</p>}
           </div>

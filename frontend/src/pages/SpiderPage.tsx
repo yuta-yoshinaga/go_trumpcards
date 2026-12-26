@@ -275,6 +275,17 @@ function SpiderPageContent() {
   const dealsRemaining = Math.floor(state.stockCount / 10);
   const autoCompleteReady = state.stockCount === 0 && isTableauAllFaceUp(state.tableau);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.spider')}
@@ -315,7 +326,10 @@ function SpiderPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -560,14 +574,7 @@ function SpiderPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Footer */}
           <GameFooter className={`${gameTheme.spider.footer} px-4 py-2.5`}>

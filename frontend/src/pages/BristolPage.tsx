@@ -278,6 +278,17 @@ function BristolPageContent() {
   const colOffset = Math.round(cardHeight * 0.32);
   const isSelected = (zone: BristolMoveZone) => !!selected && selected.zone === zone.zone && selected.col === zone.col;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title', { ns: 'common' })}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.bristol')}
@@ -315,17 +326,13 @@ function BristolPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
-          <SettingsPanel
-            title={tc('settings.title', { ns: 'common' })}
-            groups={[
-              {
-                items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <LandscapeBanner message={t('landscapeBanner')} />
 

@@ -178,6 +178,49 @@ function BaccaratBanquePageContent() {
     </div>
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'baccaratbanque-cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: config.cpuDifficulty,
+              options: BACCARAT_BANQUE_DIFFICULTY_OPTIONS.map((value) => ({
+                value,
+                label: t(`settings.difficulty.${value}`),
+              })),
+              onSelect: (value) => handleConfigChange('cpuDifficulty', value),
+              testId: 'baccaratbanque-cpuDifficulty',
+            },
+            {
+              type: 'select',
+              id: 'baccaratbanque-startChips',
+              label: t('settings.startChips'),
+              value: config.startChips,
+              options: BACCARAT_BANQUE_START_CHIPS_OPTIONS.map((value) => ({ value, label: String(value) })),
+              onSelect: (value) => handleConfigChange('startChips', value),
+              testId: 'baccaratbanque-startChips',
+            },
+            {
+              type: 'select',
+              id: 'baccaratbanque-betAmount',
+              label: t('settings.betAmount'),
+              value: config.betAmount,
+              options: BACCARAT_BANQUE_BET_AMOUNT_OPTIONS.map((value) => ({ value, label: String(value) })),
+              onSelect: (value) => handleConfigChange('betAmount', value),
+              testId: 'baccaratbanque-betAmount',
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.baccaratbanque')}
@@ -200,7 +243,10 @@ function BaccaratBanquePageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div data-testid="card-area" className={`overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>
@@ -296,46 +342,7 @@ function BaccaratBanquePageContent() {
 
           <GameFooter className={`${gameTheme.baccaratbanque.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'baccaratbanque-cpuDifficulty',
-                      label: t('settings.cpuDifficulty'),
-                      value: config.cpuDifficulty,
-                      options: BACCARAT_BANQUE_DIFFICULTY_OPTIONS.map((value) => ({
-                        value,
-                        label: t(`settings.difficulty.${value}`),
-                      })),
-                      onSelect: (value) => handleConfigChange('cpuDifficulty', value),
-                      testId: 'baccaratbanque-cpuDifficulty',
-                    },
-                    {
-                      type: 'select',
-                      id: 'baccaratbanque-startChips',
-                      label: t('settings.startChips'),
-                      value: config.startChips,
-                      options: BACCARAT_BANQUE_START_CHIPS_OPTIONS.map((value) => ({ value, label: String(value) })),
-                      onSelect: (value) => handleConfigChange('startChips', value),
-                      testId: 'baccaratbanque-startChips',
-                    },
-                    {
-                      type: 'select',
-                      id: 'baccaratbanque-betAmount',
-                      label: t('settings.betAmount'),
-                      value: config.betAmount,
-                      options: BACCARAT_BANQUE_BET_AMOUNT_OPTIONS.map((value) => ({ value, label: String(value) })),
-                      onSelect: (value) => handleConfigChange('betAmount', value),
-                      testId: 'baccaratbanque-betAmount',
-                    },
-                    hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
             <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="baccaratbanque-controls">

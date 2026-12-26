@@ -260,6 +260,32 @@ function TrashPageContent() {
     return t('pendingAnnounce.dead', { card: cardName });
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'trashCpuSpeed',
+              testId: 'trash-cpu-speed-select',
+              label: t('settings.cpuSpeed'),
+              tooltip: t('settings.cpuSpeedHelp'),
+              value: cpuSpeed,
+              options: [
+                { value: 'slow', label: t('settings.speedSlow') },
+                { value: 'normal', label: t('settings.speedNormal') },
+                { value: 'fast', label: t('settings.speedFast') },
+              ],
+              onSelect: handleSelectCpuSpeed,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.trash')}
@@ -282,7 +308,10 @@ function TrashPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner', { defaultValue: '' })} />
@@ -361,29 +390,7 @@ function TrashPageContent() {
               messageParams={state.messageParams}
             />
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select' as const,
-                      id: 'trashCpuSpeed',
-                      testId: 'trash-cpu-speed-select',
-                      label: t('settings.cpuSpeed'),
-                      tooltip: t('settings.cpuSpeedHelp'),
-                      value: cpuSpeed,
-                      options: [
-                        { value: 'slow', label: t('settings.speedSlow') },
-                        { value: 'normal', label: t('settings.speedNormal') },
-                        { value: 'fast', label: t('settings.speedFast') },
-                      ],
-                      onSelect: handleSelectCpuSpeed,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
 
             <ActionLogSection
               isEndPhase={isGameOver}

@@ -203,7 +203,7 @@ function PopeJoanPageContent() {
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="popejoan-live">
         {announcement}
       </div>
-      <LandscapeBanner message={t('landscapeBanner')} />
+      {!cliEnabled && <LandscapeBanner message={t('landscapeBanner')} />}
 
       <SettingsPanel
         title={tc('settings.title')}

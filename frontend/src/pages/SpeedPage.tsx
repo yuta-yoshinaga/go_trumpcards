@@ -179,6 +179,37 @@ function SpeedPageContent() {
       ? t('phase.stuck')
       : t('phase.play');
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: speedConfig.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: o.value,
+                label: t(`settings.${o.label}`),
+              })),
+              onSelect: (v: string) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'autoFlip',
+              label: t('settings.autoFlip'),
+              checked: speedConfig.autoFlip,
+              onToggle: (v: boolean) => handleToggle('autoFlip', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.speed')}
@@ -228,7 +259,10 @@ function SpeedPageContent() {
           : ''}
       </span>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {error && <ErrorAlert message={error} onRetry={retry} />}
@@ -375,34 +409,7 @@ function SpeedPageContent() {
           </div>
 
           {/* Settings */}
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: speedConfig.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: o.value,
-                      label: t(`settings.${o.label}`),
-                    })),
-                    onSelect: (v: string) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'checkbox' as const,
-                    id: 'autoFlip',
-                    label: t('settings.autoFlip'),
-                    checked: speedConfig.autoFlip,
-                    onToggle: (v: boolean) => handleToggle('autoFlip', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
           <GameFooter
             actions={
               isStuck ? (

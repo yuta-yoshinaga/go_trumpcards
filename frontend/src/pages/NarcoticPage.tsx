@@ -201,6 +201,13 @@ function NarcoticPageContent() {
   const ROW_OVERLAP_RATIO = isMobile ? 0.45 : 0.4;
   const rowOverlap = cardHeight * ROW_OVERLAP_RATIO;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.narcotic')}
@@ -229,7 +236,10 @@ function NarcoticPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -415,10 +425,7 @@ function NarcoticPageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[{ items: [hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled)] }]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.narcotic.footer} px-4 py-2.5`}>
             <ErrorAlert message={error ?? hintError} onRetry={retry} />

@@ -58,6 +58,17 @@ describe('BaccaratBanquePage', () => {
     expect(await screen.findByTestId('baccaratbanque-cpuDifficulty')).toHaveValue('2');
   });
 
+  it('shows editable settings in CLI mode', async () => {
+    renderWithProviders(<BaccaratBanquePage />);
+    await screen.findByTestId('banque-hand-banker');
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    expect(await screen.findByRole('textbox')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    const setting = screen.getByTestId('baccaratbanque-cpuDifficulty');
+    fireEvent.change(setting, { target: { value: '2' } });
+    expect(setting).toHaveValue('2');
+  });
+
   it('sends selected difficulty and starting chips when resetting', async () => {
     mockExec.mockResolvedValue(makeBaccaratBanqueState({ gameEndFlag: true, phase: 'gameEnd' }));
     renderWithProviders(<BaccaratBanquePage />);

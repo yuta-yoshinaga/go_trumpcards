@@ -223,6 +223,38 @@ function HachiHachiPageContent() {
     }`;
 
   const winnerName = state.winner < 0 ? '' : (state.players.find((p) => p.id === state.winner) ?? null);
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: String(configInput.cpuDifficulty ?? 1),
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
+                value: String(o.value),
+                label: t(`settings.${o.label.toLowerCase()}`),
+              })),
+              onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
+            },
+            {
+              type: 'select' as const,
+              id: 'targetRounds',
+              label: t('settings.targetRounds'),
+              value: String(configInput.targetRounds ?? 3),
+              options: TARGET_ROUNDS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
+              onSelect: (v: string) => handleConfigChange('targetRounds', Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.hachihachi')}
@@ -242,7 +274,10 @@ function HachiHachiPageContent() {
         {resultAnnouncement}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -431,35 +466,7 @@ function HachiHachiPageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: String(configInput.cpuDifficulty ?? 1),
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({
-                      value: String(o.value),
-                      label: t(`settings.${o.label.toLowerCase()}`),
-                    })),
-                    onSelect: (v: string) => handleConfigChange('cpuDifficulty', Number.parseInt(v, 10)),
-                  },
-                  {
-                    type: 'select' as const,
-                    id: 'targetRounds',
-                    label: t('settings.targetRounds'),
-                    value: String(configInput.targetRounds ?? 3),
-                    options: TARGET_ROUNDS_OPTIONS.map((v) => ({ value: String(v), label: String(v) })),
-                    onSelect: (v: string) => handleConfigChange('targetRounds', Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.hachihachi.footer} px-4 py-2.5`}>
             <div className="flex gap-2 justify-center flex-wrap items-center" data-tutorial="hachihachi-actions">

@@ -219,6 +219,27 @@ function GolfPageContent() {
     ? Math.floor((windowWidth - CONTAINER_PADDING - cardGap * (COL_COUNT - 1)) / COL_COUNT)
     : cardWidth;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+            {
+              type: 'checkbox' as const,
+              id: 'golfNineHole',
+              label: t('nineHole.label'),
+              checked: nineHoleEnabled,
+              onToggle: setNineHoleEnabled,
+              testId: 'golf-ninehole-toggle',
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.golf')}
@@ -263,7 +284,10 @@ function GolfPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <LandscapeBanner message={t('landscapeBanner')} />
@@ -484,24 +508,7 @@ function GolfPageContent() {
           <FrontendHintTooltip hint={frontendHint} enabled={frontendHintEnabled} t={t} />
 
           {/* Settings */}
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                  {
-                    type: 'checkbox' as const,
-                    id: 'golfNineHole',
-                    label: t('nineHole.label'),
-                    checked: nineHoleEnabled,
-                    onToggle: setNineHoleEnabled,
-                    testId: 'golf-ninehole-toggle',
-                  },
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter className={`${gameTheme.golf.footer} px-4 py-2.5`}>
             <ErrorAlert message={error ?? hintError} onRetry={retry} />

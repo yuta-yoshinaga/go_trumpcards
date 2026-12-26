@@ -135,6 +135,26 @@ function TrenteEtQuarantePageContent() {
   const phaseName = isBetPhase ? t('phase.bet') : t('phase.result');
   const hasRows = state.noirRow.length > 0 || state.rougeRow.length > 0;
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'defaultBet',
+              label: t('settings.defaultBet'),
+              value: String(config.defaultBet),
+              options: BET_OPTIONS.map((opt) => ({ value: String(opt.type), label: t(opt.labelKey) })),
+              onSelect: (v: string) => handleConfigChange('defaultBet', v),
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.trenteetquarante')}
@@ -158,7 +178,10 @@ function TrenteEtQuarantePageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -330,23 +353,7 @@ function TrenteEtQuarantePageContent() {
 
             {actionLog && <ActionLogPanel entries={actionLog} onClose={hideActionLog} />}
             <ErrorAlert message={error} onRetry={retry} />
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select' as const,
-                      id: 'defaultBet',
-                      label: t('settings.defaultBet'),
-                      value: String(config.defaultBet),
-                      options: BET_OPTIONS.map((opt) => ({ value: String(opt.type), label: t(opt.labelKey) })),
-                      onSelect: (v: string) => handleConfigChange('defaultBet', v),
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <div className="flex justify-center pb-2">
               {isResultPhase && (
                 <button type="button" className={btnSecondary} onClick={showActionLog} disabled={loading}>

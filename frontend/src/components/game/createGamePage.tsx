@@ -137,6 +137,8 @@ export interface GameDefinition<S, G extends GameHookBase<S, A>, A extends unkno
   cardNav?: (ctx: GamePageContext<S, G, V>) => UseCardKeyboardNavOptions;
   /** Plain function returning settings groups. Must not call hooks. */
   settings?: (ctx: GamePageContext<S, G, V>) => SettingsGroup[];
+  /** Plain function returning settings shown only while the CLI terminal is active. */
+  cliSettings?: (ctx: GamePageContext<S, G, V>) => SettingsGroup[];
   /**
    * Controls where settings appear. Defaults to bottom. Use 'none' when the page has its own settings UI: the factory
    * then renders no settings panel and ignores `settings`, so the page must also render its own hint toggle from
@@ -273,6 +275,7 @@ export function createGamePage<S, G extends GameHookBase<S, A>, A extends unknow
               items: [hintCheckboxItem(setup.tc, frontendHint.hintEnabled, frontendHint.setHintEnabled)],
             },
           ]);
+    const cliSettings = def.cliSettings?.(context) ?? [];
     const HeaderExtra = def.HeaderExtra;
     const LiveRegion = def.LiveRegion;
     const AboveContent = def.AboveContent;
@@ -341,7 +344,10 @@ export function createGamePage<S, G extends GameHookBase<S, A>, A extends unknow
         {!cliMode.cliEnabled && def.landscapeBanner && <LandscapeBanner message={setup.t('landscapeBanner')} />}
         {def.settingsPlacement === 'top' && <SettingsPanel title={setup.tc('settings.title')} groups={settings} />}
         {cliMode.cliEnabled ? (
-          <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={game.loading} />
+          <>
+            <CliTerminal logEntries={cliMode.logEntries} onCommand={handleCommand} disabled={game.loading} />
+            {cliSettings.length > 0 && <SettingsPanel title={setup.tc('settings.title')} groups={cliSettings} />}
+          </>
         ) : (
           <>
             {AboveContent && <AboveContent {...context} />}

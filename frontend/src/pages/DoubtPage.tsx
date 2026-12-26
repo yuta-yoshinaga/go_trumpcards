@@ -226,6 +226,60 @@ function DoubtPageContent() {
   const tellPlayerIdx = cpuPlayed && state.lastAction?.hasTell === true ? state.lastAction.playerIdx : null;
   const cpuTells = new Set(tellPlayerIdx !== null ? [tellPlayerIdx] : []);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'doubtWindowSec',
+              label: t('settings.doubtTime'),
+              value: doubtConfig.doubtWindowSec,
+              options: DOUBT_WINDOW_OPTIONS.map((sec) => ({ value: sec, label: t('settings.sec', { sec }) })),
+              onSelect: (v) => handleConfigChange('doubtWindowSec', v),
+            },
+            {
+              type: 'select',
+              id: 'cpuMemoryLevel',
+              label: t('settings.cpuMemory'),
+              value: doubtConfig.cpuMemoryLevel,
+              options: CPU_MEMORY_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+              onSelect: (v) => handleConfigChange('cpuMemoryLevel', v),
+            },
+            {
+              type: 'select',
+              id: 'penaltyDrawLimit',
+              label: t('settings.penaltyDrawLimit'),
+              value: doubtConfig.penaltyDrawLimit,
+              options: PENALTY_DRAW_LIMIT_OPTIONS.map((v) => ({
+                value: v,
+                label: v === 0 ? t('settings.unlimited') : t('settings.cards', { count: v }),
+              })),
+              onSelect: (v) => handleConfigChange('penaltyDrawLimit', v),
+            },
+            {
+              type: 'checkbox',
+              id: 'cpuHesitation',
+              label: t('settings.cpuHesitation'),
+              checked: doubtConfig.cpuHesitationEnabled,
+              onToggle: (checked) => handleConfigToggle('cpuHesitationEnabled', checked),
+            },
+            {
+              type: 'checkbox',
+              id: 'cpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: doubtConfig.cpuMetaAI,
+              onToggle: (checked) => handleConfigToggle('cpuMetaAI', checked),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.doubt')}
@@ -283,61 +337,14 @@ function DoubtPageContent() {
           : ''}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Settings panel */}
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'doubtWindowSec',
-                    label: t('settings.doubtTime'),
-                    value: doubtConfig.doubtWindowSec,
-                    options: DOUBT_WINDOW_OPTIONS.map((sec) => ({ value: sec, label: t('settings.sec', { sec }) })),
-                    onSelect: (v) => handleConfigChange('doubtWindowSec', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'cpuMemoryLevel',
-                    label: t('settings.cpuMemory'),
-                    value: doubtConfig.cpuMemoryLevel,
-                    options: CPU_MEMORY_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
-                    onSelect: (v) => handleConfigChange('cpuMemoryLevel', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'penaltyDrawLimit',
-                    label: t('settings.penaltyDrawLimit'),
-                    value: doubtConfig.penaltyDrawLimit,
-                    options: PENALTY_DRAW_LIMIT_OPTIONS.map((v) => ({
-                      value: v,
-                      label: v === 0 ? t('settings.unlimited') : t('settings.cards', { count: v }),
-                    })),
-                    onSelect: (v) => handleConfigChange('penaltyDrawLimit', v),
-                  },
-                  {
-                    type: 'checkbox',
-                    id: 'cpuHesitation',
-                    label: t('settings.cpuHesitation'),
-                    checked: doubtConfig.cpuHesitationEnabled,
-                    onToggle: (checked) => handleConfigToggle('cpuHesitationEnabled', checked),
-                  },
-                  {
-                    type: 'checkbox',
-                    id: 'cpuMetaAI',
-                    label: t('settings.cpuMetaAI'),
-                    checked: doubtConfig.cpuMetaAI,
-                    onToggle: (checked) => handleConfigToggle('cpuMetaAI', checked),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Scrollable area */}
           <div className={`flex-1 overflow-y-auto pt-3 px-4 lg:px-8 ${lgCardAreaConstraint}`}>

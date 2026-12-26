@@ -271,6 +271,43 @@ function KalookiPageContent() {
     );
   }
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'cpuDifficulty',
+              label: t('settings.cpuDifficulty'),
+              value: config.cpuDifficulty,
+              options: CPU_DIFFICULTY_OPTIONS.map((o) => ({ value: o.value, label: t(`settings.${o.label}`) })),
+              onSelect: (v) => handleConfigChange('cpuDifficulty', v),
+            },
+            {
+              type: 'select',
+              id: 'playerCount',
+              label: t('settings.playerCount'),
+              value: config.playerCount,
+              options: PLAYER_COUNT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('playerCount', v),
+            },
+            {
+              type: 'select',
+              id: 'openingThreshold',
+              label: t('settings.openingThreshold'),
+              value: config.openingThreshold,
+              options: OPENING_THRESHOLD_OPTIONS.map((v) => ({ value: v, label: String(v) })),
+              onSelect: (v) => handleConfigChange('openingThreshold', v),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.kalooki')}
@@ -287,45 +324,15 @@ function KalookiPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {error && <ErrorAlert message={error} onRetry={retry} />}
 
-          <SettingsPanel
-            title={t('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select',
-                    id: 'cpuDifficulty',
-                    label: t('settings.cpuDifficulty'),
-                    value: config.cpuDifficulty,
-                    options: CPU_DIFFICULTY_OPTIONS.map((o) => ({ value: o.value, label: t(`settings.${o.label}`) })),
-                    onSelect: (v) => handleConfigChange('cpuDifficulty', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'playerCount',
-                    label: t('settings.playerCount'),
-                    value: config.playerCount,
-                    options: PLAYER_COUNT_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('playerCount', v),
-                  },
-                  {
-                    type: 'select',
-                    id: 'openingThreshold',
-                    label: t('settings.openingThreshold'),
-                    value: config.openingThreshold,
-                    options: OPENING_THRESHOLD_OPTIONS.map((v) => ({ value: v, label: String(v) })),
-                    onSelect: (v) => handleConfigChange('openingThreshold', v),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           {/* Scrollable state display: this page had no play area, so its
               content grew the document at 375x667 while the action row below

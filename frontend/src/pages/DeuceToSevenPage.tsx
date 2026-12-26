@@ -228,6 +228,44 @@ function DeuceToSevenPageContent() {
       />
     );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'deuceToSevenBettingLimit',
+              label: tc('betting.bettingLimit'),
+              value: bettingLimit,
+              options: [
+                { value: 0, label: tc('betting.fixed') },
+                { value: 1, label: tc('betting.potLimit') },
+                { value: 2, label: tc('betting.noLimit') },
+              ],
+              onSelect: (v) => setBettingLimit(Number(v)),
+            },
+            {
+              type: 'checkbox',
+              id: 'deuceToSevenCpuMetaAI',
+              label: t('settings.cpuMetaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+            {
+              type: 'checkbox',
+              id: 'deuceToSevenHint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.deucetoseven')}
@@ -260,7 +298,10 @@ function DeuceToSevenPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: CPU players + logs */}
@@ -333,41 +374,7 @@ function DeuceToSevenPageContent() {
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
 
             {/* Settings (collapsible) + Reset */}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'deuceToSevenBettingLimit',
-                      label: tc('betting.bettingLimit'),
-                      value: bettingLimit,
-                      options: [
-                        { value: 0, label: tc('betting.fixed') },
-                        { value: 1, label: tc('betting.potLimit') },
-                        { value: 2, label: tc('betting.noLimit') },
-                      ],
-                      onSelect: (v) => setBettingLimit(Number(v)),
-                    },
-                    {
-                      type: 'checkbox',
-                      id: 'deuceToSevenCpuMetaAI',
-                      label: t('settings.cpuMetaAI'),
-                      checked: cpuMetaAI,
-                      onToggle: setCpuMetaAI,
-                    },
-                    {
-                      type: 'checkbox',
-                      id: 'deuceToSevenHint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
             <div className="text-center mt-2">
               <GameResetButton
                 isGameEnd={isHandOver}

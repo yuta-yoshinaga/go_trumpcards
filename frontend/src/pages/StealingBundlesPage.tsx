@@ -222,6 +222,28 @@ function StealingBundlesPageContent() {
     </div>
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select',
+              id: 'stealingbundles-players',
+              label: t('actions.players'),
+              value: String(playerCnt),
+              options: [2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+              onSelect: (v: string) => setPlayerCnt(Number(v)),
+              testId: 'sb-players-select',
+            },
+            hintCheckboxItem(tc, hintEnabled, setHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.stealingbundles')}
@@ -238,7 +260,10 @@ function StealingBundlesPageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite" data-testid="sb-action-announcement">
@@ -346,25 +371,7 @@ function StealingBundlesPageContent() {
               )}
             </div>
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select',
-                      id: 'stealingbundles-players',
-                      label: t('actions.players'),
-                      value: String(playerCnt),
-                      options: [2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
-                      onSelect: (v: string) => setPlayerCnt(Number(v)),
-                      testId: 'sb-players-select',
-                    },
-                    hintCheckboxItem(tc, hintEnabled, setHintEnabled),
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

@@ -240,6 +240,57 @@ function IndianPokerPageContent() {
       .map((result) => result.playerIdx) ?? [],
   );
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.ante')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'indianpoker-ante',
+              label: t('settings.anteAmount'),
+              value: ante,
+              options: [
+                { value: 5, label: '5' },
+                { value: 10, label: '10' },
+                { value: 20, label: '20' },
+                { value: 50, label: '50' },
+              ],
+              onSelect: (v: string) => setAnte(Number(v)),
+            },
+            {
+              type: 'select' as const,
+              id: 'indianpoker-betting-limit',
+              label: t('settings.bettingLimit'),
+              value: bettingLimit,
+              options: [
+                { value: 0, label: tc('betting.fixed') },
+                { value: 1, label: tc('betting.potLimit') },
+                { value: 2, label: tc('betting.noLimit') },
+              ],
+              onSelect: (v: string) => setBettingLimit(Number(v)),
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'indianpoker-hint',
+              label: tc('hint.toggle', { ns: 'tutorial' }),
+              checked: hintEnabled,
+              onToggle: setHintEnabled,
+            },
+            {
+              type: 'checkbox' as const,
+              id: 'indianpoker-meta-ai',
+              label: t('settings.metaAI'),
+              checked: cpuMetaAI,
+              onToggle: setCpuMetaAI,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.indianpoker')}
@@ -286,7 +337,10 @@ function IndianPokerPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           {/* Scrollable: opponent cards + CPU players */}
@@ -433,54 +487,7 @@ function IndianPokerPageContent() {
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
 
             {/* Settings */}
-            <SettingsPanel
-              title={t('settings.ante')}
-              groups={[
-                {
-                  items: [
-                    {
-                      type: 'select' as const,
-                      id: 'indianpoker-ante',
-                      label: t('settings.anteAmount'),
-                      value: ante,
-                      options: [
-                        { value: 5, label: '5' },
-                        { value: 10, label: '10' },
-                        { value: 20, label: '20' },
-                        { value: 50, label: '50' },
-                      ],
-                      onSelect: (v: string) => setAnte(Number(v)),
-                    },
-                    {
-                      type: 'select' as const,
-                      id: 'indianpoker-betting-limit',
-                      label: t('settings.bettingLimit'),
-                      value: bettingLimit,
-                      options: [
-                        { value: 0, label: tc('betting.fixed') },
-                        { value: 1, label: tc('betting.potLimit') },
-                        { value: 2, label: tc('betting.noLimit') },
-                      ],
-                      onSelect: (v: string) => setBettingLimit(Number(v)),
-                    },
-                    {
-                      type: 'checkbox' as const,
-                      id: 'indianpoker-hint',
-                      label: tc('hint.toggle', { ns: 'tutorial' }),
-                      checked: hintEnabled,
-                      onToggle: setHintEnabled,
-                    },
-                    {
-                      type: 'checkbox' as const,
-                      id: 'indianpoker-meta-ai',
-                      label: t('settings.metaAI'),
-                      checked: cpuMetaAI,
-                      onToggle: setCpuMetaAI,
-                    },
-                  ],
-                },
-              ]}
-            />
+            {settingsPanel}
 
             {/* Reset */}
             <div className="text-center flex items-center justify-center gap-3">

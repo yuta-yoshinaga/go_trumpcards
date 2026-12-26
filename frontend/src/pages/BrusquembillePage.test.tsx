@@ -59,6 +59,17 @@ beforeEach(() => {
 });
 
 describe('BrusquembillePage', () => {
+  it('shows editable settings while the CLI terminal is active', async () => {
+    renderWithProviders(<BrusquembillePage />);
+    await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    expect(await screen.findByRole('textbox', { name: 'コマンドを入力...' })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '3' } });
+    expect(screen.getByRole('combobox')).toHaveValue('3');
+    localStorage.removeItem('cli-mode-brusquembille');
+  });
+
   it('describes the 32-card deck and card points in both tutorials', () => {
     for (const locale of [en, ja]) {
       expect(locale.subtitle).toMatch(/32/);

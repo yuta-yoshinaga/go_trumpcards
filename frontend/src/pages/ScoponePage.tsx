@@ -198,6 +198,27 @@ function ScoponePageContent() {
     .filter((player) => player.team === humanTeam)
     .flatMap((player) => player.capturedCards ?? []);
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[
+        {
+          items: [
+            {
+              type: 'select' as const,
+              id: 'targetScore',
+              label: t('settings.targetScore'),
+              value: String(configInput.targetScore ?? 11),
+              options: TARGET_SCORE_OPTIONS,
+              onSelect: (v: string) => handleConfigChange('targetScore', Number.parseInt(v, 10)),
+            },
+            hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
+          ],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.scopone')}
@@ -214,7 +235,10 @@ function ScoponePageContent() {
       headerExtra={<CliToggle cliEnabled={cliEnabled} onToggle={toggleCli} />}
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
@@ -389,24 +413,7 @@ function ScoponePageContent() {
             />
           </div>
 
-          <SettingsPanel
-            title={tc('settings.title')}
-            groups={[
-              {
-                items: [
-                  {
-                    type: 'select' as const,
-                    id: 'targetScore',
-                    label: t('settings.targetScore'),
-                    value: String(configInput.targetScore ?? 11),
-                    options: TARGET_SCORE_OPTIONS,
-                    onSelect: (v: string) => handleConfigChange('targetScore', Number.parseInt(v, 10)),
-                  },
-                  hintCheckboxItem(tc, frontendHintEnabled, setFrontendHintEnabled),
-                ],
-              },
-            ]}
-          />
+          {settingsPanel}
 
           <GameFooter
             className={`${gameTheme.scopone.footer} px-4 py-2.5`}

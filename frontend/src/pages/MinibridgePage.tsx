@@ -227,6 +227,13 @@ function MinibridgePageContent() {
     return state.lastMade ? t('roundResult.made', params) : t('roundResult.down', params);
   })();
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={tc('settings.title')}
+      groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.minibridge')}
@@ -246,7 +253,10 @@ function MinibridgePageContent() {
         {cpuProcessing && <span className="text-ds-warning">{t('header.cpuProcessing')}</span>}
       </div>
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-3 px-4 lg:px-8">
@@ -399,10 +409,7 @@ function MinibridgePageContent() {
               </div>
             )}
 
-            <SettingsPanel
-              title={tc('settings.title')}
-              groups={[{ items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)] }]}
-            />
+            {settingsPanel}
           </div>
 
           <GameFooter

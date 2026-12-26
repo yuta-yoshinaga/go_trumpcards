@@ -274,6 +274,17 @@ function ChinesePokerPageContent() {
     return '';
   };
 
+  const settingsPanel = (
+    <SettingsPanel
+      title={t('settings.title')}
+      groups={[
+        {
+          items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)],
+        },
+      ]}
+    />
+  );
+
   return (
     <GamePageShell
       title={tc('nav.chinesepoker')}
@@ -302,7 +313,10 @@ function ChinesePokerPageContent() {
       }
     >
       {cliEnabled ? (
-        <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+        <>
+          <CliTerminal logEntries={logEntries} onCommand={handleCommand} disabled={loading} />
+          {settingsPanel}
+        </>
       ) : (
         <>
           <div
@@ -513,14 +527,7 @@ function ChinesePokerPageContent() {
           <GameFooter className={`${gameTheme.chinesepoker.footer} px-4 pt-3`}>
             <ErrorAlert message={error} onRetry={retry} />
             {hintEnabled && hint && <HintTooltip reason={t(hint.reason)} confidence={hint.confidence} />}
-            <SettingsPanel
-              title={t('settings.title')}
-              groups={[
-                {
-                  items: [hintCheckboxItem(tc, hintEnabled, setHintEnabled)],
-                },
-              ]}
-            />
+            {settingsPanel}
             {isBetPhase && (
               <div className="flex flex-col items-center gap-2 pb-2" data-tutorial="cp-bet-controls">
                 <ChipBetInput
