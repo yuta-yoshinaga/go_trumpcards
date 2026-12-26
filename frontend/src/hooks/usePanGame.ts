@@ -4,6 +4,9 @@ import type { PanConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const PAN_RESET_LEADING = ['reset', undefined] as const;
 
 /** Default Panguingue (Pan) game configuration. */
 export const DEFAULT_PAN_CONFIG: PanConfig = {
@@ -28,7 +31,13 @@ export const TARGET_ROUNDS_OPTIONS = [1, 3, 5, 10] as const;
 /** Hook that manages Panguingue (Pan) game state and player actions. */
 export function usePanGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection, setSelected } = useCardSelection();
-  const { config: panConfig, handleConfigChange } = useGameConfig<PanConfig>(DEFAULT_PAN_CONFIG);
+  const { config: panConfig, setConfig, handleConfigChange } = useGameConfig<PanConfig>(DEFAULT_PAN_CONFIG);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof panApi.exec>, PanConfig>({
+    leading: PAN_RESET_LEADING,
+    config: panConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -85,6 +94,8 @@ export function usePanGame() {
     error,
     exec,
     panConfig,
+    resetArgs,
+    onResetArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

@@ -319,7 +319,9 @@ const cometDefinition: GameDefinition<CometResponse, CometGame, Parameters<typeo
   useView: useCometView,
   tutorial: COMET_TUTORIAL_STEPS,
   skeleton: { kind: 'casino-table', sections: [1], footerStyle: 'hand', footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCometCommand,
     formatResponse: formatCometState,
     helpText: COMET_HELP,

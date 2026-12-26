@@ -4,6 +4,9 @@ import type { ConquianConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const CONQUIAN_RESET_LEADING = ['reset', undefined] as const;
 
 /** Default Conquian game configuration. */
 export const DEFAULT_CONQUIAN_CONFIG: ConquianConfig = {
@@ -16,7 +19,17 @@ export const TARGET_WINS_OPTIONS = [1, 3, 5, 7] as const;
 /** Hook that manages Conquian game state and player actions. */
 export function useConquianGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: conquianConfig, handleConfigChange } = useGameConfig<ConquianConfig>(DEFAULT_CONQUIAN_CONFIG);
+  const {
+    config: conquianConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<ConquianConfig>(DEFAULT_CONQUIAN_CONFIG);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof conquianApi.exec>, ConquianConfig>({
+    leading: CONQUIAN_RESET_LEADING,
+    config: conquianConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -64,6 +77,8 @@ export function useConquianGame() {
     error,
     gameExec,
     conquianConfig,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     selectedCardIndices,
     toggleCard,

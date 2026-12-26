@@ -449,7 +449,9 @@ const conquianDefinition: GameDefinition<
   useView: useConquianView,
   tutorial: CQ_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 10 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseConquianCommand,
     formatResponse: formatConquianState,
     helpText: CONQUIAN_HELP,
@@ -466,9 +468,7 @@ const conquianDefinition: GameDefinition<
     return { isHumanTurn };
   },
   reset: ({ game }) => {
-    void game.gameExec('reset', undefined, {
-      targetWins: game.conquianConfig.targetWins,
-    });
+    void game.gameExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

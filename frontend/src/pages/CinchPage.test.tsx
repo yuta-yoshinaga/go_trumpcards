@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cinchApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeCinchState } from '../test/stateFactories';
@@ -76,7 +76,22 @@ beforeEach(() => {
   mockExec.mockResolvedValue(playPhaseState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-cinch'));
+
 describe('CinchPage', () => {
+  it('preserves GUI settings on CLI reset', async () => {
+    renderWithProviders(<CinchPage />);
+    await screen.findByTestId('game-footer-content');
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.change(screen.getByLabelText('目標点'), { target: { value: '11' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 1, pointLimit: 11 } }),
+    );
+  });
   it('keeps only the hand and turn prompt in the footer content', async () => {
     mockExec.mockResolvedValue(bidPhaseState);
     renderWithProviders(<CinchPage />);

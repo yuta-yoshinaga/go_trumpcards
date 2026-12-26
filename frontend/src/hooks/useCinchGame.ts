@@ -3,6 +3,9 @@ import { type CinchConfigInput, cinchApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const CINCH_RESET_LEADING = ['reset'] as const;
 
 /** Default Cinch (Double Pedro) game configuration. */
 export const DEFAULT_CINCH_CONFIG: Required<CinchConfigInput> = {
@@ -33,7 +36,7 @@ export const POINT_LIMIT_OPTIONS = [11, 21, 31] as const;
  */
 export function useCinchGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<CinchConfigInput>>(DEFAULT_CINCH_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<CinchConfigInput>>(DEFAULT_CINCH_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -41,10 +44,17 @@ export function useCinchGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(cinchApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof cinchApi.exec>, Required<CinchConfigInput>>({
+    leading: CINCH_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares a bid in the Bid phase (0=pass, 1-14). */
   const handleBid = useCallback(
@@ -85,6 +95,8 @@ export function useCinchGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handleNameTrump,
     handlePlay,

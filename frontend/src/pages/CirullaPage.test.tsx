@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cirullaApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeCirullaState } from '../test/stateFactories';
@@ -25,7 +25,29 @@ beforeEach(() => {
   mockExec.mockResolvedValue(playState);
 });
 
+afterEach(() => localStorage.removeItem('cli-mode-cirulla'));
+
 describe('CirullaPage', () => {
+  it('preserves GUI settings on CLI reset and updates the panel after a CLI setting', async () => {
+    renderWithProviders(<CirullaPage />);
+    await screen.findByTestId('cirulla-table');
+    fireEvent.click(screen.getByText('設定'));
+    fireEvent.change(screen.getByLabelText('目標点'), { target: { value: '21' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 1, targetScore: 21 } }),
+    );
+    fireEvent.change(prompt, { target: { value: 'sd 2' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { cpuDifficulty: 2, targetScore: 21 } }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'GUIモードに切り替え' }));
+    expect(await screen.findByLabelText('CPU難易度')).toHaveValue('2');
+  });
   it.each([11, 21, 31, 51])('uses the active %i-point target in the scores tutorial step', async (targetScore) => {
     mockExec.mockResolvedValue(makeCirullaState({ config: { cpuDifficulty: 1, targetScore } }));
     localStorage.removeItem('tutorial_progress_cirulla');

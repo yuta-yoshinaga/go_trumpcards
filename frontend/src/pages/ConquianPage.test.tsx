@@ -158,6 +158,20 @@ beforeEach(() => {
 });
 
 describe('ConquianPage', () => {
+  it('preserves GUI settings on CLI reset', async () => {
+    renderWithProviders(<ConquianPage />);
+    try {
+      fireEvent.click(await screen.findByText('設定'));
+      fireEvent.change(screen.getByLabelText('目標勝利数'), { target: { value: '5' } });
+      fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+      const prompt = await screen.findByRole('textbox', { name: /入力|command/i });
+      fireEvent.change(prompt, { target: { value: 'reset' } });
+      fireEvent.keyDown(prompt, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { targetWins: 5 }));
+    } finally {
+      localStorage.removeItem('cli-mode-conquian');
+    }
+  });
   it('renders skeleton when no state', () => {
     mockExec.mockReturnValue(new Promise(() => undefined));
     renderWithProviders(<ConquianPage />);

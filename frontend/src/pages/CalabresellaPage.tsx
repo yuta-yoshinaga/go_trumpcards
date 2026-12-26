@@ -412,7 +412,9 @@ const calabresellaDefinition: GameDefinition<
   useView: useCalabresellaView,
   tutorial: CALABRESELLA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 12 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCalabresellaCommand,
     formatResponse: formatCalabresellaState,
     helpText: CALABRESELLA_HELP,

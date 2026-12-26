@@ -317,7 +317,9 @@ const cirullaDefinition: GameDefinition<
   useView: useCirullaView,
   tutorial: CIRULLA_TUTORIAL_STEPS,
   skeleton: { kind: 'casino-table', sections: [4], footerStyle: 'hand', footerHandSize: 3 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseCirullaCommand,
     formatResponse: formatCirullaState,
     helpText: CIRULLA_HELP,

@@ -3,6 +3,9 @@ import { type BeziqueConfigInput, beziqueApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const BEZIQUE_RESET_LEADING = ['reset'] as const;
 
 /** Default Bezique game configuration. */
 export const DEFAULT_BEZIQUE_CONFIG: Required<BeziqueConfigInput> = {
@@ -24,7 +27,7 @@ export const TARGET_SCORE_OPTIONS = [500, 1000, 1500] as const;
  */
 export function useBeziqueGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<BeziqueConfigInput>>(DEFAULT_BEZIQUE_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<BeziqueConfigInput>>(DEFAULT_BEZIQUE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -32,10 +35,20 @@ export function useBeziqueGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(beziqueApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof beziqueApi.exec>,
+    Required<BeziqueConfigInput>
+  >({
+    leading: BEZIQUE_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the single currently-selected card in the Play phase. */
   const handlePlay = useCallback(() => {
@@ -73,6 +86,8 @@ export function useBeziqueGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handlePlay,
     handleMeld,
     handleSkipMeld,

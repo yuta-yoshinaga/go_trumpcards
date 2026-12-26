@@ -2,6 +2,9 @@ import { useCallback } from 'react';
 import { type CometConfigInput, cometApi } from '../api/gameApi';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const COMET_RESET_LEADING = ['reset'] as const;
 
 /** Default Comet configuration. */
 export const DEFAULT_COMET_CONFIG: Required<CometConfigInput> = {
@@ -32,13 +35,20 @@ export const COMET_TARGET_OPTIONS = [20, 50, 100, 200] as const;
  * than re-deriving the legal plays.
  */
 export function useCometGame() {
-  const { config, handleConfigChange } = useGameConfig<Required<CometConfigInput>>(DEFAULT_COMET_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig<Required<CometConfigInput>>(DEFAULT_COMET_CONFIG);
   const { state, loading, error, exec, retry } = useGameApi(cometApi.exec);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof cometApi.exec>, Required<CometConfigInput>>({
+    leading: COMET_RESET_LEADING,
+    config,
+    setConfig,
+    wrap: true,
+  });
 
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Plays the hand card at `idx`. */
   const play = useCallback(
@@ -70,5 +80,7 @@ export function useCometGame() {
     pass,
     handleNextRound,
     reset,
+    resetArgs,
+    onResetArgs,
   };
 }

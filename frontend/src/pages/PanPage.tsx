@@ -499,7 +499,9 @@ const panDefinition: GameDefinition<PanResponse, PanGame, Parameters<typeof panA
   useView: usePanView,
   tutorial: PAN_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 10 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parsePanCommand,
     formatResponse: formatPanState,
     helpText: PAN_HELP,
@@ -515,11 +517,7 @@ const panDefinition: GameDefinition<PanResponse, PanGame, Parameters<typeof panA
       state.players[state.currentPlayerIdx]?.isHuman === true,
   }),
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      playerCount: game.panConfig.playerCount,
-      cpuDifficulty: game.panConfig.cpuDifficulty,
-      targetRounds: game.panConfig.targetRounds,
-    });
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

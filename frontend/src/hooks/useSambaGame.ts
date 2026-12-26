@@ -4,6 +4,9 @@ import type { SambaConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const SAMBA_RESET_LEADING = ['reset', undefined] as const;
 
 /** Default Samba game configuration. */
 export const DEFAULT_SAMBA_CONFIG: SambaConfig = {
@@ -25,7 +28,13 @@ export const POINT_LIMIT_OPTIONS = [5000, 7500, 10000, 15000] as const;
 export function useSambaGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
   const [meldGroups, setMeldGroups] = useState<number[][]>([]);
-  const { config: sambaConfig, handleConfigChange } = useGameConfig<SambaConfig>(DEFAULT_SAMBA_CONFIG);
+  const { config: sambaConfig, setConfig, handleConfigChange } = useGameConfig<SambaConfig>(DEFAULT_SAMBA_CONFIG);
+
+  const { resetArgs, onResetArgs } = useResetConfigArgs<Parameters<typeof sambaApi.exec>, SambaConfig>({
+    leading: SAMBA_RESET_LEADING,
+    config: sambaConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -91,6 +100,8 @@ export function useSambaGame() {
     error,
     gameExec,
     sambaConfig,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     selectedCardIndices,
     meldGroups,

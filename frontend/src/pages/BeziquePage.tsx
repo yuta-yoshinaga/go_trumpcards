@@ -436,7 +436,9 @@ const beziqueDefinition: GameDefinition<
   useView: useBeziqueView,
   tutorial: BEZIQUE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 9 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseBeziqueCommand,
     formatResponse: formatBeziqueState,
     helpText: BEZIQUE_HELP,
