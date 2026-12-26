@@ -465,10 +465,15 @@ const beloteDefinition: GameDefinition<BeloteResponse, BeloteGame, Parameters<ty
   useView: useBeloteView,
   tutorial: BELOTE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 8 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBeloteCommand,
     formatResponse: formatBeloteState,
     helpText: BELOTE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: (args) => {
+      const config = args[3];
+      if (config) game.setBeloteConfig((current) => ({ ...current, ...config }));
+    },
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -485,14 +490,7 @@ const beloteDefinition: GameDefinition<BeloteResponse, BeloteGame, Parameters<ty
     };
   },
   reset: ({ game }) => {
-    void (
-      game.exec as unknown as (
-        command: string,
-        ci?: number,
-        s?: number,
-        cfg?: typeof game.beloteConfig,
-      ) => Promise<void>
-    )('reset', undefined, undefined, game.beloteConfig);
+    void game.exec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

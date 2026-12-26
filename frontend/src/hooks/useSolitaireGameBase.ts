@@ -27,7 +27,7 @@ export interface SolitaireGameBase<TState, TArgs extends unknown[], THint> {
   loading: boolean;
   error: string | null;
   retry: () => Promise<void>;
-  apiCall: (...args: TArgs) => Promise<void>;
+  apiCall: (...args: TArgs) => Promise<unknown>;
   hint: THint | null;
   setHint: React.Dispatch<React.SetStateAction<THint | null>>;
   hintError: string | null;

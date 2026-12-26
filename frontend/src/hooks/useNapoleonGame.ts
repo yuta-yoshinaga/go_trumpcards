@@ -29,7 +29,11 @@ export const MIN_BID_OPTIONS = [12, 13, 14, 15] as const;
 /** Hook that manages Napoleon game state, bidding, declarations, and player actions. */
 export function useNapoleonGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: napoleonConfig, handleConfigChange } = useGameConfig<NapoleonConfig>(DEFAULT_NAPOLEON_CONFIG);
+  const {
+    config: napoleonConfig,
+    setConfig,
+    handleConfigChange,
+  } = useGameConfig<NapoleonConfig>(DEFAULT_NAPOLEON_CONFIG);
   const [hint, setHint] = useState<NapoleonHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -41,6 +45,19 @@ export function useNapoleonGame() {
   const { state, loading, error, exec: rawExec, retry } = useGameApi(napoleonApi.exec, { onSuccess });
 
   const apiExec = useCallback((...args: Parameters<typeof rawExec>) => rawExec(...args), [rawExec]);
+  const resetArgs = useCallback(
+    () =>
+      ['reset', undefined, undefined, undefined, undefined, undefined, undefined, napoleonConfig] as Parameters<
+        typeof napoleonApi.exec
+      >,
+    [napoleonConfig],
+  );
+  const onResetArgs = useCallback(
+    (args: Parameters<typeof napoleonApi.exec>) => {
+      if (args[7]) setConfig((current) => ({ ...current, ...args[7] }));
+    },
+    [setConfig],
+  );
 
   useEffect(() => {
     apiExec('reset', undefined, undefined, undefined, undefined, undefined, undefined, DEFAULT_NAPOLEON_CONFIG);
@@ -101,6 +118,8 @@ export function useNapoleonGame() {
     hintLoading,
     apiExec,
     napoleonConfig,
+    resetArgs,
+    onResetArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

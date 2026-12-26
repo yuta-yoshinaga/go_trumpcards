@@ -333,10 +333,12 @@ const aluetteDefinition: GameDefinition<
   useView: useAluetteView,
   tutorial: ALUETTE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: ALUETTE_HAND_SIZE },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseAluetteCommand,
     formatResponse: formatAluetteState,
     helpText: ALUETTE_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => {
     const humanPlayer = state.players.find((p) => p.isHuman);

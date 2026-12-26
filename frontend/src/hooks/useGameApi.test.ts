@@ -54,7 +54,7 @@ describe('useGameApi', () => {
     const { result } = renderHook(() => useGameApi(apiFn), { wrapper: createWrapper() });
 
     await act(async () => {
-      await result.current.exec('arg1', 'arg2');
+      await expect(result.current.exec('arg1', 'arg2')).resolves.toBe(true);
     });
 
     expect(apiFn).toHaveBeenCalledWith('arg1', 'arg2');
@@ -90,11 +90,21 @@ describe('useGameApi', () => {
     const { result } = renderHook(() => useGameApi(apiFn), { wrapper: createWrapper() });
 
     await act(async () => {
-      await result.current.exec();
+      await expect(result.current.exec()).resolves.toBe(false);
     });
 
     expect(result.current.error).toBe(NETWORK_ERROR_MESSAGE());
     expect(result.current.state).toBeNull();
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('returns false for a rejected action in a successful HTTP response', async () => {
+    const apiFn = vi.fn().mockResolvedValue({ message: 'illegal move', messageCode: '' });
+    const { result } = renderHook(() => useGameApi(apiFn), { wrapper: createWrapper() });
+    await act(async () => {
+      await expect(result.current.exec('play')).resolves.toBe(false);
+    });
+    expect(result.current.state).toEqual({ message: 'illegal move', messageCode: '' });
     expect(result.current.loading).toBe(false);
   });
 

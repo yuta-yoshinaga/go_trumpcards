@@ -202,9 +202,30 @@ beforeEach(() => {
 
 afterEach(() => {
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1024 });
+  localStorage.removeItem('cli-mode-napoleon');
 });
 
 describe('NapoleonPage', () => {
+  it('sends the GUI reset tuple from CLI', async () => {
+    renderWithProviders(<NapoleonPage />);
+    await screen.findByRole('button', { name: /CLI/i });
+    fireEvent.change(screen.getByLabelText('CPU難易度'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('目標スコア'), { target: { value: '200' } });
+    fireEvent.change(screen.getByLabelText('最低ビッド'), { target: { value: '13' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
+    const prompt = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(prompt, { target: { value: 'reset' } });
+    fireEvent.keyDown(prompt, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, undefined, undefined, undefined, undefined, undefined, {
+        cpuDifficulty: 2,
+        pointLimit: 200,
+        minBid: 13,
+      }),
+    );
+  });
+
   it('keeps score table column headings on one line', async () => {
     mockExec.mockResolvedValue(roundEndState);
     const { container } = renderWithProviders(<NapoleonPage />);

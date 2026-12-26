@@ -17,13 +17,20 @@ export const BACCARAT_BANQUE_BET_AMOUNT_OPTIONS = [10, 50, 100, 500] as const;
 
 /** Manages Baccarat Banque state and settings. */
 export function useBaccaratBanqueGame() {
-  const { config, handleConfigChange } = useGameConfig(DEFAULT_BACCARAT_BANQUE_CONFIG);
+  const { config, setConfig, handleConfigChange } = useGameConfig(DEFAULT_BACCARAT_BANQUE_CONFIG);
   const game = useGameApi(baccaratbanqueApi.exec);
   useEffect(() => {
     void game.exec('reset');
   }, [game.exec]);
+  const resetArgs = useCallback(() => ['reset', config] as Parameters<typeof baccaratbanqueApi.exec>, [config]);
   const handleResetWithConfig = useCallback(() => {
-    void game.exec('reset', config);
-  }, [game.exec, config]);
-  return { ...game, config, handleConfigChange, handleResetWithConfig };
+    void game.exec(...resetArgs());
+  }, [game.exec, resetArgs]);
+  const onResetArgs = useCallback(
+    (args: Parameters<typeof baccaratbanqueApi.exec>) => {
+      if (args[1]) setConfig((current) => ({ ...current, ...args[1] }));
+    },
+    [setConfig],
+  );
+  return { ...game, config, handleConfigChange, handleResetWithConfig, resetArgs, onResetArgs };
 }

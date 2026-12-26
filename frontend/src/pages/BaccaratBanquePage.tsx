@@ -75,6 +75,8 @@ function BaccaratBanquePageContent() {
     config,
     handleConfigChange,
     handleResetWithConfig,
+    resetArgs,
+    onResetArgs,
   } = useBaccaratBanqueGame();
 
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('baccaratbanque');
@@ -84,8 +86,10 @@ function BaccaratBanquePageContent() {
       parseCommand: parseBaccaratBanqueCommand,
       formatResponse: formatBaccaratBanqueState,
       helpText: BACCARATBANQUE_CLI_HELP,
+      resetArgs,
+      onResetArgs,
     }),
-    [],
+    [resetArgs, onResetArgs],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 

@@ -23,11 +23,15 @@ export const TARGET_SCORE_OPTIONS = [500, 750, 1000, 1500] as const;
 
 /** Hook that manages Belote game state and player actions. */
 export function useBeloteGame() {
-  const { exec, config, ...rest } = useTrickGameBase({
+  const { exec, config, setConfig, ...rest } = useTrickGameBase({
     apiFn: beloteApi.exec,
     defaultConfig: DEFAULT_BELOTE_CONFIG,
     getHint: (state) => state.hint ?? null,
   });
+  const resetArgs = useCallback(
+    () => ['reset', undefined, undefined, config] as Parameters<typeof beloteApi.exec>,
+    [config],
+  );
 
   const handleOrderUp = useCallback(() => {
     void (exec as unknown as (command: string) => Promise<void>)('orderup');
@@ -48,5 +52,14 @@ export function useBeloteGame() {
     [exec],
   );
 
-  return { ...rest, exec, beloteConfig: config, handleOrderUp, handlePass, handleCallTrump };
+  return {
+    ...rest,
+    exec,
+    beloteConfig: config,
+    setBeloteConfig: setConfig,
+    resetArgs,
+    handleOrderUp,
+    handlePass,
+    handleCallTrump,
+  };
 }

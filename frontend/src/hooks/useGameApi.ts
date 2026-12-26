@@ -55,7 +55,8 @@ export function useGameApi<TState, TArgs extends unknown[]>(
   setState: React.Dispatch<React.SetStateAction<TState | null>>;
   loading: boolean;
   error: string | null;
-  exec: (...args: TArgs) => Promise<void>;
+  /** Resolves true when accepted; resolves false on API failure, rejected action, or after unmount. */
+  exec: (...args: TArgs) => Promise<boolean>;
   retry: GameApiRetry;
 } {
   const [state, setState] = useState<TState | null>(null);
@@ -99,7 +100,7 @@ export function useGameApi<TState, TArgs extends unknown[]>(
   const mutateAsyncRef = useRef(mutation.mutateAsync);
   mutateAsyncRef.current = mutation.mutateAsync;
 
-  const execFn = useCallback(async (...args: TArgs) => {
+  const execFn = useCallback(async (...args: TArgs): Promise<boolean> => {
     lastArgsRef.current = args;
     setLoading(true);
     try {
@@ -108,7 +109,8 @@ export function useGameApi<TState, TArgs extends unknown[]>(
       const res = await mutateAsyncRef.current(args);
       // Everything past this point touches the component or its side effects, so a
       // gone component gets none of it — no state write, no sound, no onSuccess.
-      if (!mountedRef.current) return;
+      if (!mountedRef.current) return false;
+      const accepted = !isRejectedAction(res);
       setState(res);
       // Sound must never break exec: optional-call the context methods
       // (test files mock the provider module with partial shapes) and
@@ -122,8 +124,9 @@ export function useGameApi<TState, TArgs extends unknown[]>(
         // never let sound failures reach game state
       }
       await onSuccessRef.current?.(res, args);
+      return accepted;
     } catch (e) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current) return false;
       const failure = describeApiFailure(e);
       setError(failure.message);
       setRetryable(failure.retryable);
@@ -133,6 +136,7 @@ export function useGameApi<TState, TArgs extends unknown[]>(
       } catch {
         // never let sound failures mask the API error
       }
+      return false;
     } finally {
       if (mountedRef.current) setLoading(false);
     }

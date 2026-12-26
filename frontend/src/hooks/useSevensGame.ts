@@ -164,6 +164,14 @@ export function useSevensGame() {
     [exec, jokerCardIdx],
   );
 
+  const resetArgs = useCallback(() => ['reset', -1, 0, 0, config] as Parameters<typeof sevensApi.exec>, [config]);
+  const onResetArgs = useCallback(
+    (args: Parameters<typeof sevensApi.exec>) => {
+      if (args[4]) setConfig((current) => ({ ...current, ...args[4] }));
+    },
+    [setConfig],
+  );
+
   return {
     state: displayState,
     placedJoker,
@@ -173,6 +181,8 @@ export function useSevensGame() {
     jokerCardIdx,
     setJokerCardIdx,
     config,
+    resetArgs,
+    onResetArgs,
     handleConfigChange,
     handleToggle,
     handleCardPlay,
