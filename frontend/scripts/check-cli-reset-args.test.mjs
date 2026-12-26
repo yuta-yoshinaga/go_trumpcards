@@ -57,6 +57,7 @@ describe('check-cli-reset-args', () => {
   it('requires both CLI properties on special pages when the parser sends config', () => {
     expect(broken('Bourre', 'sources', '      resetArgs,', '')).toContain('no resetArgs');
     expect(broken('Bourre', 'sources', '      onResetArgs,', '')).toContain('onResetArgs');
+    expect(broken('PigsTail', 'parsers', "args: ['reset']", "args: ['reset', undefined, 6]")).toContain('onResetArgs');
   });
 
   it('fails a real page that loses either CLI property', () => {

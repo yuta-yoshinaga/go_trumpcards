@@ -143,7 +143,8 @@ export function declaredShape(apiText) {
   return null;
 }
 
-// These forms have multiple settings or object requests; TypeScript checks their argument types.
+// These forms have multiple settings or object requests, so there is no single position to compare.
+// The page tests pin the exact arguments.
 const TYPE_CHECKED_FORMS = new Set(['BlackJack', 'Bourre', 'Horse', 'OldMaid', 'PigsTail', 'SixCardGolf', 'Tichu']);
 
 function checkTypeCheckedForm(sources, parsers) {
@@ -164,15 +165,15 @@ function checkTypeCheckedForm(sources, parsers) {
     )
   )
     errors.push('GUI reset does not use resetArgs');
-  const parsedSettings = [...nodes, ...parsers.flatMap((text) => collect(parse(text)))].some(
-    (n) =>
-      ts.isObjectLiteralExpression(n) &&
-      isResetLiteral(property(n, 'command')?.initializer) &&
-      property(n, 'config') &&
-      ts.isArrayLiteralExpression(n.parent) &&
-      ts.isPropertyAssignment(n.parent.parent) &&
-      n.parent.parent.name.getText() === 'args',
-  );
+  const parsedSettings = [...nodes, ...parsers.flatMap((text) => collect(parse(text)))].some((n) => {
+    if (!ts.isPropertyAssignment(n) || n.name.getText() !== 'args') return false;
+    const args = unwrap(n.initializer);
+    if (!ts.isArrayLiteralExpression(args) || !args.elements[0]) return false;
+    const first = unwrap(args.elements[0]);
+    if (ts.isObjectLiteralExpression(first))
+      return isResetLiteral(property(first, 'command')?.initializer) && property(first, 'config');
+    return isResetLiteral(first) && args.elements.slice(1).some((e) => !isUndefined(e));
+  });
   if (parsedSettings && !property(config, 'onResetArgs')) errors.push('CLI settings require onResetArgs');
   return { status: 'wired', compared: 0, errors };
 }
