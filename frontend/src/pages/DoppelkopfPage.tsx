@@ -360,7 +360,9 @@ const doppelkopfDefinition: GameDefinition<
   useView: useDoppelkopfView,
   tutorial: DK_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 6 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseDoppelkopfCommand,
     formatResponse: formatDoppelkopfState,
     helpText: DOPPELKOPF_HELP,

@@ -441,7 +441,9 @@ const ecarteDefinition: GameDefinition<EcarteResponse, EcarteGame, Parameters<ty
   useView: useEcarteView,
   tutorial: ECARTE_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 5 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseEcarteCommand,
     formatResponse: formatEcarteState,
     helpText: ECARTE_HELP,

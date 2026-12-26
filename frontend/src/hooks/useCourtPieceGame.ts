@@ -3,6 +3,9 @@ import { type CourtPieceConfigInput, courtPieceApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const COURT_PIECE_RESET_LEADING = ['reset'] as const;
 
 /** Default Court Piece (Rang) game configuration. */
 export const DEFAULT_COURT_PIECE_CONFIG: Required<CourtPieceConfigInput> = {
@@ -41,7 +44,8 @@ export const TRUMP_SUIT_OPTIONS: { value: number; key: string }[] = [
  */
 export function useCourtPieceGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<CourtPieceConfigInput>>(DEFAULT_COURT_PIECE_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<CourtPieceConfigInput>>(DEFAULT_COURT_PIECE_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -49,10 +53,15 @@ export function useCourtPieceGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(courtPieceApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof courtPieceApi.exec>,
+    Required<CourtPieceConfigInput>
+  >({ leading: COURT_PIECE_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Declares the trump suit (1=♠ 2=♣ 3=♥ 4=♦) during the TrumpDeclaration phase. */
   const handleDeclareTrump = useCallback(
@@ -90,6 +99,8 @@ export function useCourtPieceGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleDeclareTrump,
     handlePlay,
     handleNextTrick,

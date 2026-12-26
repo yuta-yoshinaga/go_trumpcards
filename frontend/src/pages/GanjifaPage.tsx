@@ -291,7 +291,9 @@ const ganjifaDefinition: GameDefinition<
   useView: useGanjifaView,
   tutorial: GANJIFA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', trickArea: true, footerHandSize: 10 },
-  cli: () => ({
+  cli: ({ game }) => ({
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     parseCommand: parseGanjifaCommand,
     formatResponse: formatGanjifaState,
     helpText: GANJIFA_HELP,

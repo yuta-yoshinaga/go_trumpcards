@@ -3,6 +3,9 @@ import { type FortyFivesConfigInput, fortyFivesApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const FORTY_FIVES_RESET_LEADING = ['reset'] as const;
 
 /** Default Auction Forty-Fives game configuration. */
 export const DEFAULT_FORTY_FIVES_CONFIG: Required<FortyFivesConfigInput> = {
@@ -31,7 +34,8 @@ export const TARGET_POINTS_OPTIONS = [30, 45, 60] as const;
  */
 export function useFortyFivesGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<FortyFivesConfigInput>>(DEFAULT_FORTY_FIVES_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<FortyFivesConfigInput>>(DEFAULT_FORTY_FIVES_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -39,10 +43,15 @@ export function useFortyFivesGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(fortyFivesApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof fortyFivesApi.exec>,
+    Required<FortyFivesConfigInput>
+  >({ leading: FORTY_FIVES_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Submits a bid (0=Pass 15 20 25). */
   const handleBid = useCallback(
@@ -80,6 +89,8 @@ export function useFortyFivesGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleBid,
     handlePlay,
     handleNextTrick,

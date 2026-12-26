@@ -3,6 +3,9 @@ import { type DehlaPakadConfigInput, dehlaPakadApi } from '../api/gameApi';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
+
+const DEHLA_PAKAD_RESET_LEADING = ['reset'] as const;
 
 /** Default Dehla Pakad configuration. */
 export const DEFAULT_DEHLA_PAKAD_CONFIG: Required<DehlaPakadConfigInput> = {
@@ -34,7 +37,8 @@ export const DEHLA_PAKAD_SUITS = [
  */
 export function useDehlaPakadGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config, handleConfigChange } = useGameConfig<Required<DehlaPakadConfigInput>>(DEFAULT_DEHLA_PAKAD_CONFIG);
+  const { config, setConfig, handleConfigChange } =
+    useGameConfig<Required<DehlaPakadConfigInput>>(DEFAULT_DEHLA_PAKAD_CONFIG);
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -42,10 +46,15 @@ export function useDehlaPakadGame() {
 
   const { state, loading, error, exec, retry } = useGameApi(dehlaPakadApi.exec, { onSuccess });
 
+  const { resetArgs, onResetArgs } = useResetConfigArgs<
+    Parameters<typeof dehlaPakadApi.exec>,
+    Required<DehlaPakadConfigInput>
+  >({ leading: DEHLA_PAKAD_RESET_LEADING, config, setConfig, wrap: true });
+
   /** Resets the game, applying the current config. */
   const reset = useCallback(() => {
-    void exec('reset', { config });
-  }, [exec, config]);
+    void exec(...resetArgs());
+  }, [exec, resetArgs]);
 
   /** Calls the trump suit. */
   const handleSelectTrump = useCallback(
@@ -78,6 +87,8 @@ export function useDehlaPakadGame() {
     toggleCard,
     clearSelection,
     reset,
+    resetArgs,
+    onResetArgs,
     handleSelectTrump,
     handlePlay,
     handleNextHand,
