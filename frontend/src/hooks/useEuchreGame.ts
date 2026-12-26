@@ -5,6 +5,7 @@ import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
 import { useHintRequest } from './useHintRequest';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Euchre game configuration. */
 export const DEFAULT_EUCHRE_CONFIG: EuchreConfig = {
@@ -21,11 +22,17 @@ export const CPU_DIFFICULTY_OPTIONS = [
 
 /** Available point limit options for Euchre. */
 export const POINT_LIMIT_OPTIONS = [5, 7, 10, 15, 21] as const;
+const RESET_LEADING_ARGS = ['reset', undefined, undefined, undefined] as const;
 
 /** Hook that manages Euchre game state, bidding, and player actions. */
 export function useEuchreGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: euchreConfig, handleConfigChange } = useGameConfig<EuchreConfig>(DEFAULT_EUCHRE_CONFIG);
+  const { config: euchreConfig, setConfig, handleConfigChange } = useGameConfig<EuchreConfig>(DEFAULT_EUCHRE_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof euchreApi.exec>, EuchreConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: euchreConfig,
+    setConfig,
+  });
   const [hint, setHint] = useState<EuchreHint | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -95,6 +102,7 @@ export function useEuchreGame() {
     hintLoading,
     apiExec,
     euchreConfig,
+    ...resetConfigArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

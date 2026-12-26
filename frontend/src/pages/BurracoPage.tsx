@@ -616,10 +616,12 @@ const burracoDefinition: GameDefinition<
   useView: useBurracoView,
   tutorial: CA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 11 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBurracoCommand,
     formatResponse: formatBurracoState,
     helpText: BURRACO_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -636,10 +638,7 @@ const burracoDefinition: GameDefinition<
     };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.burracoConfig.cpuDifficulty,
-      pointLimit: game.burracoConfig.pointLimit,
-    });
+    void game.gameExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

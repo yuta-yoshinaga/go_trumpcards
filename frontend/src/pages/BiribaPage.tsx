@@ -602,10 +602,12 @@ const biribaDefinition: GameDefinition<BiribaResponse, BiribaGame, Parameters<ty
   useView: useBiribaView,
   tutorial: CA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 11 },
-  cli: () => ({
+  cli: ({ game }) => ({
     parseCommand: parseBiribaCommand,
     formatResponse: formatBiribaState,
     helpText: BIRIBA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
   }),
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
@@ -622,10 +624,7 @@ const biribaDefinition: GameDefinition<BiribaResponse, BiribaGame, Parameters<ty
     };
   },
   reset: ({ game }) => {
-    void game.gameExec('reset', undefined, {
-      cpuDifficulty: game.biribaConfig.cpuDifficulty,
-      pointLimit: game.biribaConfig.pointLimit,
-    });
+    void game.gameExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {

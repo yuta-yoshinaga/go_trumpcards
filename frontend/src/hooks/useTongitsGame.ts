@@ -4,6 +4,7 @@ import type { TongitsConfig } from '../types/card';
 import { useCardSelection } from './useCardSelection';
 import { useGameApi } from './useGameApi';
 import { useGameConfig } from './useGameConfig';
+import { useResetConfigArgs } from './useResetConfigArgs';
 
 /** Default Tongits game configuration. */
 export const DEFAULT_TONGITS_CONFIG: TongitsConfig = {
@@ -20,11 +21,17 @@ export const CPU_DIFFICULTY_OPTIONS = [
 
 /** Available point limit options for Tongits. */
 export const POINT_LIMIT_OPTIONS = [25, 50, 100, 150] as const;
+const RESET_LEADING_ARGS = ['reset', undefined] as const;
 
 /** Hook that manages Tongits game state and player actions. */
 export function useTongitsGame() {
   const { selected: selectedCardIndices, toggle: toggleCard, clear: clearSelection } = useCardSelection();
-  const { config: tongitsConfig, handleConfigChange } = useGameConfig<TongitsConfig>(DEFAULT_TONGITS_CONFIG);
+  const { config: tongitsConfig, setConfig, handleConfigChange } = useGameConfig<TongitsConfig>(DEFAULT_TONGITS_CONFIG);
+  const resetConfigArgs = useResetConfigArgs<Parameters<typeof tongitsApi.exec>, TongitsConfig>({
+    leading: RESET_LEADING_ARGS,
+    config: tongitsConfig,
+    setConfig,
+  });
 
   const onSuccess = useCallback(() => {
     clearSelection();
@@ -78,6 +85,7 @@ export function useTongitsGame() {
     error,
     exec: sendCommand,
     tongitsConfig,
+    ...resetConfigArgs,
     selectedCardIndices,
     toggleCard,
     clearSelection,

@@ -582,10 +582,12 @@ const canastaDefinition: GameDefinition<
   useView: useCanastaView,
   tutorial: CA_TUTORIAL_STEPS,
   skeleton: { kind: 'trick-taking', opponents: 1, centerCard: true, trickArea: true, footerHandSize: 11 },
-  cli: ({ frontendHint }) => ({
+  cli: ({ game, frontendHint }) => ({
     parseCommand: parseCanastaCommand,
     formatResponse: formatCanastaState,
     helpText: CANASTA_HELP,
+    resetArgs: game.resetArgs,
+    onResetArgs: game.onResetArgs,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
   phase: ({ state, view }) => ({
@@ -601,10 +603,7 @@ const canastaDefinition: GameDefinition<
     return { isHumanTurn };
   },
   reset: ({ game }) => {
-    void game.exec('reset', undefined, {
-      cpuDifficulty: game.canastaConfig.cpuDifficulty,
-      pointLimit: game.canastaConfig.pointLimit,
-    });
+    void game.gameExec(...game.resetArgs());
   },
   settings: ({ game, t, tc, frontendHint }) => [
     {
