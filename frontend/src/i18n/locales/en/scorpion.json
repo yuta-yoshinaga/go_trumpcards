@@ -22,7 +22,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "stalemate": "Stalemate",
   "cannotDealEmptyColExists": "Fill every empty column before dealing",

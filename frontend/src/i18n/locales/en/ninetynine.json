@@ -92,8 +92,6 @@
     "trumpWithCard": "Trump with a card",
     "discardLowest": "Discard your lowest card"
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "trickWinnerBadge": "WIN",
   "legalPlay": "Playable",
   "followSuitRequired": "Must follow the led suit"

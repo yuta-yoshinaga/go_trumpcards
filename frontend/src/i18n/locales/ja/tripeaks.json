@@ -33,7 +33,6 @@
   "stalemate": "手詰まりです",
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "removeHint": "ヒントがあります: 行{{row}}・列{{col}}の{{card}}を除去できます",
   "hintType": {

@@ -35,7 +35,6 @@
   "gameOver": "Game over",
   "gameOverSummary": "Reached {{count}}/104 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "There are eight foundations, two per suit. They **start empty**: the first four build from A and the other four from 2, in the same suit by skipping one rank and wrapping around (A-3-5-...-K-2-4-...-Q; 2-4-6-...-Q-A-3-...-K). All eight need 13 cards (104 total) to win.",
     "tableau": "Sixteen tableau spaces are dealt one card each, and four reserve piles are dealt three cards each (16 cards on the tableau and 12 in reserve; the remaining 76 cards are the stock). Each tableau space holds **one card and cards cannot be stacked**; cards can be sent to foundations. From reserve, **only the top card** is available, and **an emptied pile is never refilled**.",

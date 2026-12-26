@@ -29,7 +29,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
   "hintAvailable": "Hint available",
-  "noHint": "No hint available",
   "destinationStatusLabel": "Move destinations",
   "listSeparator": ", ",
   "destinationAnnouncement": "Source card: {{card}}. Legal tableau columns: {{tableau}}. Legal foundations: {{foundation}}.",

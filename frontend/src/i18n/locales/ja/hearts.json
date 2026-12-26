@@ -86,8 +86,6 @@
     "dumpHearts": "ハートカードを捨てるチャンス",
     "playHighest": "最も高いカードをプレイ推奨"
   },
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "limitNear": "上限 {{limit}}点に接近 — 到達したプレイヤーが出た時点でゲーム終了です",
   "penaltyOmnibusJD": "ダイヤのジャック獲得 (-10点)"
 }

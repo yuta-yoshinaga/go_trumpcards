@@ -65,7 +65,5 @@
     "resetButton": "リセットボタンで新しいゲームを始められます。"
   },
   "tableCandidateAria": "{{card}}、キャプチャ可能",
-  "tableSelectedAria": "{{card}}、選択済み",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません"
+  "tableSelectedAria": "{{card}}、選択済み"
 }

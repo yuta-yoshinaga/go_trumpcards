@@ -40,7 +40,6 @@
   "gameOver": "Game over",
   "gameOverSummary": "Reached {{count}}/104 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "There are eight foundations. They build up in **alternating colour, not by suit** -- you choose the starting rank, and King wraps round to Ace, 13 cards each. 8 x 13 = 104 wins.",
     "terrace": "The eleven cards on the left are the terrace. **Its top card can only go to a foundation** -- never to the tableau -- and it is never refilled. Letting it stall is how you lose.",

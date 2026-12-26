@@ -33,7 +33,6 @@
   "gameOver": "Game over",
   "gameOverSummary": "Reached {{count}}/104 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "There are eight foundations, two per suit. They **start empty**: an Ace goes up when one appears, and each then builds A-K in suit, 13 cards. All eight -- 8 x 13 = 104 -- wins the game.",
     "tableau": "Eight tableau piles, dealt **one card each** (the other 96 are the stock). Build down **ignoring suit and colour**, but **only one card moves at a time**.",

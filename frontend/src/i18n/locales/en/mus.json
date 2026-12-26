@@ -101,7 +101,5 @@
     "grande": "Grande (highest)",
     "chica": "Chica (lowest)",
     "rankValue": "rank {{rank}}"
-  },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available"
+  }
 }

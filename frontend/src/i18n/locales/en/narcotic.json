@@ -28,7 +28,6 @@
   "stalemate": "The same board keeps returning — there is no further progress",
   "gameClear": "Game Clear! Moves: {{moveCount}}",
   "gameOver": "Game Over",
-  "noHint": "No hint available",
   "hintReason": {
     "remove": "All four exposed cards share a rank — discard them together",
     "move": "Stack pile [{{col}}] onto the pile to its left showing the same rank",

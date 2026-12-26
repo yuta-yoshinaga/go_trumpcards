@@ -27,7 +27,6 @@
   "hintAvailable": "Hint available",
   "doubleClickHint": "Double-click or double-tap a card to send it to the foundation",
   "hintAnnouncement": "Hint: move {{card}} to {{dest}}",
-  "noHint": "No hint available",
   "tutorial": {
     "stockWaste": "Click the stock pile to draw one card. No recycling allowed.",
     "foundation": "Build 8 foundation piles by suit from Ace to King.",

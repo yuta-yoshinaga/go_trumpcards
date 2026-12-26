@@ -67,8 +67,6 @@
     "playButton": "Select a card and press Play. When you lead you may also \"Play and declare\" (meri/monchi), which makes the trick must-follow for everyone.",
     "resetButton": "The reset button starts a new game."
   },
-  "hintRequested": "A hint is available",
-  "noHint": "No hint available",
   "declarationMeri": "Meri (declared on a trump lead) - follow the led suit (play anything if you are void).",
   "declarationMonchi": "Monchi (declared on a plain lead) - follow the led suit (play anything if you are void)."
 }

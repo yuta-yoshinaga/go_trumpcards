@@ -40,7 +40,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "tutorial": {
     "foundation": "The 4 foundations. Build each suit up from the Ace to the King; clear all 52 cards to win.",

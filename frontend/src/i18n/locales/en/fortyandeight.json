@@ -40,7 +40,6 @@
     "counts": "Completed foundations: {{completed}} / Foundation cards: {{foundationCards}} / Remaining cards: {{remaining}}"
   },
   "hintAvailable": "Hint available",
-  "noHint": "No hint available",
   "tutorial": {
     "stockWaste": "Click the stock to draw one card. When the stock runs out you may redeal the waste once.",
     "foundation": "Build 8 foundation piles by suit from Ace to King.",

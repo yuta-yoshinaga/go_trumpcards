@@ -41,7 +41,6 @@
   "gameOver": "Game Over",
   "gameOverSummary": "Reached {{count}}/88 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "tutorial": {
     "queens": "**The eight queens never enter play.** The game is named for the Salic Law barring female succession; the removed queens sit aside as decoration. You play with the remaining 96 cards.",
     "foundation": "There are eight foundations. Start one on an ace and build up to a jack **ignoring suit** (11 cards -- queens are out of play and kings stay put). All 8 x 11 = 88 cards wins. A foundation cannot be used until its column has been opened.",

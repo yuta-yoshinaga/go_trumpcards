@@ -37,7 +37,6 @@
   "moveCount": "Moves",
   "moveAnnouncement": "Moved from {{source}} to {{target}}",
   "foundationProgress": "Foundations: {{count}}/{{total}} ({{percent}}%)",
-  "noHint": "No hint available",
   "phase": {
     "playing": "Playing",
     "gameClear": "Game Clear",

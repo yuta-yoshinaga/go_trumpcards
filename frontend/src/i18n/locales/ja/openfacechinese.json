@@ -78,8 +78,6 @@
   "rowAriaEmpty": "{{label}} {{count}}枚",
   "rowAriaFilled": "{{label}} {{count}}枚: {{cards}}",
   "pendingAnnounce": "配置待ち: {{card}}",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "foulRiskWarning": "注意: {{rows}}に置くと反則（強さの順が崩れます）",
   "settings.cpuDifficulty": "CPU難易度",
   "settings.playerCount": "プレイヤー数",

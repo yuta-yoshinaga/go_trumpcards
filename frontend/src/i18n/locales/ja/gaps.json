@@ -34,7 +34,6 @@
   "stalemate": "手詰まりです",
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
-  "noHint": "ヒントはありません",
   "noRedealsLeft": "再配りはもう使えません",
   "landscapeBanner": "横画面での表示を推奨します",
   "tutorial": {

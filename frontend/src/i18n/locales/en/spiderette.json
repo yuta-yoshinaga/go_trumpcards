@@ -22,7 +22,6 @@
   "gameClear": "Game Clear! Moves: {{moveCount}} Score: {{score}}",
   "gameOver": "Game Over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "hintMoveAnnouncement": "Hint available: move {{card}} from {{tableau}} column {{fromCol}} to {{tableau}} column {{toCol}}.",
   "stalemate": "No more moves",

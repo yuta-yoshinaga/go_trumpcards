@@ -64,7 +64,5 @@
     "trick": "Cards played into the current trick appear here. **There is no trump suit and no follow obligation** — any card is always legal. When equal ranks meet, the card played **first** wins.",
     "hand": "Your hand: 5 cards out of 48. Any luette you hold is named above your hand — the card art alone does not tell you it is the strongest card in the deck.",
     "actions": "A mene is 5 tricks and **taking 3 of them scores 1 point**. You do not need all five. Throw your weakest card on tricks you cannot win and keep the luettes for when they decide one."
-  },
-  "hintRequested": "A hint is available",
-  "noHint": "No hint available"
+  }
 }

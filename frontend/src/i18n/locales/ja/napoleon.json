@@ -119,7 +119,5 @@
     "scoreTable": "スコア表です。ナポレオンチームと連合軍の得点が表示されます。",
     "resetButton": "リセットボタンで新しいゲームを始められます。"
   },
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません",
   "pointLimitLine": "目標: ±{{limit}}点で決着"
 }

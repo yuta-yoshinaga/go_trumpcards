@@ -22,7 +22,6 @@
   "gameOver": "ゲームオーバー",
   "gameOverSummary": "組札 {{count}}/{{total}} 枚 ({{percent}}%)",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "foundationAriaLabel": "{{suit}} 組札 {{count}}枚（全体 {{placed}} / {{total}} 枚）",
   "emptyFoundationAriaLabel": "空の組札 ({{suit}})（全体 {{placed}} / {{total}} 枚）",

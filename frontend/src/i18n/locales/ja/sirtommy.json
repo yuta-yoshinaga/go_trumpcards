@@ -38,7 +38,6 @@
   "gameOver": "ゲームオーバー",
   "gameOverSummary": "組札 {{count}}/52 枚（{{percent}}%）まで到達",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "stalemate": "手詰まりです",
   "landscapeBanner": "横画面での表示を推奨します",

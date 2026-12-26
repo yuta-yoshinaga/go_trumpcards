@@ -72,6 +72,5 @@
     "discard_weak": "This trick is out of reach — throw a weak card"
   },
   "hintButton": "Hint",
-  "hintRequested": "Hint available",
-  "noHint": "No hint available"
+  "hintRequested": "Hint available"
 }

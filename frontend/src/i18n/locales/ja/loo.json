@@ -64,7 +64,5 @@
     "resetButton": "リセットボタンで新しいゲームを始められます。"
   },
   "statusAria": "{{name}}: {{status}}",
-  "playRiskTooltip": "参加すると、そのラウンドで1トリックも取れなかった場合プールへ支払います",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません"
+  "playRiskTooltip": "参加すると、そのラウンドで1トリックも取れなかった場合プールへ支払います"
 }

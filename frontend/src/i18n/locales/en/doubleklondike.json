@@ -32,7 +32,6 @@
   "gameOver": "Game Over",
   "playing": "Playing",
   "stalemateGuidance": "No more moves are available. Undo a move or start a new game.",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "tutorial": {
     "board": "Klondike played with two decks (104 cards). There are 9 tableau columns, 8 foundations (two per suit), and a stock.",

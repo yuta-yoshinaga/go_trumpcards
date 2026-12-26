@@ -19,7 +19,6 @@
   "stalemate": "手詰まりです",
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
-  "noHint": "ヒントはありません",
   "hintAnnouncement": {
     "pair": "ヒント: ピラミッドの{{row1}}行{{col1}}列と{{row2}}行{{col2}}列のペアを除去",
     "king": "ヒント: ピラミッドの{{row1}}行{{col1}}列のキングを除去",

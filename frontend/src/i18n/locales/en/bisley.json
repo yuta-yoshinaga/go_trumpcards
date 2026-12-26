@@ -37,7 +37,6 @@
   "landscapeBanner": "Landscape mode recommended",
   "moveCount": "Moves",
   "nextRankBadge": "Next: {{rank}}",
-  "noHint": "No hint available",
   "phase": {
     "playing": "Playing",
     "gameClear": "Game Clear",

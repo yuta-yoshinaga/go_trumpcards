@@ -28,7 +28,6 @@
   "gameOverSummary": "Reached {{count}}/{{total}} cards on the foundations ({{percent}}%)",
   "hintAvailable": "Hint available",
   "hintMove": "Move {{card}}: {{from}} → {{to}}",
-  "noHint": "No hint available",
   "tutorial": {
     "foundation": "The four foundations start EMPTY. Build each up by suit from Ace to King.",
     "tableau": "All 52 cards are dealt face-up across 10 columns (two hold 6, eight hold 5). Only the rightmost card of a column can move.",

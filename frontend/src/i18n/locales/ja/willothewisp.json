@@ -23,7 +23,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}} スコア: {{score}}",
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "stalemate": "手詰まりです",
   "dealsRemaining": "残り{{count}}回配れます",

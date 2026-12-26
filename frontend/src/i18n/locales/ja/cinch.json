@@ -82,7 +82,5 @@
     "heart": "ハート",
     "diamond": "ダイヤ"
   },
-  "trumpLabel": "切り札",
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません"
+  "trumpLabel": "切り札"
 }

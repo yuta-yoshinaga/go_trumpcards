@@ -18,7 +18,6 @@
     "gameOver": "残り{{pileCount}}パイル / {{moveCount}}手"
   },
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "stalemate": "手詰まりです",
   "hintMove": "パイル{{from}} → パイル{{to}}。{{reason}}",

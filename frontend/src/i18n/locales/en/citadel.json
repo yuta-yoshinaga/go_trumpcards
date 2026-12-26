@@ -26,7 +26,6 @@
   "gameOverSummary": "Reached {{count}}/52 cards on the foundations ({{percent}}%)",
   "hintAvailable": "Hint available",
   "hintAnnouncement": "Hint: move {{card}} from {{from}} to {{to}}",
-  "noHint": "No hint available",
   "selectionTableauSource": "column {{col}}",
   "selectionMoves_one": "{{card}} selected from {{source}} has {{count}} legal destination",
   "selectionMoves_other": "{{card}} selected from {{source}} has {{count}} legal destinations",

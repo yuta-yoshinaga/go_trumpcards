@@ -22,7 +22,6 @@
   "gameClear": "Game clear! Moves: {{moveCount}}",
   "gameOver": "Game over",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "A hint is available",
   "doubleClickHint": "Double-click or double-tap a card to send it to the foundation",
   "hintSentence": "Move: {{card}} in column {{fromCol}} → {{dest}}",

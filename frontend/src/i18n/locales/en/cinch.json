@@ -82,7 +82,5 @@
     "heart": "Heart",
     "diamond": "Diamond"
   },
-  "trumpLabel": "Trump",
-  "hintRequested": "Hint available",
-  "noHint": "No hint available"
+  "trumpLabel": "Trump"
 }

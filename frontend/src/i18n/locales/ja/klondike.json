@@ -23,7 +23,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
-  "noHint": "ヒントはありません",
   "hintAvailable": "ヒントがあります",
   "foundationAriaLabel": "{{suit}} {{suitName}} 組札 {{count}}枚",
   "emptyFoundationAriaLabel": "空の組札 ({{suit}} {{suitName}})",

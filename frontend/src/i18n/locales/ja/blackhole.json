@@ -16,7 +16,6 @@
   "gameClear": "ゲームクリア！ 手数: {{moveCount}}",
   "gameOver": "ゲームオーバー",
   "playing": "プレイ中",
-  "noHint": "積めるカードはありません",
   "hintAvailable": "積めるカードがあります",
   "tutorial": {
     "board": "中央のブラックホールと、17の3枚扇です。各扇の最上位カードだけを操作できます。",

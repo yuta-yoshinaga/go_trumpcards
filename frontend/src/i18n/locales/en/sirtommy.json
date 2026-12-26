@@ -38,7 +38,6 @@
   "gameOver": "Game Over",
   "gameOverSummary": "Reached {{count}}/52 cards on the foundations ({{percent}}%)",
   "playing": "Playing",
-  "noHint": "No hint available",
   "hintAvailable": "Hint available",
   "stalemate": "Stalemate",
   "landscapeBanner": "Landscape mode recommended",

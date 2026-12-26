@@ -35,7 +35,6 @@
   "gameOver": "Game over",
   "gameOverSummary": "Reached {{count}}/52 cards on the foundations ({{percent}}%)",
   "hintAvailable": "A hint is available",
-  "noHint": "No hint available",
   "sourceMoveAnnouncement": "{{source}} selected. The available destination is an empty slot. Select an empty slot to move.",
   "sourceMoveNoDestination": "{{source}} selected. There are no empty slots available as a destination.",
   "wasteMoveAnnouncement": "Waste selected. It can move to an empty slot or a foundation.",

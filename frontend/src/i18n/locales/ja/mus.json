@@ -101,7 +101,5 @@
     "grande": "グランデ（最高札）",
     "chica": "チカ（最低札）",
     "rankValue": "ランク {{rank}}"
-  },
-  "hintRequested": "ヒントがあります",
-  "noHint": "ヒントはありません"
+  }
 }

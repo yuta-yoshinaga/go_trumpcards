@@ -67,8 +67,6 @@
     "caption": "strong → weak",
     "badgeTitle": "Trump"
   },
-  "hintRequested": "Hint available",
-  "noHint": "No hint available",
   "livePoints": {
     "title": "Card points so far",
     "re": "Re: {{points}} (needs {{target}})",

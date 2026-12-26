@@ -83,7 +83,5 @@
     "playButton": "Select a card, then play it with this button. When you deal, the scarto buries the talon: two cards at four seats, three at three.",
     "info": "Tarocco Piemontese is the tarot of Piedmont in northern Italy. Cards are counted in groups of three (each group worth its values minus two), 78 points in the whole deck. Every deal settles zero-sum against the table, and the highest cumulative score after the set number of deals wins.",
     "resetButton": "The reset button starts a new game."
-  },
-  "hintRequested": "A hint is available",
-  "noHint": "No hint available"
+  }
 }

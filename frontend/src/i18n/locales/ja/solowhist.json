@@ -35,12 +35,10 @@
     "discard_low": "フォローできないので低い札を捨てる"
   },
   "hintAvailable": "ヒント",
-  "hintRequested": "ヒントがあります",
   "misereBadge": "特殊",
   "misereDesc": "ミゼールは1トリックも取らないことを目指す特殊契約で、失敗すると大きな失点になります。",
   "nextRound": "次のラウンド",
   "nextTrick": "次のトリック",
-  "noHint": "ヒントはありません",
   "noTrump": "なし",
   "phase": {
     "bid": "ビッド",

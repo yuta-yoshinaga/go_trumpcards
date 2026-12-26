@@ -55,8 +55,6 @@
     "hand": "Your hand: 21 of the 97 tarot cards. Trumps are shown by name (Angelo, Eremita, ...) rather than by number alone.",
     "actions": "The heart of this game is that **there are 40 trumps** -- nearly double the 21 of every other tarot game here, so the instinct that \"nothing can still be above me\" does not hold. Tracking how many higher trumps have gone is the main skill. As dealer you also bury 13 surplus cards, and those score for your team (13 points)."
   },
-  "hintRequested": "A hint is available",
-  "noHint": "No hint available",
   "trumpCountNote": "40 trumps -- including the 12 zodiac signs, the four elements and the virtues; tracking what is still above you is the skill",
   "trumpTracker": "Trump tracker",
   "noPlayedTrumps": "No trumps played yet",
