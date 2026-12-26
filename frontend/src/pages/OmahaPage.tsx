@@ -208,7 +208,7 @@ function OmahaPageContent() {
         {learningMode && state?.equity && state.potOdds != null && (
           <EquityDisplay equity={state.equity} potOdds={state.potOdds} />
         )}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
             <input type="checkbox" checked={tournamentMode} onChange={(e) => setTournamentMode(e.target.checked)} />
             {t('settings.tournamentMode')}
@@ -221,7 +221,7 @@ function OmahaPageContent() {
             <input type="checkbox" checked={cpuMetaAI} onChange={(e) => setCpuMetaAI(e.target.checked)} />
             {t('settings.cpuMetaAI')}
           </label>
-          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
+          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px] whitespace-nowrap">
             {tc('betting.bettingLimit')}
             <select
               id="omahaBettingLimit"

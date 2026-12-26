@@ -209,7 +209,7 @@ function BigOPageContent() {
         {learningMode && state?.equity && state.potOdds != null && (
           <EquityDisplay equity={state.equity} potOdds={state.potOdds} />
         )}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
             <input type="checkbox" checked={hintEnabled} onChange={(e) => setHintEnabled(e.target.checked)} />
             {tc('hint.toggle', { ns: 'tutorial' })}
@@ -218,7 +218,7 @@ function BigOPageContent() {
             <input type="checkbox" checked={cpuMetaAI} onChange={(e) => setCpuMetaAI(e.target.checked)} />
             {t('settings.cpuMetaAI')}
           </label>
-          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
+          <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px] whitespace-nowrap">
             {tc('betting.bettingLimit')}
             <select
               id="bigoBettingLimit"
