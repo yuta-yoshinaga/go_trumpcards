@@ -502,7 +502,6 @@ const crazyQuiltDefinition: GameDefinition<
   shortcutsEnabled: ({ state }) => state.phase === CrazyQuiltPhase.PLAYING,
   shortcutsTestId: 'crazyquilt-kbd-shortcuts',
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8 min-[1024px]:pt-0',
   resetTutorialId: 'cg-reset-button',
   HeaderExtra,

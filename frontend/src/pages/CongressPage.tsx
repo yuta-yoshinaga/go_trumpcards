@@ -513,7 +513,6 @@ const congressDefinition: GameDefinition<
   shortcutsTestId: 'congress-kbd-shortcuts',
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   resetTutorialId: 'cg-reset-button',
   HeaderExtra,
   Board,

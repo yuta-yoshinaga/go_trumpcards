@@ -411,13 +411,15 @@ describe('BuraPage opponent card backs by viewport', () => {
     expect(screen.getAllByAltText('カード裏面')).toHaveLength(3);
   });
 
-  it('keeps the settings panel in CLI mode, as the hand-wired page did', async () => {
+  it('keeps settings visible and hides the landscape banner in CLI mode', async () => {
     localStorage.clear();
     renderWithProviders(<BuraPage />);
     expect(await screen.findByRole('checkbox', { name: 'ヒント表示' })).toBeInTheDocument();
+    expect(screen.getByText('横画面での表示を推奨します')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /CLI/i }));
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
     expect(screen.getByRole('checkbox', { name: 'ヒント表示' })).toBeInTheDocument();
+    expect(screen.queryByText('横画面での表示を推奨します')).not.toBeInTheDocument();
     localStorage.clear();
   });
 });

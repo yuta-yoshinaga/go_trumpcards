@@ -462,7 +462,6 @@ const pochDefinition: GameDefinition<PochResponse, PochGame, Parameters<typeof p
     },
   ],
   settingsPlacement: 'top',
-  settingsInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   resetTutorialId: 'pc-reset-button',
   HeaderExtra,

@@ -326,9 +326,7 @@ const laughAndLieDownDefinition: GameDefinition<
   },
   actionLogDuringPlay: true,
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   settingsPlacement: 'top',
-  settingsInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   resetTutorialId: 'lld-reset-button',
   reset: ({ game, view }) => {

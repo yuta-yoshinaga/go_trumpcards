@@ -307,9 +307,7 @@ const trexDefinition: GameDefinition<TrexResponse, TrexGame, Parameters<typeof t
   tutorial: TX_TUTORIAL_STEPS,
   skeleton: { kind: 'tableau', topRow: 3, tableau: 4 },
   landscapeBanner: true,
-  landscapeBannerInCliMode: true,
   settingsPlacement: 'top',
-  settingsInCliMode: true,
   contentClassName: 'pt-3 px-2 sm:px-4 lg:px-8',
   actionLogDuringPlay: true,
   cli: () => ({
