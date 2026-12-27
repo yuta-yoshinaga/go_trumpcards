@@ -31,46 +31,39 @@ func TestHorseRoundTripJSON_MidHand(t *testing.T) {
 	assert.Equal(t, beforeTurn, back.GetCurrentTurn(), "手番が変わっている")
 	// **復元した卓で打ち続けられ、結果が正本に戻る。**
 	//
-	// フェーズが進むことだけを見ても足りない ── 回収の配線を繋ぎ直さなくても
-	// `settleIfHandOver` は nil を素通りして HandEnd にするので、**チップが
-	// 動いたか**まで見る (1 ハンド打てばブラインド/アンティは必ず動く)。
-	// **打つ直前の残高と比べる。** 以前は InitialChips と比べており、
-	// 打った結果たまたま全席が初期値へ戻る配りだと「1 席も動いていない」と
-	// 誤検知した (#5812 で 2 回観測、どちらも Horse と無関係な PR)。
-	// 見たいのは「このハンドでチップが動いたか」なので、基準は初期値ではなく
-	// 打つ直前の残高。
-	beforeFold := make([]int, back.GetSeatCount())
-	for i := range beforeFold {
-		beforeFold[i] = back.GetSeatChips(i)
+	// 残高が動いたかでは見ない。引き分けの山分けが続くと、正しく回収しても全席が
+	// 打つ前の残高に戻る (#5812・#5869・#12219)。代わりに正本をありえない残高に
+	// 書き換えてから打つ。種目側の卓は元の残高を持っているので、回収が繋がって
+	// いれば総量は元に戻り、切れていれば書き換えた値のまま残る。配りには依らない。
+	const sentinel = 1
+	for i := range back.GetSeatCount() {
+		back.SetSeatChips(i, sentinel)
 	}
+	require.NotEqual(t, beforeChips, horseTotalChips(&back))
+	// 終わり方は問わない。このハンドで誰かが飛べば HandEnd ではなく GameEnd になる。
+	horseFoldOutHand(t, &back)
+	assert.Equal(t, beforeChips, horseTotalChips(&back), "ハンドの結果が正本に戻っていない (回収が繋がっていない)")
+}
 
-	// **1 ハンドでは足りない。**降りたぶんの掛け金がそのまま自分に戻る配りだと、
-	// 全席が打つ前と同じ残高で終わる。それを「回収が繋がっていない」と読むと
-	// 配りに依存して落ちる (#5869 で 3 回観測、いずれも Horse と無関係な PR)。
-	// 回収が本当に切れていれば**何ハンド打っても**動かないので、動くまで数ハンド
-	// 続ける形にする。
-	moved := false
-	for hand := 0; hand < 3 && !moved; hand++ {
-		if hand > 0 {
-			require.NoError(t, back.NextHand())
-		}
-		horseFoldOutHand(t, &back)
-		require.Equal(t, HorsePhaseHandEnd, back.GetPhase())
-		assert.Equal(t, beforeChips, horseTotalChips(&back), "総量が変わっている")
-		for i := range beforeFold {
-			if back.GetSeatChips(i) != beforeFold[i] {
-				moved = true
-				break
-			}
+// horseBetweenHands は 1 ハンド打ち終えて次を待っている卓を返す。
+//
+// まれに最初のハンドで誰かが飛び、マッチごと終わる (#12219)。その配りでは
+// 「ハンドの合間」を作れないので、配り直す。
+func horseBetweenHands(t *testing.T) *Horse {
+	t.Helper()
+	for range 100 {
+		g := newHorseForTest(t)
+		horseFoldOutHand(t, g)
+		if g.GetPhase() == HorsePhaseHandEnd {
+			return g
 		}
 	}
-	assert.True(t, moved, "3 ハンド打っても残高が 1 席も動いていない (回収が繋がっていない)")
+	require.FailNow(t, "100 回配ってもハンドの合間で止まらない")
+	return nil
 }
 
 func TestHorseRoundTripJSON_BetweenHands(t *testing.T) {
-	g := newHorseForTest(t)
-	horseFoldOutHand(t, g)
-	require.Equal(t, HorsePhaseHandEnd, g.GetPhase())
+	g := horseBetweenHands(t)
 
 	b, err := json.Marshal(g)
 	require.NoError(t, err)
