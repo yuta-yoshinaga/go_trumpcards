@@ -34,6 +34,10 @@ Royal Flush > Straight Flush > Four of a Kind > Full House > Flush > Straight > 
 
 TAG（タイトアグレッシブ）、LAP（ルースパッシブ）、TAP（タイトパッシブ）、LAG（ルースアグレッシブ）、GTO（ゲーム理論最適）の5種類。
 
+### Fixed Limit のルール
+
+Fixed Limit を選んだ場合、プリフロップとフロップはビッグブラインド相当のスモールベット、ターンとリバーはその2倍のビッグベットに固定されます。1ラウンドのレイズは4回までです。オールインは、コール額または固定額のレイズに残りチップが足りない場合に限りできます。
+
 ## ゲームの流れ
 
 ```mermaid

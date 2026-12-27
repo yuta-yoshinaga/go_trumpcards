@@ -293,6 +293,13 @@ func (p *Pineapple) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if p.config.BettingLimit == BettingLimitFixed {
+		player := p.players[p.currentTurn]
+		if err := validateFixedAction(action, amount, player.GetChips(), p.lastBet-player.GetCurrentBet(), p.GetFixedBetAmount(), p.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	p.lastHumanPlayMs = humanPlayMs
 	if p.config.CpuMetaAI && p.humanProfile != nil {
@@ -498,6 +505,9 @@ func (p *Pineapple) executeAction(playerIdx, action, amount int) error {
 
 	bp := toBettingPlayers(p.players)
 	state := p.bettingState()
+	if p.config.BettingLimit == BettingLimitFixed {
+		state.MinRaise = p.GetFixedBetAmount()
+	}
 	maxRaises, maxBetAmount := p.bettingLimits()
 	err := ExecuteBettingAction(bp, state, playerIdx, action, amount, p.config.BigBlind, maxRaises, maxBetAmount)
 	p.syncBettingState(state)
@@ -1204,7 +1214,41 @@ func (p *Pineapple) GetGameEndFlag() bool { return p.gameEndFlag }
 func (p *Pineapple) GetLastBet() int { return p.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (p *Pineapple) GetMinRaise() int { return p.minRaise }
+func (p *Pineapple) GetMinRaise() int {
+	if p.config.BettingLimit == BettingLimitFixed {
+		return p.GetFixedBetAmount()
+	}
+	return p.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet size, or zero for other limits.
+func (p *Pineapple) GetFixedBetAmount() int {
+	if p.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(p.config.BigBlind, p.phase == PineapplePhaseTurn || p.phase == PineapplePhaseRiver)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (p *Pineapple) GetMaxBetAmount() int {
+	if p.config.BettingLimit == BettingLimitFixed {
+		return p.GetFixedBetAmount()
+	}
+	_, amount := p.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (p *Pineapple) IsAllInAllowed() bool {
+	if p.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if p.currentTurn < 0 || p.currentTurn >= len(p.players) {
+		return false
+	}
+	player := p.players[p.currentTurn]
+	return fixedAllInAllowed(player.GetChips(), p.lastBet-player.GetCurrentBet(), p.GetFixedBetAmount(), p.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (p *Pineapple) GetRaiseCount() int { return p.raiseCount }

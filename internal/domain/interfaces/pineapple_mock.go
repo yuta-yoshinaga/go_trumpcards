@@ -354,3 +354,8 @@ func (_m *MockPineappleGame) GetPotOdds() float64 {
 	ret := _m.Called()
 	return ret.Get(0).(float64)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockPineappleGame) GetFixedBetAmount() int {
+	return _m.Called().Int(0)
+}

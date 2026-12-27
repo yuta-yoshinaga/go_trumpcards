@@ -42,6 +42,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { DramahaResponse } from '../types/card';
 import { DramahaPhase, DramahaRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { DRAMAHA_HELP, parseDramahaCommand } from '../utils/cli/commands/dramahaCommands';
 import { formatDramahaState } from '../utils/cli/formatters/dramahaFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
@@ -152,6 +153,8 @@ function DramahaPageContent() {
     },
   });
   const [betAmount, setBetAmount] = useState(20);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
   const [learningMode, setLearningMode] = useState(false);
   const [cpuMetaAI, setCpuMetaAI] = useState(false);
   const { hint, hintEnabled, setHintEnabled } = useGameHint('dramaha', state);
@@ -231,8 +234,8 @@ function DramahaPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -242,9 +245,14 @@ function DramahaPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        label: 'allin',
+        enabled: !options.allInDisabled,
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
   );
   useActionKeyboardNav({ bindings: actionBindings, enabled: canAct && !loading });
 
@@ -735,6 +743,7 @@ function DramahaPageContent() {
                 {canAct && (
                   <div data-tutorial="dr-action-buttons">
                     <BettingControls
+                      {...options}
                       inputId="dramahaBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -744,8 +753,8 @@ function DramahaPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                      onBet={() => execApi('bet', wager, undefined, getElapsed())}
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

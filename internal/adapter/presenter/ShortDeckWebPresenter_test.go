@@ -979,3 +979,22 @@ func TestShortDeckWebPresenter_Output_WithMetaAIProfile(t *testing.T) {
 	assert.True(t, out.MetaAI.Enabled)
 	assert.NotNil(t, out.Profile)
 }
+
+func TestShortDeckWebPresenter_FixedBetFields(t *testing.T) {
+	cfg := domain.DefaultShortDeckConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	players := []*domain.ShortDeckPlayer{domain.NewShortDeckPlayer(true, domain.HoldemStyleTAG), domain.NewShortDeckPlayer(false, domain.HoldemStyleTAG)}
+	game := domain.NewShortDeck(domain.NewTrumpCards(0), players, cfg)
+	players[0].SetChips(1000)
+	game.SetCurrentTurn(0)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.ShortDeckWebPresenter).Output(game, nil)), &out))
+	assert.Greater(t, game.GetFixedBetAmount(), 0)
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.ShortDeckWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
+}

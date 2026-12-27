@@ -50,6 +50,8 @@ type DramahaGame interface {
 	SetConfig(cfg domain.DramahaConfig)
 	// IsHumanTurn 現在の手番が人間かを返す
 	IsHumanTurn() bool
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
 	// GetActedFlags 各プレイヤーのアクション済みフラグを取得する
 	GetActedFlags() []bool
 	// GetHandCount ハンド数を取得する

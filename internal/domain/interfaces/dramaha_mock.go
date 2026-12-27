@@ -309,3 +309,8 @@ func (_m *MockDramahaGame) GetHoleCardCount() int {
 	ret := _m.Called()
 	return ret.Int(0)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockDramahaGame) GetFixedBetAmount() int {
+	return _m.Called().Int(0)
+}

@@ -41,6 +41,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { ShortDeckResponse } from '../types/card';
 import { HoldemPhase, HoldemRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { parseShortdeckCommand, SHORTDECK_HELP } from '../utils/cli/commands/shortdeckCommands';
 import { formatShortdeckState } from '../utils/cli/formatters/shortdeckFormatter';
@@ -129,6 +130,8 @@ function ShortDeckPageContent() {
   const isMobile = useIsMobile();
   const { state, loading, error, exec: execApi, retry } = useGameApi(shortdeckApi.exec);
   const [betAmount, setBetAmount] = useState(20);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
   const [learningMode, setLearningMode] = useState(false);
   // Touch/keyboard-accessible toggle for the ★ rank-override note (title alone is hover-only).
   const [showRuleNote, setShowRuleNote] = useState(false);
@@ -240,8 +243,8 @@ function ShortDeckPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -251,9 +254,14 @@ function ShortDeckPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        label: 'allin',
+        enabled: !options.allInDisabled,
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
   );
 
   useActionKeyboardNav({
@@ -589,6 +597,7 @@ function ShortDeckPageContent() {
                 {canAct && (
                   <div data-tutorial="sd-action-buttons">
                     <BettingControls
+                      {...options}
                       inputId="shortdeckBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -598,8 +607,8 @@ function ShortDeckPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                      onBet={() => execApi('bet', wager, undefined, getElapsed())}
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

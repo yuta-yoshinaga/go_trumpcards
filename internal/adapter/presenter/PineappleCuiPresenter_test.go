@@ -23,6 +23,7 @@ import (
 // removeMockCall + m.On(...).
 func setupPineappleCuiMock() *interfaces.MockPineappleGame {
 	m := new(interfaces.MockPineappleGame)
+	m.On("GetFixedBetAmount").Return(0).Maybe()
 	cfg := domain.DefaultPineappleConfig()
 	m.On("GetConfig").Return(cfg)
 	m.On("GetHandCount").Return(1)
@@ -510,4 +511,14 @@ func TestPineappleCuiPresenter_ShowsTheLiveBestHand(t *testing.T) {
 	// **表示のために状態を書き換えていないこと。** ここが動くと、描画のたびに
 	// handRank が更新され、ショーダウンの判定と食い違いうる。
 	assert.Equal(t, beforeRank, players[0].GetHandRank())
+}
+
+func TestPineappleCuiFixedBet(t *testing.T) {
+	m, _ := setupPineappleCuiMockWithPlayers()
+	m.ExpectedCalls = removeMockCall(m.ExpectedCalls, "IsHumanTurn")
+	m.On("IsHumanTurn").Return(true)
+	m.ExpectedCalls = removeMockCall(m.ExpectedCalls, "GetFixedBetAmount")
+	m.On("GetFixedBetAmount").Return(40)
+	m.On("GetEquity").Return((*domain.HoldemEquityResult)(nil))
+	assert.Contains(t, new(presenter.PineappleCuiPresenter).Output(m, nil), "ベット・レイズの額: 40（固定）")
 }

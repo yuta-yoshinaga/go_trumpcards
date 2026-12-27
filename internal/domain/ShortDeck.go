@@ -231,6 +231,13 @@ func (sd *ShortDeck) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if sd.config.BettingLimit == BettingLimitFixed {
+		player := sd.players[sd.currentTurn]
+		if err := validateFixedAction(action, amount, player.GetChips(), sd.lastBet-player.GetCurrentBet(), sd.GetFixedBetAmount(), sd.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	sd.lastHumanPlayMs = humanPlayMs
 	if sd.config.CpuMetaAI && sd.humanProfile != nil {
@@ -309,6 +316,9 @@ func (sd *ShortDeck) executeAction(playerIdx, action, amount int) error {
 
 	bp := toBettingPlayers(sd.players)
 	state := sd.bettingState()
+	if sd.config.BettingLimit == BettingLimitFixed {
+		state.MinRaise = sd.GetFixedBetAmount()
+	}
 	maxRaises, maxBetAmount := sd.bettingLimits()
 	err := ExecuteBettingAction(bp, state, playerIdx, action, amount, sd.config.BigBlind, maxRaises, maxBetAmount)
 	sd.syncBettingState(state)
@@ -587,6 +597,15 @@ func (sd *ShortDeck) bettingLimits() (maxRaises, maxBetAmount int) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (sd *ShortDeck) cpuDecide(idx int) (int, int) {
+	action, amount := sd.cpuDecideRaw(idx)
+	if sd.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	player := sd.players[idx]
+	return correctFixedCPU(action, amount, player.GetChips(), sd.lastBet, player.GetCurrentBet(), sd.GetFixedBetAmount(), sd.raiseCount)
+}
+
+func (sd *ShortDeck) cpuDecideRaw(idx int) (int, int) {
 	p := sd.players[idx]
 	style := p.GetPlayStyle()
 	callAmount := sd.lastBet - p.GetCurrentBet()
@@ -1076,7 +1095,41 @@ func (sd *ShortDeck) GetGameEndFlag() bool { return sd.gameEndFlag }
 func (sd *ShortDeck) GetLastBet() int { return sd.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (sd *ShortDeck) GetMinRaise() int { return sd.minRaise }
+func (sd *ShortDeck) GetMinRaise() int {
+	if sd.config.BettingLimit == BettingLimitFixed {
+		return sd.GetFixedBetAmount()
+	}
+	return sd.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet size, or zero for other limits.
+func (sd *ShortDeck) GetFixedBetAmount() int {
+	if sd.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(sd.config.BigBlind, sd.phase == ShortDeckPhaseTurn || sd.phase == ShortDeckPhaseRiver)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (sd *ShortDeck) GetMaxBetAmount() int {
+	if sd.config.BettingLimit == BettingLimitFixed {
+		return sd.GetFixedBetAmount()
+	}
+	_, amount := sd.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (sd *ShortDeck) IsAllInAllowed() bool {
+	if sd.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if sd.currentTurn < 0 || sd.currentTurn >= len(sd.players) {
+		return false
+	}
+	player := sd.players[sd.currentTurn]
+	return fixedAllInAllowed(player.GetChips(), sd.lastBet-player.GetCurrentBet(), sd.GetFixedBetAmount(), sd.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (sd *ShortDeck) GetRaiseCount() int { return sd.raiseCount }

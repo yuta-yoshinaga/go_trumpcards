@@ -293,6 +293,13 @@ func (o *Dramaha) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if o.config.BettingLimit == BettingLimitFixed {
+		player := o.players[o.currentTurn]
+		if err := validateFixedAction(action, amount, player.GetChips(), o.lastBet-player.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	o.lastHumanPlayMs = humanPlayMs
 	if o.config.CpuMetaAI && o.humanProfile != nil {
@@ -371,6 +378,9 @@ func (o *Dramaha) executeAction(playerIdx, action, amount int) error {
 
 	bp := toBettingPlayers(o.players)
 	state := o.bettingState()
+	if o.config.BettingLimit == BettingLimitFixed {
+		state.MinRaise = o.GetFixedBetAmount()
+	}
 	maxRaises, maxBetAmount := o.bettingLimits()
 	err := ExecuteBettingAction(bp, state, playerIdx, action, amount, o.config.BigBlind, maxRaises, maxBetAmount)
 	o.syncBettingState(state)
@@ -906,6 +916,15 @@ func (o *Dramaha) bettingLimits() (maxRaises, maxBetAmount int) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (o *Dramaha) cpuDecide(idx int) (int, int) {
+	action, amount := o.cpuDecideRaw(idx)
+	if o.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	player := o.players[idx]
+	return correctFixedCPU(action, amount, player.GetChips(), o.lastBet, player.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)
+}
+
+func (o *Dramaha) cpuDecideRaw(idx int) (int, int) {
 	p := o.players[idx]
 	style := p.GetPlayStyle()
 	callAmount := o.lastBet - p.GetCurrentBet()
@@ -1448,7 +1467,41 @@ func (o *Dramaha) GetGameEndFlag() bool { return o.gameEndFlag }
 func (o *Dramaha) GetLastBet() int { return o.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (o *Dramaha) GetMinRaise() int { return o.minRaise }
+func (o *Dramaha) GetMinRaise() int {
+	if o.config.BettingLimit == BettingLimitFixed {
+		return o.GetFixedBetAmount()
+	}
+	return o.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet size, or zero for other limits.
+func (o *Dramaha) GetFixedBetAmount() int {
+	if o.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(o.config.BigBlind, o.phase == DramahaPhaseTurn || o.phase == DramahaPhaseRiver)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (o *Dramaha) GetMaxBetAmount() int {
+	if o.config.BettingLimit == BettingLimitFixed {
+		return o.GetFixedBetAmount()
+	}
+	_, amount := o.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (o *Dramaha) IsAllInAllowed() bool {
+	if o.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if o.currentTurn < 0 || o.currentTurn >= len(o.players) {
+		return false
+	}
+	player := o.players[o.currentTurn]
+	return fixedAllInAllowed(player.GetChips(), o.lastBet-player.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (o *Dramaha) GetRaiseCount() int { return o.raiseCount }

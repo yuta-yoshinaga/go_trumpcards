@@ -1149,3 +1149,22 @@ func TestDramahaWebPresenter_RoundResultsCarryBothHalves(t *testing.T) {
 			"the draw side is judged on the whole hole, so all five must be shown")
 	}
 }
+
+func TestDramahaWebPresenter_FixedBetFields(t *testing.T) {
+	cfg := domain.DefaultDramahaConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	players := []*domain.DramahaPlayer{domain.NewDramahaPlayer(true, domain.HoldemStyleTAG), domain.NewDramahaPlayer(false, domain.HoldemStyleTAG)}
+	game := domain.NewDramaha(domain.NewTrumpCards(0), players, cfg)
+	players[0].SetChips(1000)
+	game.SetCurrentTurn(0)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.DramahaWebPresenter).Output(game, nil)), &out))
+	assert.Greater(t, game.GetFixedBetAmount(), 0)
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.DramahaWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
+}
