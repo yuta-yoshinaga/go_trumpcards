@@ -169,3 +169,22 @@ func TestPineappleWebPresenter_Output(t *testing.T) {
 		assert.Equal(t, "pineapple.result.win", out.MessageCode)
 	})
 }
+
+func TestPineappleWebPresenter_FixedBetFields(t *testing.T) {
+	cfg := domain.DefaultPineappleConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	players := []*domain.PineapplePlayer{domain.NewPineapplePlayer(true, domain.HoldemStyleTAG), domain.NewPineapplePlayer(false, domain.HoldemStyleTAG)}
+	game := domain.NewPineapple(domain.NewTrumpCards(0), players, cfg)
+	players[0].SetChips(1000)
+	game.SetCurrentTurn(0)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.PineappleWebPresenter).Output(game, nil)), &out))
+	assert.Greater(t, game.GetFixedBetAmount(), 0)
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.PineappleWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
+}

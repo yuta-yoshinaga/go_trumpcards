@@ -83,6 +83,10 @@ go run ./cmd/server          # 直接Webサーバーを起動
 | Loose-Aggressive | LAG | 多くの手に参加し、頻繁にレイズ。ブラフ率30% |
 | Game Theory Optimal | GTO | ハンド強度とボードテクスチャに基づく確率的混合戦略。ドライボードでは2/3ポット、ウェットボードでは3/4ポットのベットサイズ |
 
+### Fixed Limit のルール
+
+Fixed Limit を選んだ場合、プリフロップとフロップはビッグブラインド相当のスモールベット、ターンとリバーはその2倍のビッグベットに固定されます。1ラウンドのレイズは4回までです。オールインは、コール額または固定額のレイズに残りチップが足りない場合に限りできます。
+
 ## ゲームの流れ
 
 ```mermaid
@@ -233,6 +237,8 @@ API経由で以下のパラメータを指定できます：
 | `bettingLimit` | int | 現在のベッティングリミット（0=Fixed, 1=PotLimit, 2=NoLimit） |
 | `raiseCount` | int | 現在のベッティングラウンドでのレイズ回数 |
 | `maxBetAmount` | int | 現在のベッティングリミットに基づく最大ベット額 |
+| `fixedBetAmount` | int | Fixed の場合は現在のラウンドの固定額、それ以外は 0 |
+| `allInAllowed` | bool | 現在オールインできるか |
 | `tableSize` | int | 現在のテーブルサイズ（4/6/9） |
 | `rebuyPhaseType` | int | リバイフェーズの種類（1=リバイ、2=アドオン） |
 | `rebuyChips` | int | リバイで得られるチップ数 |
