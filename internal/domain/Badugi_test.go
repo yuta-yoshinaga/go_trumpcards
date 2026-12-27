@@ -503,6 +503,7 @@ func replicatePlayerJSON(n int) string {
 
 func TestBadugi_GettersRoundTrip(t *testing.T) {
 	bd, _ := newTestBadugi()
+	bd.config.BettingLimit = BettingLimitNoLimit
 	bd.SetPhase(BadugiPhaseBet)
 	bd.SetPot(42)
 	bd.SetDealerIdx(2)

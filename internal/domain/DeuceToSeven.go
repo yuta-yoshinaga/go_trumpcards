@@ -249,6 +249,13 @@ func (d *DeuceToSeven) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if d.config.BettingLimit == BettingLimitFixed {
+		pl := d.players[d.round.currentTurn]
+		if err := validateFixedAction(action, amount, pl.GetChips(), d.round.lastBet-pl.GetCurrentBet(), d.GetFixedBetAmount(), d.round.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	d.round.lastHumanPlayMs = humanPlayMs
 	if d.config.CpuMetaAI && d.humanProfile != nil {
 		pl := d.players[d.round.currentTurn]
@@ -356,7 +363,7 @@ func (d *DeuceToSeven) bettingPlayers() []BettingPlayer {
 func (d *DeuceToSeven) executeAction(playerIdx, action, amount int) error {
 	bp := d.bettingPlayers()
 	state := &BettingState{
-		Pot: d.round.pot, LastBet: d.round.lastBet, MinRaise: d.round.minRaise,
+		Pot: d.round.pot, LastBet: d.round.lastBet, MinRaise: d.GetMinRaise(),
 		RaiseCount: d.round.raiseCount, ActedFlags: d.round.actedFlags,
 	}
 	maxRaises, maxBetAmount := d.bettingLimits()
@@ -657,6 +664,15 @@ func (d *DeuceToSeven) currentRoundLabel() string {
 
 // cpuDecide picks a betting action for the CPU at idx.
 func (d *DeuceToSeven) cpuDecide(idx int) (int, int) {
+	action, amount := d.cpuDecideRaw(idx)
+	if d.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	pl := d.players[idx]
+	return correctFixedCPU(action, amount, pl.GetChips(), d.round.lastBet, pl.GetCurrentBet(), d.GetFixedBetAmount(), d.round.raiseCount)
+}
+
+func (d *DeuceToSeven) cpuDecideRaw(idx int) (int, int) {
 	pl := d.players[idx]
 	style := pl.GetPlayStyle()
 	callAmount := d.round.lastBet - pl.GetCurrentBet()
@@ -937,7 +953,41 @@ func (d *DeuceToSeven) GetGameEndFlag() bool { return d.round.gameEndFlag }
 func (d *DeuceToSeven) GetLastBet() int { return d.round.lastBet }
 
 // GetMinRaise returns the minimum legal raise increment.
-func (d *DeuceToSeven) GetMinRaise() int { return d.round.minRaise }
+func (d *DeuceToSeven) GetMinRaise() int {
+	if d.config.BettingLimit == BettingLimitFixed {
+		return d.GetFixedBetAmount()
+	}
+	return d.round.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet increment, or zero for other limits.
+func (d *DeuceToSeven) GetFixedBetAmount() int {
+	if d.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return d.currentMinBet()
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (d *DeuceToSeven) GetMaxBetAmount() int {
+	if d.config.BettingLimit == BettingLimitFixed {
+		return d.GetFixedBetAmount()
+	}
+	_, amount := d.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (d *DeuceToSeven) IsAllInAllowed() bool {
+	if d.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if d.round.currentTurn < 0 || d.round.currentTurn >= len(d.players) {
+		return false
+	}
+	pl := d.players[d.round.currentTurn]
+	return fixedAllInAllowed(pl.GetChips(), d.round.lastBet-pl.GetCurrentBet(), d.GetFixedBetAmount(), d.round.raiseCount)
+}
 
 // GetRaiseCount returns the number of raises so far this round.
 func (d *DeuceToSeven) GetRaiseCount() int { return d.round.raiseCount }

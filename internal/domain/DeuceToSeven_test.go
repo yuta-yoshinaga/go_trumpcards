@@ -432,6 +432,7 @@ func TestDeuceToSeven_JSON_StartingChipsMismatchRejected(t *testing.T) {
 
 func TestDeuceToSeven_GettersRoundTrip(t *testing.T) {
 	dt, _ := newTestDeuceToSeven()
+	dt.config.BettingLimit = BettingLimitNoLimit
 	dt.SetPhase(DeuceToSevenPhaseBet)
 	dt.SetPot(42)
 	dt.SetDealerIdx(2)

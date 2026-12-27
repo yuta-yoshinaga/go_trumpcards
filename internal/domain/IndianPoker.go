@@ -211,6 +211,13 @@ func (ip *IndianPoker) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if ip.config.BettingLimit == BettingLimitFixed {
+		pl := ip.players[ip.currentTurn]
+		if err := validateFixedAction(action, amount, pl.GetChips(), ip.lastBet-pl.GetCurrentBet(), ip.GetFixedBetAmount(), ip.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録 (CPUは人間のカードが見える)
 	ip.lastHumanPlayMs = humanPlayMs
 	if ip.config.CpuMetaAI && ip.humanProfile != nil {
@@ -241,7 +248,7 @@ func (ip *IndianPoker) bettingPlayers() []BettingPlayer {
 func (ip *IndianPoker) executeAction(playerIdx, action, amount int) error {
 	bp := ip.bettingPlayers()
 	state := &BettingState{
-		Pot: ip.pot, LastBet: ip.lastBet, MinRaise: ip.minRaise,
+		Pot: ip.pot, LastBet: ip.lastBet, MinRaise: ip.GetMinRaise(),
 		RaiseCount: ip.raiseCount, ActedFlags: ip.actedFlags,
 	}
 	maxRaises, maxBetAmount := ip.bettingLimits()
@@ -491,6 +498,15 @@ func (ip *IndianPoker) handleCpuActionError(playerIdx, action int, err error) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (ip *IndianPoker) cpuDecide(idx int) (int, int) {
+	action, amount := ip.cpuDecideRaw(idx)
+	if ip.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	pl := ip.players[idx]
+	return correctFixedCPU(action, amount, pl.GetChips(), ip.lastBet, pl.GetCurrentBet(), ip.GetFixedBetAmount(), ip.raiseCount)
+}
+
+func (ip *IndianPoker) cpuDecideRaw(idx int) (int, int) {
 	p := ip.players[idx]
 	callAmount := ip.lastBet - p.GetCurrentBet()
 
@@ -709,7 +725,41 @@ func (ip *IndianPoker) GetGameEndFlag() bool { return ip.gameEndFlag }
 func (ip *IndianPoker) GetLastBet() int { return ip.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (ip *IndianPoker) GetMinRaise() int { return ip.minRaise }
+func (ip *IndianPoker) GetMinRaise() int {
+	if ip.config.BettingLimit == BettingLimitFixed {
+		return ip.GetFixedBetAmount()
+	}
+	return ip.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet increment, or zero for other limits.
+func (ip *IndianPoker) GetFixedBetAmount() int {
+	if ip.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return ip.config.Ante
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (ip *IndianPoker) GetMaxBetAmount() int {
+	if ip.config.BettingLimit == BettingLimitFixed {
+		return ip.GetFixedBetAmount()
+	}
+	_, amount := ip.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (ip *IndianPoker) IsAllInAllowed() bool {
+	if ip.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if ip.currentTurn < 0 || ip.currentTurn >= len(ip.players) {
+		return false
+	}
+	pl := ip.players[ip.currentTurn]
+	return fixedAllInAllowed(pl.GetChips(), ip.lastBet-pl.GetCurrentBet(), ip.GetFixedBetAmount(), ip.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (ip *IndianPoker) GetRaiseCount() int { return ip.raiseCount }

@@ -265,6 +265,13 @@ func (p *Poker) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if p.config.BettingLimit == BettingLimitFixed {
+		pl := p.players[p.round.currentTurn]
+		if err := validateFixedAction(action, amount, pl.GetChips(), p.round.lastBet-pl.GetCurrentBet(), p.GetFixedBetAmount(), p.round.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	p.round.lastHumanPlayMs = humanPlayMs
 	if p.config.CpuMetaAI && p.humanProfile != nil {
@@ -350,7 +357,7 @@ func (p *Poker) executeAction(playerIdx, action, amount int) error {
 	bp := p.bettingPlayers()
 	// ActedFlags はスライス参照を共有: ExecuteBettingAction 内の変更が p.round.actedFlags に直接反映される
 	state := &BettingState{
-		Pot: p.round.pot, LastBet: p.round.lastBet, MinRaise: p.round.minRaise,
+		Pot: p.round.pot, LastBet: p.round.lastBet, MinRaise: p.GetMinRaise(),
 		RaiseCount: p.round.raiseCount, ActedFlags: p.round.actedFlags,
 	}
 	maxRaises, maxBetAmount := p.bettingLimits()
@@ -661,6 +668,15 @@ func (p *Poker) bettingLimits() (maxRaises, maxBetAmount int) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (p *Poker) cpuDecide(idx int) (int, int) {
+	action, amount := p.cpuDecideRaw(idx)
+	if p.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	pl := p.players[idx]
+	return correctFixedCPU(action, amount, pl.GetChips(), p.round.lastBet, pl.GetCurrentBet(), p.GetFixedBetAmount(), p.round.raiseCount)
+}
+
+func (p *Poker) cpuDecideRaw(idx int) (int, int) {
 	pl := p.players[idx]
 	style := pl.GetPlayStyle()
 	callAmount := p.round.lastBet - pl.GetCurrentBet()
@@ -1128,7 +1144,41 @@ func (p *Poker) GetGameEndFlag() bool { return p.round.gameEndFlag }
 func (p *Poker) GetLastBet() int { return p.round.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (p *Poker) GetMinRaise() int { return p.round.minRaise }
+func (p *Poker) GetMinRaise() int {
+	if p.config.BettingLimit == BettingLimitFixed {
+		return p.GetFixedBetAmount()
+	}
+	return p.round.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet increment, or zero for other limits.
+func (p *Poker) GetFixedBetAmount() int {
+	if p.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(p.config.MinBet, p.round.phase == PokerPhaseSecondBet)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (p *Poker) GetMaxBetAmount() int {
+	if p.config.BettingLimit == BettingLimitFixed {
+		return p.GetFixedBetAmount()
+	}
+	_, amount := p.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (p *Poker) IsAllInAllowed() bool {
+	if p.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if p.round.currentTurn < 0 || p.round.currentTurn >= len(p.players) {
+		return false
+	}
+	pl := p.players[p.round.currentTurn]
+	return fixedAllInAllowed(pl.GetChips(), p.round.lastBet-pl.GetCurrentBet(), p.GetFixedBetAmount(), p.round.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (p *Poker) GetRaiseCount() int { return p.round.raiseCount }

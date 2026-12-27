@@ -249,6 +249,13 @@ func (b *Badugi) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if b.config.BettingLimit == BettingLimitFixed {
+		pl := b.players[b.round.currentTurn]
+		if err := validateFixedAction(action, amount, pl.GetChips(), b.round.lastBet-pl.GetCurrentBet(), b.GetFixedBetAmount(), b.round.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	b.round.lastHumanPlayMs = humanPlayMs
 	if b.config.CpuMetaAI && b.humanProfile != nil {
 		pl := b.players[b.round.currentTurn]
@@ -363,7 +370,7 @@ func (b *Badugi) bettingPlayers() []BettingPlayer {
 func (b *Badugi) executeAction(playerIdx, action, amount int) error {
 	bp := b.bettingPlayers()
 	state := &BettingState{
-		Pot: b.round.pot, LastBet: b.round.lastBet, MinRaise: b.round.minRaise,
+		Pot: b.round.pot, LastBet: b.round.lastBet, MinRaise: b.GetMinRaise(),
 		RaiseCount: b.round.raiseCount, ActedFlags: b.round.actedFlags,
 	}
 	maxRaises, maxBetAmount := b.bettingLimits()
@@ -664,6 +671,15 @@ func (b *Badugi) currentRoundLabel() string {
 
 // cpuDecide picks a betting action for the CPU at idx.
 func (b *Badugi) cpuDecide(idx int) (int, int) {
+	action, amount := b.cpuDecideRaw(idx)
+	if b.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	pl := b.players[idx]
+	return correctFixedCPU(action, amount, pl.GetChips(), b.round.lastBet, pl.GetCurrentBet(), b.GetFixedBetAmount(), b.round.raiseCount)
+}
+
+func (b *Badugi) cpuDecideRaw(idx int) (int, int) {
 	pl := b.players[idx]
 	style := pl.GetPlayStyle()
 	callAmount := b.round.lastBet - pl.GetCurrentBet()
@@ -859,7 +875,41 @@ func (b *Badugi) GetGameEndFlag() bool { return b.round.gameEndFlag }
 func (b *Badugi) GetLastBet() int { return b.round.lastBet }
 
 // GetMinRaise returns the minimum legal raise increment.
-func (b *Badugi) GetMinRaise() int { return b.round.minRaise }
+func (b *Badugi) GetMinRaise() int {
+	if b.config.BettingLimit == BettingLimitFixed {
+		return b.GetFixedBetAmount()
+	}
+	return b.round.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet increment, or zero for other limits.
+func (b *Badugi) GetFixedBetAmount() int {
+	if b.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return b.currentMinBet()
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (b *Badugi) GetMaxBetAmount() int {
+	if b.config.BettingLimit == BettingLimitFixed {
+		return b.GetFixedBetAmount()
+	}
+	_, amount := b.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (b *Badugi) IsAllInAllowed() bool {
+	if b.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if b.round.currentTurn < 0 || b.round.currentTurn >= len(b.players) {
+		return false
+	}
+	pl := b.players[b.round.currentTurn]
+	return fixedAllInAllowed(pl.GetChips(), b.round.lastBet-pl.GetCurrentBet(), b.GetFixedBetAmount(), b.round.raiseCount)
+}
 
 // GetRaiseCount returns the number of raises so far this round.
 func (b *Badugi) GetRaiseCount() int { return b.round.raiseCount }
