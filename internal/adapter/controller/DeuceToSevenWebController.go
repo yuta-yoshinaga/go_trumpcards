@@ -80,26 +80,28 @@ type DeuceToSevenWebOutputMetaAI struct {
 
 // DeuceToSevenWebOutput is the full JSON response for /deucetoseven/exec.
 type DeuceToSevenWebOutput struct {
-	Players      []*DeuceToSevenWebOutputPlayer      `json:"players"`
-	Pot          int                                 `json:"pot"`
-	SidePots     []*DeuceToSevenWebOutputSidePot     `json:"sidePots"`
-	DealerIdx    int                                 `json:"dealerIdx"`
-	CurrentTurn  int                                 `json:"currentTurn"`
-	Phase        int                                 `json:"phase"`
-	DrawIndex    int                                 `json:"drawIndex"`
-	GameEndFlag  bool                                `json:"gameEndFlag"`
-	LastBet      int                                 `json:"lastBet"`
-	MinRaise     int                                 `json:"minRaise"`
-	Ante         int                                 `json:"ante"`
-	BettingLimit int                                 `json:"bettingLimit"`
-	RaiseCount   int                                 `json:"raiseCount"`
-	MaxRaises    int                                 `json:"maxRaises"`
-	MaxBetAmount int                                 `json:"maxBetAmount"`
-	RoundResults []*DeuceToSevenWebOutputResult      `json:"roundResults"`
-	CpuActions   []*DeuceToSevenWebOutputCpuAction   `json:"cpuActions"`
-	CpuExchanges []*DeuceToSevenWebOutputCpuExchange `json:"cpuExchanges"`
-	MetaAI       *DeuceToSevenWebOutputMetaAI        `json:"metaAI,omitempty"`
-	Profile      *domain.BettingHumanProfileData     `json:"profile,omitempty"`
+	Players        []*DeuceToSevenWebOutputPlayer      `json:"players"`
+	Pot            int                                 `json:"pot"`
+	SidePots       []*DeuceToSevenWebOutputSidePot     `json:"sidePots"`
+	DealerIdx      int                                 `json:"dealerIdx"`
+	CurrentTurn    int                                 `json:"currentTurn"`
+	Phase          int                                 `json:"phase"`
+	DrawIndex      int                                 `json:"drawIndex"`
+	GameEndFlag    bool                                `json:"gameEndFlag"`
+	LastBet        int                                 `json:"lastBet"`
+	MinRaise       int                                 `json:"minRaise"`
+	Ante           int                                 `json:"ante"`
+	BettingLimit   int                                 `json:"bettingLimit"`
+	RaiseCount     int                                 `json:"raiseCount"`
+	MaxRaises      int                                 `json:"maxRaises"`
+	MaxBetAmount   int                                 `json:"maxBetAmount"`
+	FixedBetAmount int                                 `json:"fixedBetAmount"`
+	AllInAllowed   bool                                `json:"allInAllowed"`
+	RoundResults   []*DeuceToSevenWebOutputResult      `json:"roundResults"`
+	CpuActions     []*DeuceToSevenWebOutputCpuAction   `json:"cpuActions"`
+	CpuExchanges   []*DeuceToSevenWebOutputCpuExchange `json:"cpuExchanges"`
+	MetaAI         *DeuceToSevenWebOutputMetaAI        `json:"metaAI,omitempty"`
+	Profile        *domain.BettingHumanProfileData     `json:"profile,omitempty"`
 	WebOutputBase
 }
 

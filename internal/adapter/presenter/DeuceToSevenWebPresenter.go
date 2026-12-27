@@ -40,7 +40,10 @@ func (dwp *DeuceToSevenWebPresenter) buildOutput(g interfaces.DeuceToSevenGame, 
 	out.Ante = g.GetAnte()
 	out.BettingLimit = int(g.GetConfig().BettingLimit)
 	out.RaiseCount = g.GetRaiseCount()
-	out.MaxRaises, out.MaxBetAmount = domain.CalculateBettingLimits(g.GetConfig().BettingLimit, g.GetPot(), g.GetLastBet())
+	out.MaxRaises, _ = domain.CalculateBettingLimits(g.GetConfig().BettingLimit, g.GetPot(), g.GetLastBet())
+	out.MaxBetAmount = g.GetMaxBetAmount()
+	out.FixedBetAmount = g.GetFixedBetAmount()
+	out.AllInAllowed = g.IsAllInAllowed()
 
 	out.SidePots = dwp.buildSidePots(g)
 	out.Players = dwp.buildPlayers(g)

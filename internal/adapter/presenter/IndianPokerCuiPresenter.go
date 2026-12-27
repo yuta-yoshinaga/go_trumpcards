@@ -100,7 +100,7 @@ func (p *IndianPokerCuiPresenter) Output(ip interfaces.IndianPokerGame, lastErr 
 				// raise, and the max bet so the decision needs no mental math
 				// (mirrors the web BettingControls inputs).
 				if ip.GetCurrentTurn() == i {
-					_, maxBet := domain.CalculateBettingLimits(cfg.BettingLimit, ip.GetPot(), ip.GetLastBet())
+					maxBet := ip.GetMaxBetAmount()
 					toCall := ip.GetLastBet() - player.GetCurrentBet()
 					if toCall <= 0 {
 						b.WriteString(i18n.Tf("indianpoker.checkAvailableLine",
@@ -110,6 +110,9 @@ func (p *IndianPokerCuiPresenter) Output(ip interfaces.IndianPokerGame, lastErr 
 							"call", strconv.Itoa(toCall),
 							"minraise", strconv.Itoa(ip.GetMinRaise()),
 							"max", strconv.Itoa(maxBet)) + "\n")
+					}
+					if cfg.BettingLimit == domain.BettingLimitFixed {
+						b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(ip.GetFixedBetAmount())) + "\n")
 					}
 				}
 			}

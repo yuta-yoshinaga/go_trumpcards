@@ -71,7 +71,9 @@ func (pwp *PokerWebPresenter) buildOutput(p interfaces.PokerGame, lastErr error)
 	resObj.JokerCount = p.GetConfig().JokerCount
 	resObj.BettingLimit = int(p.GetConfig().BettingLimit)
 	resObj.RaiseCount = p.GetRaiseCount()
-	_, resObj.MaxBetAmount = domain.CalculateBettingLimits(p.GetConfig().BettingLimit, p.GetPot(), p.GetLastBet())
+	resObj.MaxBetAmount = p.GetMaxBetAmount()
+	resObj.FixedBetAmount = p.GetFixedBetAmount()
+	resObj.AllInAllowed = p.IsAllInAllowed()
 	resObj.IsLowball = p.GetConfig().IsLowball
 
 	resObj.SidePots = pwp.buildSidePotsOutput(p)

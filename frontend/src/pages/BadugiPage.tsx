@@ -37,6 +37,7 @@ import type { TutorialStep } from '../types/tutorial';
 import { badugiBestSubsetIndices } from '../utils/badugiBestSubset';
 import { badugiHandName } from '../utils/badugiHandName';
 import { isCompleteBadugiHand } from '../utils/badugiUtils';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { BADUGI_HELP, parseBadugiCommand } from '../utils/cli/commands/badugiCommands';
 import { formatBadugiState } from '../utils/cli/formatters/badugiFormatter';
@@ -110,6 +111,8 @@ function BadugiPageContent() {
   const { handleCommand } = useCliGame(execAction, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(10);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
 
   const turnStartRef = useRef(0);
 
@@ -411,6 +414,7 @@ function BadugiPageContent() {
                   {canAct && (
                     <div data-tutorial="bg-bet-controls">
                       <BettingControls
+                        {...options}
                         inputId="badugiBetAmount"
                         betAmount={betAmount}
                         onBetAmountChange={setBetAmount}
@@ -420,8 +424,8 @@ function BadugiPageContent() {
                         hasOutstandingBet={hasOutstandingBet}
                         loading={loading}
                         onCall={() => execAction('call', undefined, undefined, undefined, getElapsed())}
-                        onRaise={() => execAction('raise', undefined, betAmount, undefined, getElapsed())}
-                        onBet={() => execAction('bet', undefined, betAmount, undefined, getElapsed())}
+                        onRaise={() => execAction('raise', undefined, wager, undefined, getElapsed())}
+                        onBet={() => execAction('bet', undefined, wager, undefined, getElapsed())}
                         onCheck={() => execAction('check', undefined, undefined, undefined, getElapsed())}
                         onFold={() => execAction('fold', undefined, undefined, undefined, getElapsed())}
                         onAllIn={() => execAction('allin', undefined, undefined, undefined, getElapsed())}

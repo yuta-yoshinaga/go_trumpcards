@@ -82,6 +82,8 @@ type IndianPokerWebOutput struct {
 	BettingLimit      int                                 `json:"bettingLimit"`
 	RaiseCount        int                                 `json:"raiseCount"`
 	MaxBetAmount      int                                 `json:"maxBetAmount"`
+	FixedBetAmount    int                                 `json:"fixedBetAmount"`
+	AllInAllowed      bool                                `json:"allInAllowed"`
 	RoundResults      []*IndianPokerWebOutputResult       `json:"roundResults"`
 	CpuActions        []*IndianPokerWebOutputCpuAction    `json:"cpuActions"`
 	HandCount         int                                 `json:"handCount"`

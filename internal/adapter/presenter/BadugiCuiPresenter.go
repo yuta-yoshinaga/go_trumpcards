@@ -56,6 +56,11 @@ func (bcp *BadugiCuiPresenter) Output(g interfaces.BadugiGame, lastErr error) st
 		if g.GetPhase() != domain.BadugiPhaseEnd {
 			minRaise := strconv.Itoa(g.GetMinRaise())
 			switch cfg.BettingLimit {
+			case domain.BettingLimitFixed:
+				turn := g.GetCurrentTurn()
+				if (g.GetPhase() == domain.BadugiPhaseDeal || g.GetPhase() == domain.BadugiPhaseBet) && turn >= 0 && turn < len(players) && players[turn].GetIsHuman() {
+					b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(g.GetFixedBetAmount())) + "\n")
+				}
 			case domain.BettingLimitPotLimit:
 				_, maxBet := domain.CalculateBettingLimits(cfg.BettingLimit, g.GetPot(), g.GetLastBet())
 				b.WriteString(i18n.Tf("badugi.betLimitsMax",

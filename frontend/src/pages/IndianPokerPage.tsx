@@ -38,6 +38,7 @@ import { flipSpring } from '../styles/motionPresets';
 import type { IndianPokerResponse } from '../types/card';
 import { IndianPokerPhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { INDIANPOKER_HELP, parseIndianpokerCommand } from '../utils/cli/commands/indianpokerCommands';
 import { formatIndianpokerState } from '../utils/cli/formatters/indianpokerFormatter';
@@ -95,6 +96,8 @@ function IndianPokerPageContent() {
   const compactCpuRow = isMobile || isLargeDesktop;
   const { state, loading, error, exec: execApi, retry } = useGameApi(indianpokerApi.exec);
   const [betAmount, setBetAmount] = useState(20);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
   const [ante, setAnte] = useState(10);
   const [bettingLimit, setBettingLimit] = useState(2);
   const [cpuMetaAI, setCpuMetaAI] = useState(true);
@@ -205,8 +208,8 @@ function IndianPokerPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -216,9 +219,14 @@ function IndianPokerPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        enabled: !options.allInDisabled,
+        label: 'allin',
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
   );
 
   useActionKeyboardNav({
@@ -516,6 +524,7 @@ function IndianPokerPageContent() {
               canAct ? (
                 <div data-tutorial="ip-action-buttons">
                   <BettingControls
+                    {...options}
                     inputId="indianPokerBetAmount"
                     betAmount={betAmount}
                     onBetAmountChange={setBetAmount}
@@ -525,8 +534,8 @@ function IndianPokerPageContent() {
                     hasOutstandingBet={hasOutstandingBet}
                     loading={loading}
                     onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                    onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                    onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                    onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                    onBet={() => execApi('bet', wager, undefined, getElapsed())}
                     onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                     onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                     onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

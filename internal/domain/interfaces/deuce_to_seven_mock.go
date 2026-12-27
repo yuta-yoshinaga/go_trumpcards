@@ -177,3 +177,18 @@ func (m *MockDeuceToSevenGame) GetActionLog() []*domain.ActionLogEntry {
 	ret := m.Called()
 	return ret.Get(0).([]*domain.ActionLogEntry)
 }
+
+// GetFixedBetAmount モック
+func (m *MockDeuceToSevenGame) GetFixedBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// GetMaxBetAmount モック
+func (m *MockDeuceToSevenGame) GetMaxBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// IsAllInAllowed モック
+func (m *MockDeuceToSevenGame) IsAllInAllowed() bool {
+	return m.Called().Bool(0)
+}

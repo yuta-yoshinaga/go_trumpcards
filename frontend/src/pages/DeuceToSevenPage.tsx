@@ -35,6 +35,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { DeuceToSevenResponse } from '../types/card';
 import { DeuceToSevenPhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { DEUCE_TO_SEVEN_HELP, parseDeuceToSevenCommand } from '../utils/cli/commands/deuceToSevenCommands';
 import { formatDeuceToSevenState } from '../utils/cli/formatters/deuceToSevenFormatter';
@@ -114,6 +115,8 @@ function DeuceToSevenPageContent() {
   const { handleCommand } = useCliGame(execAction, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(10);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
 
   const turnStartRef = useRef(0);
   const previousCpuExchangeCountRef = useRef(0);
@@ -404,6 +407,7 @@ function DeuceToSevenPageContent() {
                   {canAct && (
                     <div data-tutorial="d7-bet-controls">
                       <BettingControls
+                        {...options}
                         inputId="deuceToSevenBetAmount"
                         betAmount={betAmount}
                         onBetAmountChange={setBetAmount}
@@ -418,8 +422,8 @@ function DeuceToSevenPageContent() {
                         }
                         loading={loading}
                         onCall={() => execAction('call', undefined, undefined, undefined, getElapsed())}
-                        onRaise={() => execAction('raise', undefined, betAmount, undefined, getElapsed())}
-                        onBet={() => execAction('bet', undefined, betAmount, undefined, getElapsed())}
+                        onRaise={() => execAction('raise', undefined, wager, undefined, getElapsed())}
+                        onBet={() => execAction('bet', undefined, wager, undefined, getElapsed())}
                         onCheck={() => execAction('check', undefined, undefined, undefined, getElapsed())}
                         onFold={() => execAction('fold', undefined, undefined, undefined, getElapsed())}
                         onAllIn={() => execAction('allin', undefined, undefined, undefined, getElapsed())}

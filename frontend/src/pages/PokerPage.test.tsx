@@ -177,6 +177,30 @@ beforeEach(() => {
 });
 
 describe('PokerPage', () => {
+  it.each([
+    [0, 'ベット', 'bet'],
+    [40, 'レイズ', 'raise'],
+  ] as const)('uses fixed wager and disables all-in with lastBet %i', async (lastBet, label, action) => {
+    mockExec.mockResolvedValue({ ...{ ...dealState, lastBet }, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<PokerPage />);
+    const button = await screen.findByRole('button', { name: label });
+    expect(screen.getByRole('button', { name: 'オールイン' })).toBeDisabled();
+    mockExec.mockClear();
+    fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, undefined, 40, undefined, 0));
+  });
+
+  it('sends the entered amount in No Limit', async () => {
+    const lastBet = 0;
+    mockExec.mockResolvedValue({ ...{ ...dealState, lastBet }, fixedBetAmount: 0, allInAllowed: true });
+    renderWithProviders(<PokerPage />);
+    const input = await screen.findByLabelText('ベット額:');
+    fireEvent.change(input, { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'ベット' }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('bet', undefined, 70, undefined, 0));
+  });
+
   it('keeps exchange controls in footer actions and exchange information in the play area', async () => {
     mockExec.mockResolvedValue(exchangeState);
     renderWithProviders(<PokerPage />);

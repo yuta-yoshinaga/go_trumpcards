@@ -41,7 +41,9 @@ func (bwp *BadugiWebPresenter) buildOutput(g interfaces.BadugiGame, lastErr erro
 	out.Ante = g.GetAnte()
 	out.BettingLimit = int(g.GetConfig().BettingLimit)
 	out.RaiseCount = g.GetRaiseCount()
-	_, out.MaxBetAmount = domain.CalculateBettingLimits(g.GetConfig().BettingLimit, g.GetPot(), g.GetLastBet())
+	out.MaxBetAmount = g.GetMaxBetAmount()
+	out.FixedBetAmount = g.GetFixedBetAmount()
+	out.AllInAllowed = g.IsAllInAllowed()
 
 	out.SidePots = bwp.buildSidePots(g)
 	out.Players = bwp.buildPlayers(g)

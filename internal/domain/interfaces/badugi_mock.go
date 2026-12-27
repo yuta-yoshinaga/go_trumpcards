@@ -168,3 +168,18 @@ func (m *MockBadugiGame) GetActionLog() []*domain.ActionLogEntry {
 	ret := m.Called()
 	return ret.Get(0).([]*domain.ActionLogEntry)
 }
+
+// GetFixedBetAmount モック
+func (m *MockBadugiGame) GetFixedBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// GetMaxBetAmount モック
+func (m *MockBadugiGame) GetMaxBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// IsAllInAllowed モック
+func (m *MockBadugiGame) IsAllInAllowed() bool {
+	return m.Called().Bool(0)
+}

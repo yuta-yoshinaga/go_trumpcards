@@ -151,6 +151,40 @@ beforeEach(() => {
 });
 
 describe('IndianPokerPage', () => {
+  it.each([
+    [0, 'ベット', 'bet'],
+    [40, 'レイズ', 'raise'],
+  ] as const)('uses fixed wager and disables all-in with lastBet %i', async (lastBet, label, action) => {
+    mockExec.mockResolvedValue({ ...bettingState, lastBet, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<IndianPokerPage />);
+    const button = await screen.findByRole('button', { name: label });
+    expect(screen.getByRole('button', { name: 'オールイン' })).toBeDisabled();
+    mockExec.mockClear();
+    fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, expect.any(Number)));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, expect.any(Number)));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+  });
+
+  it('sends the entered amount in No Limit', async () => {
+    const lastBet = 0;
+    mockExec.mockResolvedValue({ ...bettingState, lastBet, fixedBetAmount: 0, allInAllowed: true });
+    renderWithProviders(<IndianPokerPage />);
+    const input = await screen.findByLabelText('ベット額:');
+    fireEvent.change(input, { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'ベット' }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('bet', 70, undefined, expect.any(Number)));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('bet', 70, undefined, expect.any(Number)));
+  });
+
   it('uses tablet layout classes for CPU players', async () => {
     const previousWidth = window.innerWidth;
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 800 });

@@ -326,4 +326,10 @@ Web版ではリセットコマンド実行時にJSON リクエストで CPU 人�
 | `bettingLimit` | int | 現在のベッティングリミット（0=Fixed, 1=PotLimit, 2=NoLimit） |
 | `raiseCount` | int | 現在のベッティングラウンドでのレイズ回数 |
 | `maxBetAmount` | int | 現在のベッティングリミットに基づく最大ベット額 |
+| `fixedBetAmount` | int | 固定ベット額、それ以外のリミットでは 0 |
+| `allInAllowed` | bool | 現在のプレイヤーがオールイン可能か |
 | `isLowball` | bool | 2-7 ローボールモードが有効かどうか |
+
+### Fixed Limit のベット額
+
+Fixed Limit では、ベットとレイズの額は1回目のベッティングは最小ベット額（既定 10）、2回目はその2倍です。1ラウンドのレイズは4回までです。オールインできるのは、コール額または固定額のレイズに残りチップが足りない場合に限ります。

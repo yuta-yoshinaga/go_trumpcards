@@ -53,6 +53,10 @@ func (pcp *PokerCuiPresenter) Output(p interfaces.PokerGame, lastErr error) stri
 			b.WriteString(i18n.Tf("poker.limitLine", "name", domain.BettingLimitNames[cfg.BettingLimit]) + "\n")
 		}
 
+		if (p.GetPhase() == domain.PokerPhaseDeal || p.GetPhase() == domain.PokerPhaseSecondBet) && p.GetCurrentTurn() >= 0 && p.GetCurrentTurn() < len(players) && players[p.GetCurrentTurn()].GetIsHuman() && p.GetFixedBetAmount() > 0 {
+			b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(p.GetFixedBetAmount())) + "\n")
+		}
+
 		b.WriteString("----------\n")
 		isEnd := p.GetPhase() == domain.PokerPhaseEnd
 		for i, player := range players {

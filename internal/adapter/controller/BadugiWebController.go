@@ -81,25 +81,27 @@ type BadugiWebOutputMetaAI struct {
 
 // BadugiWebOutput is the full JSON response for /badugi/exec.
 type BadugiWebOutput struct {
-	Players      []*BadugiWebOutputPlayer        `json:"players"`
-	Pot          int                             `json:"pot"`
-	SidePots     []*BadugiWebOutputSidePot       `json:"sidePots"`
-	DealerIdx    int                             `json:"dealerIdx"`
-	CurrentTurn  int                             `json:"currentTurn"`
-	Phase        int                             `json:"phase"`
-	DrawIndex    int                             `json:"drawIndex"`
-	GameEndFlag  bool                            `json:"gameEndFlag"`
-	LastBet      int                             `json:"lastBet"`
-	MinRaise     int                             `json:"minRaise"`
-	Ante         int                             `json:"ante"`
-	BettingLimit int                             `json:"bettingLimit"`
-	RaiseCount   int                             `json:"raiseCount"`
-	MaxBetAmount int                             `json:"maxBetAmount"`
-	RoundResults []*BadugiWebOutputResult        `json:"roundResults"`
-	CpuActions   []*BadugiWebOutputCpuAction     `json:"cpuActions"`
-	CpuExchanges []*BadugiWebOutputCpuExchange   `json:"cpuExchanges"`
-	MetaAI       *BadugiWebOutputMetaAI          `json:"metaAI,omitempty"`
-	Profile      *domain.BettingHumanProfileData `json:"profile,omitempty"`
+	Players        []*BadugiWebOutputPlayer        `json:"players"`
+	Pot            int                             `json:"pot"`
+	SidePots       []*BadugiWebOutputSidePot       `json:"sidePots"`
+	DealerIdx      int                             `json:"dealerIdx"`
+	CurrentTurn    int                             `json:"currentTurn"`
+	Phase          int                             `json:"phase"`
+	DrawIndex      int                             `json:"drawIndex"`
+	GameEndFlag    bool                            `json:"gameEndFlag"`
+	LastBet        int                             `json:"lastBet"`
+	MinRaise       int                             `json:"minRaise"`
+	Ante           int                             `json:"ante"`
+	BettingLimit   int                             `json:"bettingLimit"`
+	RaiseCount     int                             `json:"raiseCount"`
+	MaxBetAmount   int                             `json:"maxBetAmount"`
+	FixedBetAmount int                             `json:"fixedBetAmount"`
+	AllInAllowed   bool                            `json:"allInAllowed"`
+	RoundResults   []*BadugiWebOutputResult        `json:"roundResults"`
+	CpuActions     []*BadugiWebOutputCpuAction     `json:"cpuActions"`
+	CpuExchanges   []*BadugiWebOutputCpuExchange   `json:"cpuExchanges"`
+	MetaAI         *BadugiWebOutputMetaAI          `json:"metaAI,omitempty"`
+	Profile        *domain.BettingHumanProfileData `json:"profile,omitempty"`
 	WebOutputBase
 }
 

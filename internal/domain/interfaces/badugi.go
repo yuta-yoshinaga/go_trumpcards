@@ -8,6 +8,12 @@ import "github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 // Badugi domain implementation. Kept small (only what PokerInteractor-style
 // callers actually need) to make mocks cheap.
 type BadugiGame interface {
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// GetMaxBetAmount returns the maximum bet size, or zero for no limit.
+	GetMaxBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
 	BaseGame
 
 	// Reset clears the hand state and deals fresh cards. Returns domain
