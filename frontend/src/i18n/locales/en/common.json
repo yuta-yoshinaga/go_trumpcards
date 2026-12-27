@@ -1092,6 +1092,8 @@
     "selectSourceFirst": "Select a card to move first"
   },
   "messageCode": {
+    "holdem.fixedAmount": "Bet or raise must be {{amount}}.",
+    "holdem.fixedAllIn": "All-in exceeds the fixed limit of {{amount}}.",
     "quinze.chipsReplenished": "Your chips were replenished to the starting amount because they were too low.",
     "settemezzo.bankerChanged": "The banker has changed — place your bet",
     "settemezzo.bankerChangedYou": "You are now the banker — deal the round",

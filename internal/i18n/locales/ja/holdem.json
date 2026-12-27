@@ -1,4 +1,6 @@
 {
+  "fixedAmount": "ベットまたはレイズは{{amount}}にしてください。",
+  "fixedAllIn": "オールインが固定額{{amount}}の上限を超えています。",
   "helpTitle": "Texas Hold'em (テキサスホールデム)",
   "helpFold": "  f                    フォールド",
   "helpCheck": "  ck                   チェック",

@@ -241,6 +241,7 @@ func TestHoldem_PlayerAction_Call_AllIn(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
 		NewCard(CardDesignHeart, 3, false),
@@ -254,6 +255,7 @@ func TestHoldem_PlayerAction_Bet(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet_WithOutstandingBet(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetLastBet(20)
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
@@ -268,6 +270,7 @@ func TestHoldem_PlayerAction_Bet_WithOutstandingBet(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet_TooSmall(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
 		NewCard(CardDesignHeart, 3, false),
@@ -281,6 +284,7 @@ func TestHoldem_PlayerAction_Bet_TooSmall(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet_InsufficientChips(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
 		NewCard(CardDesignHeart, 3, false),
@@ -294,6 +298,7 @@ func TestHoldem_PlayerAction_Bet_InsufficientChips(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet_ExactChips(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.players[0].SetChips(100)
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
@@ -308,6 +313,7 @@ func TestHoldem_PlayerAction_Bet_ExactChips(t *testing.T) {
 
 func TestHoldem_PlayerAction_Raise(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetLastBet(20)
 	h.SetMinRaise(10)
 	h.SetCommunityCards([]*Card{
@@ -389,6 +395,7 @@ func TestHoldem_PlayerAction_Raise_MaxRaisesReached(t *testing.T) {
 
 func TestHoldem_PlayerAction_Bet_MaxRaisesReached(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitPotLimit
 	h.SetLastBet(0)
 	h.SetMinRaise(10)
 	h.setRaiseCount(4) // holdemDefaultMaxRaises = 4
@@ -405,6 +412,7 @@ func TestHoldem_PlayerAction_Bet_MaxRaisesReached(t *testing.T) {
 
 func TestHoldem_PlayerAction_AllIn(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetCommunityCards([]*Card{
 		NewCard(CardDesignSpade, 2, false),
 		NewCard(CardDesignHeart, 3, false),
@@ -1438,6 +1446,7 @@ func TestHoldem_TournamentMode_BlindEscalation(t *testing.T) {
 
 func TestHoldem_AllIn_AboveLastBet(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	h.SetLastBet(50)
 	h.SetMinRaise(10)
 	h.players[0].SetChips(200) // More than lastBet, so allin raises
@@ -2381,6 +2390,7 @@ func TestHoldem_MetaAI_ResetProfileClearsProfile(t *testing.T) {
 
 func TestHoldem_MetaAI_LastHumanPlayMsResetOnReset(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitNoLimit
 	cfg := h.GetConfig()
 	cfg.CpuMetaAI = true
 	h.SetConfig(cfg)
@@ -2400,6 +2410,7 @@ func TestHoldem_MetaAI_LastHumanPlayMsResetOnReset(t *testing.T) {
 func TestHoldem_MetaAI_PlayerActionRecordsAction(t *testing.T) {
 	t.Run("aggressive action is recorded", func(t *testing.T) {
 		h := setupHoldemForHumanAction(HoldemPhaseFlop)
+		h.config.BettingLimit = BettingLimitNoLimit
 		cfg := h.GetConfig()
 		cfg.CpuMetaAI = true
 		h.SetConfig(cfg)
@@ -2448,6 +2459,7 @@ func TestHoldem_MetaAI_PlayerActionRecordsAction(t *testing.T) {
 
 	t.Run("no recording when CpuMetaAI is disabled", func(t *testing.T) {
 		h := setupHoldemForHumanAction(HoldemPhaseFlop)
+		h.config.BettingLimit = BettingLimitNoLimit
 		h.SetCommunityCards([]*Card{
 			NewCard(CardDesignSpade, 3, false),
 			NewCard(CardDesignHeart, 7, false),

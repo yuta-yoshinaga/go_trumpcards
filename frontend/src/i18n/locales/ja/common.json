@@ -1092,6 +1092,8 @@
     "selectSourceFirst": "先に移動する札を選んでください"
   },
   "messageCode": {
+    "holdem.fixedAmount": "ベットまたはレイズは{{amount}}にしてください。",
+    "holdem.fixedAllIn": "オールインが固定額{{amount}}の上限を超えています。",
     "quinze.chipsReplenished": "チップが不足したため、開始チップに補充しました。",
     "settemezzo.bankerChanged": "親が交代しました。ベットしてください",
     "settemezzo.bankerChangedYou": "あなたが親になりました。配ってください",

@@ -264,6 +264,7 @@ func TestOmaha_PlayerAction_Check(t *testing.T) {
 
 func TestOmaha_PlayerAction_Bet(t *testing.T) {
 	o := setupOmahaForHumanAction(OmahaPhaseFlop)
+	o.config.BettingLimit = BettingLimitNoLimit
 	o.communityCards = []*Card{
 		NewCard(CardDesignSpade, 2, false),
 		NewCard(CardDesignHeart, 3, false),
@@ -540,6 +541,7 @@ func TestOmaha_MetaAI_ResetProfileClearsProfile(t *testing.T) {
 
 func TestOmaha_MetaAI_LastHumanPlayMsResetOnReset(t *testing.T) {
 	o := setupOmahaForHumanAction(OmahaPhaseFlop)
+	o.config.BettingLimit = BettingLimitNoLimit
 	cfg := o.GetConfig()
 	cfg.CpuMetaAI = true
 	o.SetConfig(cfg)
@@ -559,6 +561,7 @@ func TestOmaha_MetaAI_LastHumanPlayMsResetOnReset(t *testing.T) {
 func TestOmaha_MetaAI_PlayerActionRecordsAction(t *testing.T) {
 	t.Run("aggressive action is recorded", func(t *testing.T) {
 		o := setupOmahaForHumanAction(OmahaPhaseFlop)
+		o.config.BettingLimit = BettingLimitNoLimit
 		cfg := o.GetConfig()
 		cfg.CpuMetaAI = true
 		o.SetConfig(cfg)
@@ -605,6 +608,7 @@ func TestOmaha_MetaAI_PlayerActionRecordsAction(t *testing.T) {
 
 	t.Run("no recording when CpuMetaAI is disabled", func(t *testing.T) {
 		o := setupOmahaForHumanAction(OmahaPhaseFlop)
+		o.config.BettingLimit = BettingLimitNoLimit
 		o.SetCommunityCards([]*Card{
 			NewCard(CardDesignSpade, 3, false),
 			NewCard(CardDesignHeart, 7, false),
