@@ -102,8 +102,8 @@ const OMAHA_PHASE_KEYS: Readonly<Record<number, string>> = {
 export const BigOPage = withTutorial(BigOPageContent, 'bigo', BIGO_TUTORIAL_STEPS);
 /** Inner content of the Big O page, wrapped by TutorialProvider. */
 function BigOPageContent() {
-  // 0 = fixed, the DefaultHoldemConfig zero value the server already used.
-  const [bettingLimit, setBettingLimit] = useState(0);
+  // 1 = pot limit, the default the server uses for the Omaha family.
+  const [bettingLimit, setBettingLimit] = useState(1);
   const bigOResetConfig = useMemo(() => ({ bettingLimit }), [bettingLimit]);
   const {
     t,

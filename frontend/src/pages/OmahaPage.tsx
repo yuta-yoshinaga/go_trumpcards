@@ -100,8 +100,8 @@ const OMAHA_PHASE_KEYS: Readonly<Record<number, string>> = {
 export const OmahaPage = withTutorial(OmahaPageContent, 'omaha', OH_TUTORIAL_STEPS);
 /** Inner content of the Omaha Hold'em page, wrapped by TutorialProvider. */
 function OmahaPageContent() {
-  // 0 = fixed, the DefaultHoldemConfig zero value the server already used.
-  const [bettingLimit, setBettingLimit] = useState(0);
+  // 1 = pot limit, the default the server uses for the Omaha family.
+  const [bettingLimit, setBettingLimit] = useState(1);
   const [tournamentMode, setTournamentMode] = useState(false);
   const omahaResetConfig = useMemo(() => ({ bettingLimit, tournamentMode }), [bettingLimit, tournamentMode]);
   const {

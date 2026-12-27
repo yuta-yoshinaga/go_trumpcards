@@ -239,6 +239,7 @@ export function BettingControls({
           mutually-exclusive one. */}
       <p className="hidden text-game-text-muted text-xs mt-2 sm:basis-full sm:block" data-testid="betting-key-hints">
         {t(hasOutstandingBet ? 'betting.keyHintsOutstanding' : 'betting.keyHintsNormal')}
+        {!allInDisabled && ` / ${t('betting.keyHintAllIn')}`}
       </p>
     </div>
   );

@@ -846,7 +846,7 @@
   },
   "betting": {
     "fixedAmount": "Fixed amount {{amount}}",
-    "allInDisabled": "All-in is not allowed",
+    "allInDisabled": "Under fixed limit you can go all-in only when you are short of chips",
     "betAmount": "Bet Amount:",
     "chips": "Chips:",
     "currentBet": "Bet:",
@@ -860,8 +860,9 @@
       "pot": "Pot",
       "max": "Max"
     },
-    "keyHintsOutstanding": "C: Call / R: Raise / F: Fold / A: All-in",
-    "keyHintsNormal": "K: Check / R: Bet / F: Fold / A: All-in"
+    "keyHintsOutstanding": "C: Call / R: Raise / F: Fold",
+    "keyHintAllIn": "A: All-in",
+    "keyHintsNormal": "K: Check / R: Bet / F: Fold"
   },
   "button": {
     "reset": "Reset",

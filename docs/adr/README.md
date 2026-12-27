@@ -63,3 +63,4 @@ ADR番号は連番ではない — 欠番はリトマステスト導入時に非
 | [ADR-0043](0043-json-v2-fourteen-workers.md) | Worker を 14 個に増やし encoding/json v2 に戻す | Accepted (revised 2026-09-25: json v2 移行は撤回、Worker 14 個化のみ有効) | 2026-09-25 |
 | [ADR-0044](0044-game-page-definition.md) | ゲームページを GameDefinition から組み立てる (createGamePage) | Accepted | 2026-10-19 |
 | [ADR-0045](0045-legal-moves-as-server-data.md) | 合法手をサーバデータとして返す | Accepted | 2026-10-19 |
+| [ADR-0046](0046-fixed-limit-and-default-betting-limits.md) | Fixed Limit の額を固定し、既定のリミットをゲームごとに決める | Accepted | 2026-12-27 |

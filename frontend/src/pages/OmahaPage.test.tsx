@@ -933,7 +933,7 @@ describe('OmahaPage', () => {
     await waitFor(() =>
       expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
         cpuMetaAI: false,
-        bettingLimit: 0,
+        bettingLimit: 1,
         tournamentMode: false,
       }),
     );
@@ -1145,7 +1145,7 @@ describe('OmahaPage', () => {
     await waitFor(() =>
       expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
         cpuMetaAI: false,
-        bettingLimit: 0,
+        bettingLimit: 1,
         tournamentMode: true,
       }),
     );
@@ -1398,7 +1398,7 @@ describe('OmahaPage', () => {
     await waitFor(() =>
       expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
         cpuMetaAI: false,
-        bettingLimit: 0,
+        bettingLimit: 1,
         tournamentMode: false,
       }),
     );
@@ -1418,7 +1418,7 @@ describe('OmahaPage', () => {
     await waitFor(() =>
       expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
         cpuMetaAI: true,
-        bettingLimit: 0,
+        bettingLimit: 1,
         tournamentMode: false,
       }),
     );
@@ -1760,7 +1760,7 @@ describe('OmahaPage', () => {
     expect(select.options[0].value).toBe('0');
     expect(select.options[1].value).toBe('1');
     expect(select.options[2].value).toBe('2');
-    expect(select.value).toBe('0');
+    expect(select.value).toBe('1');
   });
 
   it('sends the chosen betting limit when the game is reset', async () => {
@@ -1768,7 +1768,7 @@ describe('OmahaPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     const select = document.getElementById('omahaBettingLimit');
     if (!(select instanceof HTMLSelectElement)) throw new Error('betting limit select not rendered');
-    expect(select.value).toBe('0');
+    expect(select.value).toBe('1');
     fireEvent.change(select, { target: { value: '2' } });
     mockExec.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
@@ -1790,6 +1790,7 @@ describe('OmahaPage', () => {
       await screen.findByRole('button', { name: 'CLIモードに切り替え' });
       fireEvent.click(screen.getByText('設定'));
       fireEvent.click(screen.getByLabelText('メタAI（CPUがプレイスタイルを学習）'));
+      fireEvent.change(screen.getByLabelText('リミット:'), { target: { value: '0' } });
       fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
       const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
       fireEvent.change(input, { target: { value: 'reset' } });

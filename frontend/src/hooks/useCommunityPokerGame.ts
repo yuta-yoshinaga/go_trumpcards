@@ -138,7 +138,7 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
   const humanRebuyCount = state?.rebuyCounts?.[humanIdx] ?? 0;
   const cpuPlayers = useMemo(() => state?.players?.filter((player) => !player.isHuman) ?? [], [state?.players]);
 
-  const { fixedAmount, allInDisabled } = bettingOptions(game === 'shortdeck' ? undefined : state);
+  const { fixedAmount, allInDisabled } = bettingOptions(state);
   const actionBindings = useMemo(
     () => [
       {

@@ -21,6 +21,7 @@ export function formatHorseState(state: HorseResponse): string {
       `phase: ${PHASE_NAMES[state.phase] ?? state.phase}`,
   );
   lines.push(`pot: ${state.pot}  to call: ${state.toCall}`);
+  if (state.fixedBetAmount && state.fixedBetAmount > 0) lines.push(`fixed bet: ${state.fixedBetAmount}`);
   if (state.communityCards.length > 0) {
     lines.push(`board: ${state.communityCards.map(formatCard).join(' ')}`);
   }

@@ -846,7 +846,7 @@
   },
   "betting": {
     "fixedAmount": "固定額 {{amount}}",
-    "allInDisabled": "オールインはできません",
+    "allInDisabled": "固定リミットでは、残りチップが足りないときだけオールインできます",
     "betAmount": "ベット額:",
     "chips": "チップ:",
     "currentBet": "ベット:",
@@ -860,8 +860,9 @@
       "pot": "Pot",
       "max": "Max"
     },
-    "keyHintsOutstanding": "C: コール / R: レイズ / F: フォールド / A: オールイン",
-    "keyHintsNormal": "K: チェック / R: ベット / F: フォールド / A: オールイン"
+    "keyHintsOutstanding": "C: コール / R: レイズ / F: フォールド",
+    "keyHintAllIn": "A: オールイン",
+    "keyHintsNormal": "K: チェック / R: ベット / F: フォールド"
   },
   "button": {
     "reset": "リセット",

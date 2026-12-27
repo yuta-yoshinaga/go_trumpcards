@@ -51,7 +51,9 @@ describe('BettingControls', () => {
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pot' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'ベット' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'オールイン' })).toHaveAccessibleDescription('オールインはできません');
+    expect(screen.getByRole('button', { name: 'オールイン' })).toHaveAccessibleDescription(
+      '固定リミットでは、残りチップが足りないときだけオールインできます',
+    );
     expect(screen.getByRole('button', { name: 'オールイン' })).toBeDisabled();
   });
 
@@ -82,6 +84,11 @@ describe('BettingControls', () => {
     render(<BettingControls {...makeProps({ hasOutstandingBet: true, callAmountLabel: ' 25 チップ ' })} />);
 
     expect(screen.getByRole('button', { name: 'コール 25 チップ' })).toBeInTheDocument();
+  });
+
+  it('does not advertise the disabled all-in shortcut', () => {
+    render(<BettingControls {...makeProps({ fixedAmount: 40, allInDisabled: true })} />);
+    expect(screen.getByTestId('betting-key-hints')).not.toHaveTextContent('オールイン');
   });
 
   it('renders the call/raise key-hint line and per-button aria-keyshortcuts (outstanding bet)', () => {

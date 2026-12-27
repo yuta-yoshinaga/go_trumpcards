@@ -121,6 +121,7 @@ function HoldemPageContent() {
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('holdem');
 
   const [betAmount, setBetAmount] = useState(20);
+  const [bettingLimit, setBettingLimit] = useState(2);
   const [learningMode, setLearningMode] = useState(false);
   const [cpuMetaAI, setCpuMetaAI] = useState(false);
   const [tournamentMode, setTournamentMode] = useState(false);
@@ -128,14 +129,14 @@ function HoldemPageContent() {
   const [addonEnabled, setAddonEnabled] = useState(false);
   const { hint, hintEnabled, setHintEnabled } = useGameHint('holdem', state);
   const resetArgs = useCallback((): Parameters<typeof holdemApi.exec> => {
-    const config: HoldemConfigInput = { cpuMetaAI };
+    const config: HoldemConfigInput = { cpuMetaAI, bettingLimit };
     if (tournamentMode) {
       config.tournamentMode = true;
       config.rebuyEnabled = rebuyEnabled;
       config.addonEnabled = addonEnabled;
     }
     return ['reset', undefined, config];
-  }, [cpuMetaAI, tournamentMode, rebuyEnabled, addonEnabled]);
+  }, [cpuMetaAI, bettingLimit, tournamentMode, rebuyEnabled, addonEnabled]);
   const cliConfig: CliGameConfig<HoldemResponse, Parameters<typeof holdemApi.exec>> = useMemo(
     () => ({
       gameName: 'holdem',
@@ -314,6 +315,19 @@ function HoldemPageContent() {
             {t('settings.cpuMetaAI')}
           </label>
         </div>
+        <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px] whitespace-nowrap">
+          {tc('betting.bettingLimit')}
+          <select
+            id="holdemBettingLimit"
+            className="bg-ds-surface text-ds-text-primary border border-ds-border rounded px-1 py-0.5"
+            value={bettingLimit}
+            onChange={(e) => setBettingLimit(Number(e.target.value))}
+          >
+            <option value={0}>{tc('betting.fixed')}</option>
+            <option value={1}>{tc('betting.potLimit')}</option>
+            <option value={2}>{tc('betting.noLimit')}</option>
+          </select>
+        </label>
         <div className="flex flex-col gap-2 border-t border-ds-border pt-2" data-testid="tournament-settings">
           <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
             <input

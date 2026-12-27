@@ -49,6 +49,15 @@ describe('HorsePage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('action', { action, amount: 40 }));
   });
 
+  it('sends the entered amount with R when the bet is not fixed', async () => {
+    mockExec.mockResolvedValue(makeHorseState({ toCall: 10, minRaise: 10, maxBetAmount: 0, fixedBetAmount: 0 }));
+    renderWithProviders(<HorsePage />);
+    fireEvent.change(await screen.findByLabelText('ベット額:'), { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('action', { action: 'raise', amount: 70 }));
+  });
+
   it.each([
     ['c', 10, 'call'],
     ['k', 0, 'check'],
