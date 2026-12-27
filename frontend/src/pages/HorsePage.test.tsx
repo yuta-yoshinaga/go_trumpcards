@@ -71,6 +71,21 @@ describe('HorsePage', () => {
     expect(document.body).not.toHaveTextContent('callAmount');
   });
 
+  it('offers only four and six seats and passes six to reset', async () => {
+    renderWithProviders(<HorsePage />);
+    const select = await screen.findByLabelText('席数');
+    expect(within(select).queryByRole('option', { name: '9' })).not.toBeInTheDocument();
+    fireEvent.change(select, { target: { value: '6' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox');
+    mockExec.mockClear();
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', { config: { seats: 6, handsPerDiscipline: 2 } }),
+    );
+  });
+
   it('calls reset on mount', async () => {
     renderWithProviders(<HorsePage />);
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset'));

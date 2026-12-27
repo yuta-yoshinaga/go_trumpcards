@@ -122,7 +122,7 @@ func TestHorseWebController_Method(t *testing.T) {
 }
 
 // **範囲外の設定は既定に落ちる。** 席数だけは丸めではなく一覧照合で、
-// 4/6/9 以外はすべて既定へ戻る。
+// 4/6 以外はすべて既定へ戻る。
 func TestHorseWebConfig_ToConfigNeverYieldsAnInvalidConfig(t *testing.T) {
 	def := domain.DefaultHorseConfig()
 	tests := []struct {
@@ -137,9 +137,7 @@ func TestHorseWebConfig_ToConfigNeverYieldsAnInvalidConfig(t *testing.T) {
 		{"席数 6", `{"seats":6}`, domain.HorseConfig{
 			Seats: 6, InitialChips: def.InitialChips, HandsPerDiscipline: def.HandsPerDiscipline,
 		}},
-		{"席数 9", `{"seats":9}`, domain.HorseConfig{
-			Seats: 9, InitialChips: def.InitialChips, HandsPerDiscipline: def.HandsPerDiscipline,
-		}},
+		{"席数 9 は既定へ", `{"seats":9}`, def},
 		// **5 席は「範囲内だが作れない」。** 丸めでは通ってしまう値。
 		{"席数 5 は既定へ", `{"seats":5}`, def},
 		{"席数 3 は既定へ", `{"seats":3}`, def},

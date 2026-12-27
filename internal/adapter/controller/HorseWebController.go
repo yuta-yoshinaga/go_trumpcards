@@ -19,7 +19,7 @@ type HorseWebConfig struct {
 
 // ToConfig は HorseWebConfig を domain.HorseConfig に変換する (境界チェック付き)。
 //
-// **席数は 4/6/9 しか選べない。** 種目側の卓サイズと同じものしか作れないので、
+// **席数は 4/6 しか選べない。** 種目側の卓サイズと同じものしか作れないので、
 // 範囲で丸めると 5 のような作れない数が通ってしまう ── 一覧に無い数は既定へ落とす。
 func (c *HorseWebConfig) ToConfig() domain.HorseConfig {
 	cfg := domain.DefaultHorseConfig()

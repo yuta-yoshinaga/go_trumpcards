@@ -176,6 +176,28 @@ func TestHorseInteractor_SnapshotRoundTrip(t *testing.T) {
 	_ = g
 }
 
+// **席数を変えた卓も復元して打ち続けられる。** Workers は 1 手ごとに保存と復元を
+// 挟むので、ここで弾かれると Reset の次の 1 手でゲームが消える。
+func TestHorseInteractor_SnapshotRoundTrip_EverySeatCount(t *testing.T) {
+	hi, _ := newHorseReal()
+	for _, seats := range append(append([]int{}, domain.HorseSeatSizes...), domain.HorseSeatSizes[0]) {
+		cfg := domain.DefaultHorseConfig()
+		cfg.Seats = seats
+		require.Equal(t, "ok", hi.ResetWithConfig(cfg))
+
+		data, err := hi.Snapshot()
+		require.NoError(t, err)
+		fresh := domain.NewDefaultHorse()
+		require.NoError(t, json.Unmarshal(data, fresh))
+		assert.Equal(t, seats, fresh.GetSeatCount())
+
+		restored, err := usecase.RestoreHorseInteractor(data, &horsePassThrough{})
+		require.NoError(t, err)
+		assert.Contains(t, []string{"ok", "err:horse.errWrongPhase"},
+			restored.Action(domain.HoldemActionFold, 0, 0))
+	}
+}
+
 func TestHorseInteractor_RestoreRejectsGarbage(t *testing.T) {
 	_, err := usecase.RestoreHorseInteractor([]byte(`{`), &horsePassThrough{})
 	assert.Error(t, err)
@@ -228,4 +250,13 @@ func TestHorseInteractor_ExchangeAfterTheMatchEnds(t *testing.T) {
 
 	assert.Equal(t, horseMockOutput, hi.Exchange(nil))
 	gm.AssertNotCalled(t, "PlayerExchange", mock.Anything)
+}
+
+func TestHorseInteractor_RestoreRejectsNineSeats(t *testing.T) {
+	cfg := domain.DefaultHorseConfig()
+	cfg.Seats = 9
+	data, err := json.Marshal(domain.NewHorse(cfg))
+	require.NoError(t, err)
+	_, err = usecase.RestoreHorseInteractor(data, &horsePassThrough{})
+	assert.ErrorContains(t, err, "seats out of range")
 }

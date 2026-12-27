@@ -33,7 +33,7 @@ func NewHorseCuiController(hi usecase.HorseInteractorIF) *HorseCuiController {
 //	d / draw <n...>         → 引き直し (2-7 トリプルドローのみ、0 始まり)
 //	sp / stand              → スタンドパット (引かない)
 //	n / next                → 次のハンドへ
-//	ss / setseats <4|6|9>   → 席数設定
+//	ss / setseats <4|6>   → 席数設定
 //	sh / sethands <1-10>    → 1 種目あたりのハンド数設定
 //	h / hint                → ヒント表示
 //	log / l                 → 棋譜表示
@@ -111,19 +111,19 @@ func (c *HorseCuiController) execDraw(args []string) (string, bool) {
 
 // execSetSeats は席数を変える。
 //
-// **選べる数はバリアントで違う。** H.O.R.S.E. は 4 / 6 / 9 だが、
+// **選べる数はバリアントで違う。** H.O.R.S.E. は 4 / 6 だが、
 // Eight-Game Mix は 4 人卓しか作れない (2-7 トリプルドローが 4 席まで) ──
 // 6 を通すと、6 種目目で理由も出さずにマッチが終わる。
 func (c *HorseCuiController) execSetSeats(args []string) (string, bool) {
 	if len(args) == 0 {
-		return invalidArg("numberOfSeatsRequired469"), true
+		return invalidArg("numberOfSeatsRequired46"), true
 	}
 	cfg := c.hi.GetConfig()
-	return cuiutil.WithParsedIntKeys(args, "numberOfSeatsRequired469", "invalidNumberOfSeats46Or9",
+	return cuiutil.WithParsedIntKeys(args, "numberOfSeatsRequired46", "invalidNumberOfSeats46",
 		cuiutil.NoMin, cuiutil.NoMax, func(v int) string {
 			cfg.Seats = v
 			if err := cfg.Validate(); err != nil {
-				return invalidArg("invalidNumberOfSeats469")
+				return invalidArg("invalidNumberOfSeats46")
 			}
 			return c.hi.ResetWithConfig(cfg)
 		})

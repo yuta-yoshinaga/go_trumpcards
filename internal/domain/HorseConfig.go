@@ -158,8 +158,6 @@ const (
 
 	// HorseMinSeats は最小席数。
 	HorseMinSeats = 4
-	// HorseMaxSeats は最大席数。
-	HorseMaxSeats = 9
 	// HorseDefaultSeats は既定の席数。
 	HorseDefaultSeats = 4
 
@@ -178,8 +176,9 @@ const (
 	HorseDefaultHandsPerDiscipline = 2
 )
 
-// HorseSeatSizes は選べる席数。**種目側の卓サイズと同じものしか選べない。**
-var HorseSeatSizes = []int{4, 6, 9}
+// HorseSeatSizes は全種目が受け付ける卓サイズの共通部分。
+// スタッド系は最大 7 席であり、9 人に 7 枚ずつ配ることはできない。
+var HorseSeatSizes = []int{4, 6}
 
 // HorseEightGameSeatSizes は Eight-Game Mix で選べる席数。
 //

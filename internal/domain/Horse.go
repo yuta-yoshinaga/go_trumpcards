@@ -134,8 +134,7 @@ type HorseForcedBets struct {
 	BringIn    int
 }
 
-// NewHorse は指定の設定で卓を構築する。席 0 が人間。
-func NewHorse(config HorseConfig) *Horse {
+func newHorseSeats(config HorseConfig) []*horseSeat {
 	seats := make([]*horseSeat, 0, config.Seats)
 	for i := range config.Seats {
 		name := fmt.Sprintf("CPU%d", i)
@@ -144,7 +143,12 @@ func NewHorse(config HorseConfig) *Horse {
 		}
 		seats = append(seats, &horseSeat{chips: config.InitialChips, isHuman: i == 0, name: name})
 	}
-	return &Horse{config: config, seats: seats, handInDiscipline: 1, handNumber: 1}
+	return seats
+}
+
+// NewHorse は指定の設定で卓を構築する。席 0 が人間。
+func NewHorse(config HorseConfig) *Horse {
+	return &Horse{config: config, seats: newHorseSeats(config), handInDiscipline: 1, handNumber: 1}
 }
 
 // NewDefaultHorse は既定の卓を構築する。
@@ -161,10 +165,7 @@ func (g *Horse) GetRotation() []HorseDiscipline { return HorseRotation(g.config.
 
 // Reset はゲームを初期化する。
 func (g *Horse) Reset() {
-	for i, s := range g.seats {
-		s.chips = g.config.InitialChips
-		s.isHuman = i == 0
-	}
+	g.seats = newHorseSeats(g.config)
 	g.phase = HorsePhaseHand
 	g.discipline = g.rotationAt(0)
 	g.handInDiscipline = 1

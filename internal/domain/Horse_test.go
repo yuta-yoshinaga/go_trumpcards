@@ -265,7 +265,7 @@ func TestHorse_ChipsCarryAcrossDisciplines(t *testing.T) {
 // `InitChips` まで黙って積み直すので、座らせるとチップが湧く。
 // **席が 1 つでも飛んだらマッチを終える。**
 //
-// 種目側の卓は 4 / 6 / 9 人のいずれかしか作れないので、欠けた人数で座らせることが
+// Holdem 系の卓は 4 / 6 / 9 人のいずれかしか作れないので、欠けた人数で座らせることが
 // できない (3 人を渡すと黙って 4 人に落とされ、こちらが残高を配ったプレイヤーとは
 // 別の 4 人が打つ)。積み直しを避けるには飛んだ席を座らせないしかなく、席を欠いた
 // 卓が作れない以上、そこで区切るのが誤魔化しの無い扱いになる。
@@ -314,29 +314,59 @@ func TestHorse_TurnIsReportedInCanonicalSeats(t *testing.T) {
 
 func TestHorse_EveryDisciplineConservesChips(t *testing.T) {
 	t.Parallel()
-	seen := map[HorseDiscipline]bool{}
-	for range 30 {
-		g := NewHorse(HorseConfig{Seats: 4, InitialChips: HorseDefaultChips, HandsPerDiscipline: 1})
+	// **選べる席数すべてで回す。** 種目の卓が立たないと startHand がマッチを
+	// 黙って終えるので、4 席だけ見ても 6 席の根拠にはならない。
+	for _, seats := range HorseSeatSizes {
+		t.Run(fmt.Sprintf("%d seats", seats), func(t *testing.T) {
+			t.Parallel()
+			seen := map[HorseDiscipline]bool{}
+			for range 30 {
+				// **上限のチップで始める。** 既定の 1000 だと 6 席では誰かがすぐ飛び、
+				// マッチがそこで終わるので、S と E に届かない回がほとんどになる。
+				g := NewHorse(HorseConfig{Seats: seats, InitialChips: HorseMaxChips, HandsPerDiscipline: 1})
+				g.Reset()
+				for range HorseDisciplineCount {
+					if g.GetGameEndFlag() {
+						break
+					}
+					d := g.GetDiscipline()
+					before := horseTotalChips(g)
+					horseFoldOutHand(t, g)
+					assert.Equal(t, before, horseTotalChips(g),
+						"%s のハンドで総量が変わった", HorseDisciplineName(d))
+					seen[d] = true
+					if g.GetGameEndFlag() {
+						break
+					}
+					require.NoError(t, g.NextHand())
+				}
+			}
+			// **5 種目すべてを通ったことを確かめる。** 1 種目でも通らないと、
+			// 「保存している」の根拠がその種目には無い。
+			assert.Len(t, seen, HorseDisciplineCount, "通っていない種目がある")
+		})
+	}
+}
+
+// **席数は設定を変えて Reset したときに効く。** 席を作り直さないと、設定は 6 席と
+// 言いながら 4 席のまま配られ、保存した卓も「席数が設定と違う」と復元で弾かれる。
+func TestHorse_ResetFollowsTheConfiguredSeatCount(t *testing.T) {
+	t.Parallel()
+	g := NewDefaultHorse()
+	for _, seats := range append(append([]int{}, HorseSeatSizes...), HorseSeatSizes[0]) {
+		cfg := DefaultHorseConfig()
+		cfg.Seats = seats
+		g.SetConfig(cfg)
 		g.Reset()
-		for range HorseDisciplineCount {
-			if g.GetGameEndFlag() {
-				break
-			}
-			d := g.GetDiscipline()
-			before := horseTotalChips(g)
-			horseFoldOutHand(t, g)
-			assert.Equal(t, before, horseTotalChips(g),
-				"%s のハンドで総量が変わった", HorseDisciplineName(d))
-			seen[d] = true
-			if g.GetGameEndFlag() {
-				break
-			}
-			require.NoError(t, g.NextHand())
+
+		require.Equal(t, seats, g.GetSeatCount())
+		assert.Equal(t, seats*cfg.InitialChips, horseTotalChips(g))
+		assert.Equal(t, "YOU", g.GetSeatName(0))
+		assert.Equal(t, fmt.Sprintf("CPU%d", seats-1), g.GetSeatName(seats-1))
+		for i := range seats {
+			assert.Equal(t, i == 0, g.GetSeatIsHuman(i))
 		}
 	}
-	// **5 種目すべてを通ったことを確かめる。** 1 種目でも通らないと、
-	// 「保存している」の根拠がその種目には無い。
-	assert.Len(t, seen, HorseDisciplineCount, "通っていない種目がある")
 }
 
 // --- 進行 ---
@@ -638,4 +668,14 @@ func TestHorse_SettleIsIdempotent(t *testing.T) {
 
 	assert.Equal(t, before, handEnds(), "同じハンドの決着が 2 度記録された")
 	assert.Equal(t, settled, horseTotalChips(g), "2 度目の回収でチップが増えた")
+}
+
+func TestHorseSeatSizesCompatible(t *testing.T) {
+	for _, seats := range HorseSeatSizes {
+		assert.True(t, IsValidHoldemTableSize(seats))
+		assert.True(t, IsValidSevenCardStudTableSize(seats))
+	}
+	cfg := DefaultHorseConfig()
+	cfg.Seats = 9
+	assert.Error(t, cfg.Validate())
 }
