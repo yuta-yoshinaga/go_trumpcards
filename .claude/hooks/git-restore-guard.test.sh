@@ -142,6 +142,28 @@ run pass 'ANSI quoted commit message with escaped quote' "git commit -m \$'don\\
 run pass 'checkout pipeline with merged stderr' 'git checkout develop 2>&1 | tail -3'
 run pass 'checkout value flag is not force' 'git checkout -bfix'
 
+# Without Python, grep-only fallback still rejects destructive Git commands.
+MINBIN="$TMP/minbin"
+mkdir -p "$MINBIN"
+for tool in bash git jq grep cat; do
+  ln -s "$(command -v "$tool")" "$MINBIN/$tool"
+done
+run_no_python() {
+  local expect=$1 desc=$2 cmd=$3 out blocked=pass
+  out=$(printf '{"tool_input":{"command":%s}}' "$(printf '%s' "$cmd" | "$MINBIN/jq" -Rs .)" | PATH="$MINBIN" "$MINBIN/bash" "$HOOK")
+  printf '%s' "$out" | "$MINBIN/grep" -q '"permissionDecision": *"deny"' && blocked=block
+  if [ "$blocked" != "$expect" ]; then
+    printf '  FAIL  %s: expected %s, got %s -- %s\n' "$desc" "$expect" "$blocked" "$out"
+    fail=1
+  else
+    printf '  ok    %s (%s)\n' "$desc" "$expect"
+  fi
+}
+run_no_python block 'pythonless restore is denied' 'git restore f'
+run_no_python block 'pythonless checkout after git -C is denied' 'git -C sub checkout -- f'
+run_no_python pass 'pythonless git status passes' 'git status'
+run_no_python pass 'pythonless ls passes' 'ls'
+
 if [ "$fail" -ne 0 ]; then
   echo 'git-restore-guard: FAILED'
   exit 1

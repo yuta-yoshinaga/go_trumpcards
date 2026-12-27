@@ -61,7 +61,7 @@ run pass 'heredoc commit message is allowed' 'git commit -m "$(cat <<'"'"'EOF'"'
 body
 EOF
 )"'
-git read-tree --empty
+# Something stays staged here, so only the bypass check can deny these.
 run block 'commit -a is denied' 'git commit -a -m x'
 run block 'commit -am is denied' 'git commit -am x'
 run block 'commit -qam is denied' 'git commit -qam x'
@@ -74,8 +74,55 @@ run block 'commit --patch long option is denied' 'git commit --patch -m x'
 run block 'commit message then path is denied' 'git commit -m x README.md'
 run block 'commit separator then path is denied' 'git commit -m x -- README.md'
 
+# Every command segment is checked for implicit-index and path-limited commits.
+run block 'commit after git add is denied' 'git add x && git commit -a -m m'
+run block 'commit after cd is denied' 'cd sub && git commit -a -m m'
+run block 'commit after git -C is denied' 'git -C sub commit -a -m m'
+run block 'commit after git -c is denied' 'git -c user.name=x commit -am m'
+run block 'commit inside a conditional is denied' 'if true; then git commit -am m; fi'
+run block 'commit after semicolon is denied' 'git status; git commit --all -m m'
+run block 'git global option with value before commit is denied' 'git -C sub commit -a -m m'
+run pass 'non-leading safe commit only gets bypass checks' 'git status; git commit -m x'
+run pass 'quoted commit text is not a command' 'git commit -m "x" && echo "git commit -a"'
+run pass 'quoted commit text in message is not a command' 'git commit -m "use git commit -a"'
+run block 'tracked path as detached sign value is denied' 'git commit -S README.md -m m'
+run block 'tracked path after -u is denied' 'git commit -u README.md -m m'
+run pass 'bare sign option consumes no following message option' 'git commit -S -m m'
+run pass 'attached -uno is safe' 'git commit -uno'
+mkdir -p sub
+printf 'tracked in sub\n' > sub/tracked.txt
+git add sub/tracked.txt
+run block 'tracked path lookup honors git -C' 'git -C sub commit -m m tracked.txt'
+run block 'tracked path lookup honors cd' 'cd sub && git commit -m m tracked.txt'
+run pass 'cd inside a subshell does not leak out' '(cd sub && ls); git commit -m x tracked.txt'
+run block 'path after a subshell is looked up at the top' '(cd sub && ls); git commit -m x README.md'
+run pass 'attached message with a and u is allowed' 'git commit -m"fix usage"'
+run pass 'attached message with p and S is allowed' 'git commit -m"apply Setup"'
+run pass 'attached amend message is allowed' 'git commit --amend -m"improve startup" && git push'
+run block 'all flag before an attached message is denied' 'git commit -am"fix usage"'
+run block 'all flag before a sign flag is denied' 'git commit -aS -m x'
+
+# The staging rule belongs to this repository, not to unrelated ones.
+other="$(mktemp -d)"
+git -C "$other" init -q
+printf 'x\n' > "$other/o.txt"
+git -C "$other" add o.txt
+run pass 'git -C into an unrelated repository' "git -C $other commit -am x"
+run pass 'cd into an unrelated repository' "cd $other && git commit -am x"
+run pass 'path commit in an unrelated repository' "cd $other && git commit -m x o.txt"
+run block 'commit here after one in an unrelated repository' "git -C $other commit -am x; git commit -am x"
+rm -rf "$other"
+
 # --- empty index ---------------------------------------------------------
+git read-tree --empty
 run block 'commit with nothing staged' 'git commit -m "x"'
+run block 'unparseable commit with nothing staged' "git commit -m 'x"
+run pass  'commit in another repository ignores this index' 'git -C /elsewhere commit -m x'
+nopy="$(mktemp -d)"
+for tool in bash git jq cat awk dirname grep; do ln -s "$(command -v "$tool")" "$nopy/$tool"; done
+saved_path=$PATH; PATH=$nopy
+run block 'index checks do not depend on python3' 'git commit -m "x"'
+PATH=$saved_path; rm -rf "$nopy"
 run pass  'amend with nothing staged' 'git commit --amend --no-edit'
 run pass  'explicit --allow-empty' 'git commit --allow-empty -m "x"'
 

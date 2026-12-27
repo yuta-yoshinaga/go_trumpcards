@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) gate: refuse a `git commit` that would record nonsense.
+# Inspect every shell command for bypassing commit options; commands inside
+# bash -c, eval, and $(...) are intentionally not inspected, and commits in
+# unrelated repositories are left alone.
 #
 # Two failure modes this catches, both of which have reached a branch before:
 #
@@ -32,88 +35,104 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 
-case "$cmd" in
-  git\ commit*) ;;
-  *) echo '{}'; exit 0 ;;
-esac
-
 # Index-based checks are bypassed by commit options that add files implicitly,
-# and by path-limited commits. Parse only the first shell command's arguments.
+# and by path-limited commits. Inspect every parsed command segment.
 unsafe_commit_args=0
 if command -v python3 >/dev/null 2>&1; then
   parsed=$(python3 -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
-import importlib.util, subprocess, sys
+import importlib.util, os, subprocess, sys
 
 command = sys.argv[1]
 spec = importlib.util.spec_from_file_location('shell_segments', sys.argv[2])
 module = importlib.util.module_from_spec(spec)
 try:
     spec.loader.exec_module(module)
-    first = module.segments(command)[0]
-    if len(first) < 2 or first[:2] != ['git', 'commit']:
-        sys.exit(0)
-    args = first[2:]
-except ValueError:
-    if command.startswith('git commit'): sys.exit(0)
-    sys.exit(0)
+    tokens = module.tokens(command)
 except Exception: sys.exit(0)
 
+global_values = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
 value_options = {'-m', '-F', '-C', '-c', '-t', '--message', '--file', '--author',
                  '--date', '--reuse-message', '--reedit-message', '--template',
                  '--fixup', '--squash', '--trailer', '--cleanup'}
 unsafe = False
-paths = []
-after_separator = False
-i = 0
-while i < len(args):
-    arg = args[i]
-    if after_separator:
-        unsafe = True
-        i += 1
-        continue
-    if arg == '--':
-        after_separator = True
-        i += 1
-        continue
-    if arg in value_options:
-        i += 2
-        continue
-    if any(arg.startswith(opt + '=') for opt in value_options if opt.startswith('--')):
-        i += 1
-        continue
-    if arg.startswith('-') and arg != '-':
-        if arg.startswith('--'):
-            if arg in ('--all', '--include', '--only', '--patch'):
-                unsafe = True
-        else:
-            flags = arg[1:]
-            # A short value-taking option consumes the rest of its token or
-            # the next argument, so its text cannot be a path or a flag.
-            value_positions = [(flags.index(flag), flag) for flag in 'mFCctuS' if flag in flags]
-            value_position, value_short = min(value_positions) if value_positions else (len(flags), None)
-            if any(flag in flags[:value_position] for flag in 'aip'):
-                unsafe = True
-            if value_short:
-                i += 1
-                if value_position == len(flags) - 1:
-                    i += 1
-                continue
-            if any(flag in flags for flag in 'aip'):
-                unsafe = True
-        i += 1
-        continue
-    paths.append(arg)
-    i += 1
+prefixes = {'if', 'then', 'else', 'elif', 'while', 'until', 'do', '{', '!', 'time', 'command', 'exec', 'env', 'sudo', 'nohup'}
+cwd = os.getcwd()
 
-if paths:
+def repository(directory, options=()):
+    # Worktrees share a common directory, so they count as the same repository.
+    try:
+        result = subprocess.run(['git', *options, 'rev-parse', '--git-common-dir'], cwd=directory,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        if result.returncode != 0: return None
+        # The answer is relative to the directory git ran in, after any -C.
+        base = directory
+        for option, value in zip(options, options[1:]):
+            if option == '-C': base = os.path.join(base, value)
+        return os.path.realpath(os.path.join(base, result.stdout.strip()))
+    except OSError: return None
+
+here = repository(cwd)
+commands, current = [], []
+for token in tokens + [';']:
+    if token and all(c in ';|&()\n' for c in token):
+        if current: commands.append(current); current = []
+        commands.extend(c for c in token if c in '()')
+    else: current.append(token)
+cwd_stack = []
+for words in commands:
+    # A cd inside a subshell ends with it.
+    if words == '(': cwd_stack.append(cwd); continue
+    if words == ')':
+        if cwd_stack: cwd = cwd_stack.pop()
+        continue
+    i = 0
+    while i < len(words) and (words[i] in prefixes or '=' in words[i] and not words[i].startswith('-')): i += 1
+    if i < len(words) and words[i] == 'cd' and i + 1 < len(words):
+        candidate = os.path.abspath(os.path.join(cwd, words[i + 1]))
+        if os.path.isdir(candidate): cwd = candidate
+        continue
+    if i >= len(words) or words[i] != 'git': continue
+    i += 1
+    git_options = []
+    while i < len(words) and words[i].startswith('-'):
+        arg = words[i]
+        if arg in global_values:
+            if i + 1 >= len(words): break
+            git_options.extend((arg, words[i + 1])); i += 2
+        else:
+            git_options.append(arg); i += 1
+    if i >= len(words) or words[i] != 'commit': continue
+    target = repository(cwd, git_options)
+    if target and here and target != here: continue
+    args, paths = words[i + 1:], []
+    after_separator = False
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if after_separator:
+            unsafe = True; i += 1; continue
+        if arg == '--': after_separator = True; i += 1; continue
+        if arg in value_options: i += 2; continue
+        if any(arg.startswith(opt + '=') for opt in value_options if opt.startswith('--')):
+            i += 1; continue
+        if arg.startswith('-') and arg != '-':
+            if arg.startswith('--'):
+                if arg in ('--all', '--include', '--only', '--patch'): unsafe = True
+            else:
+                flags = arg[1:]
+                # The first value-taking flag consumes the rest of its token, so
+                # only the letters before it are flags. -u and -S never take the
+                # next argument as their value.
+                position = next((n for n, flag in enumerate(flags) if flag in 'mFCctuS'), len(flags))
+                if any(flag in flags[:position] for flag in 'aip'): unsafe = True
+                if position == len(flags) - 1 and flags[position] not in 'uS': i += 1
+            i += 1; continue
+        paths.append(arg); i += 1
     for path in paths:
-        result = subprocess.run(['git', 'ls-files', '--error-unmatch', '--', path],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if result.returncode == 0:
-            unsafe = True
-            break
-if unsafe:
-    print('deny')
+        result = subprocess.run(['git', *git_options, 'ls-files', '--error-unmatch', '--', path],
+                                cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if result.returncode == 0: unsafe = True
+if unsafe: print('deny')
 PY
 )
   [ "$parsed" = deny ] && unsafe_commit_args=1
@@ -123,6 +142,13 @@ if [ "$unsafe_commit_args" -eq 1 ]; then
   jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: this commit option or path bypasses staged-index checks. Add the target with git add, then run git commit by itself."}}'
   exit 0
 fi
+
+# The checks below read this repository's index, so they apply only to a plain
+# leading `git commit`. Decide this without python3 so they never depend on it.
+case "$cmd" in
+  git\ commit*) ;;
+  *) echo '{}'; exit 0 ;;
+esac
 
 # `--amend` legitimately stages nothing when only the message is being rewritten,
 # and `--allow-empty` is an explicit request for the thing this guard blocks.
