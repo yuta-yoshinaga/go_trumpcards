@@ -45,7 +45,7 @@ func TestFixedLimitBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		chips, raises int
 		want          bool
-	}{{5, 0, true}, {15, 0, true}, {16, 0, false}, {5, 4, true}, {6, 4, false}} {
+	}{{5, 0, true}, {15, 0, true}, {16, 0, false}, {5, 4, true}, {6, 4, false}, {15, 3, true}, {15, 4, false}} {
 		if got := fixedAllInAllowed(tc.chips, 5, 10, tc.raises); got != tc.want {
 			t.Errorf("chips %d raises %d: got %v", tc.chips, tc.raises, got)
 		}

@@ -42882,7 +42882,8 @@ components:
           type: integer
           description: |
             Betting limit type (used with `reset` command).
-            0 = Fixed (default), 1 = Pot Limit, 2 = No Limit.
+            0 = Fixed, 1 = Pot Limit, 2 = No Limit. Omitted: 2 for Hold'em and
+            Short Deck, 1 for the Omaha family and Dramaha.
           minimum: 0
           maximum: 2
           example: 0
@@ -52965,7 +52966,7 @@ components:
           type: integer
           description: |
             Betting limit type (used with `reset` command).
-            0 = Fixed (default), 1 = Pot Limit, 2 = No Limit.
+            0 = Fixed, 1 = Pot Limit, 2 = No Limit (default).
           minimum: 0
           maximum: 2
           example: 0
