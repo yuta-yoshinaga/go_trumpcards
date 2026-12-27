@@ -533,6 +533,19 @@ func CpuCallOrCheck(callAmount int) (int, int) {
 	return bettingActionCheck, 0
 }
 
+// cpuBetToRaise は場にベットがある場合に CPU のベットを最小幅以上のレイズに直す。
+// ここに渡されるベットはコール額が 0 の場合だけなので、チェックは常に合法。
+func cpuBetToRaise(action, amount, lastBet, minRaise, maxBet int) (int, int) {
+	if action == bettingActionBet && lastBet > 0 {
+		raise := max(amount, minRaise)
+		if maxBet > 0 && raise > maxBet {
+			return bettingActionCheck, 0
+		}
+		return bettingActionRaise, raise
+	}
+	return action, amount
+}
+
 // CpuRaiseOrBet レイズまたはベット (チップ不足時はオールイン)
 func CpuRaiseOrBet(chips, callAmount, raiseAmt int) (int, int) {
 	if raiseAmt > chips {

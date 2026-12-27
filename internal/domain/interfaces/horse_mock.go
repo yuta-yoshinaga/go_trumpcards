@@ -197,6 +197,9 @@ func (_m *MockHorseGame) GetCommunityCards() []*domain.Card {
 	return ret.Get(0).([]*domain.Card)
 }
 
+// GetLastBet モック
+func (_m *MockHorseGame) GetLastBet() int { return _m.Called().Int(0) }
+
 // GetToCall モック
 func (_m *MockHorseGame) GetToCall() int {
 	ret := _m.Called()

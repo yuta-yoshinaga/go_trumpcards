@@ -91,6 +91,8 @@ type HorseWebOutput struct {
 	IsHumanTurn        bool                  `json:"isHumanTurn"`
 	CommunityCards     []*WebOutputCard      `json:"communityCards"`
 	Pot                int                   `json:"pot"`
+	// LastBet は場のベット額。
+	LastBet int `json:"lastBet"`
 	// ToCall はコールに要する額 (0 ならチェック可)。
 	ToCall int `json:"toCall"`
 	// MinRaise はいまの種目が受け付ける最小のレイズ幅。

@@ -599,7 +599,8 @@ func (sd *ShortDeck) bettingLimits() (maxRaises, maxBetAmount int) {
 func (sd *ShortDeck) cpuDecide(idx int) (int, int) {
 	action, amount := sd.cpuDecideRaw(idx)
 	if sd.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := sd.bettingLimits()
+		return cpuBetToRaise(action, amount, sd.lastBet, sd.minRaise, maxBet)
 	}
 	player := sd.players[idx]
 	return correctFixedCPU(action, amount, player.GetChips(), sd.lastBet, player.GetCurrentBet(), sd.GetFixedBetAmount(), sd.raiseCount)

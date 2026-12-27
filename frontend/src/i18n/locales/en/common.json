@@ -862,6 +862,7 @@
     },
     "keyHintsOutstanding": "C: Call / R: Raise / F: Fold",
     "keyHintAllIn": "A: All-in",
+    "keyHintsCheckRaise": "K: Check / R: Raise / F: Fold",
     "keyHintsNormal": "K: Check / R: Bet / F: Fold"
   },
   "button": {

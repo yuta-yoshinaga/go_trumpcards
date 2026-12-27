@@ -802,7 +802,8 @@ func (o *Omaha) bettingLimits() (maxRaises, maxBetAmount int) {
 func (o *Omaha) cpuDecide(idx int) (int, int) {
 	action, amount := o.cpuDecideRaw(idx)
 	if o.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := o.bettingLimits()
+		return cpuBetToRaise(action, amount, o.lastBet, o.minRaise, maxBet)
 	}
 	p := o.players[idx]
 	return correctFixedCPU(action, amount, p.GetChips(), o.lastBet, p.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)

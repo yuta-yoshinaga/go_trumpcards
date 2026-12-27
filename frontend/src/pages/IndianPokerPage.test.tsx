@@ -151,6 +151,28 @@ beforeEach(() => {
 });
 
 describe('IndianPokerPage', () => {
+  it('offers check and sends raise by button and R when the bet is matched', async () => {
+    const matched = {
+      ...bettingState,
+      lastBet: 20,
+      players: bettingState.players.map((p) => (p.isHuman ? { ...p, currentBet: 20 } : p)),
+    };
+    mockExec.mockResolvedValue(matched);
+    renderWithProviders(<IndianPokerPage />);
+    const raise = await screen.findByRole('button', { name: 'レイズ' });
+    expect(screen.getByRole('button', { name: 'チェック' })).toBeInTheDocument();
+    mockExec.mockClear();
+    fireEvent.click(raise);
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('raise', expect.any(Number), undefined, expect.any(Number)),
+    );
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('raise', expect.any(Number), undefined, expect.any(Number)),
+    );
+  });
+
   it.each([
     [0, 'ベット', 'bet'],
     [40, 'レイズ', 'raise'],

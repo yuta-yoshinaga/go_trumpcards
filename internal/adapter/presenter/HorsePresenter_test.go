@@ -148,6 +148,7 @@ func TestHorseWebPresenter_Output(t *testing.T) {
 		HumanSeat          int    `json:"humanSeat"`
 		IsHumanTurn        bool   `json:"isHumanTurn"`
 		Pot                int    `json:"pot"`
+		LastBet            int    `json:"lastBet"`
 		MinRaise           int    `json:"minRaise"`
 		MaxBetAmount       int    `json:"maxBetAmount"`
 		SmallBlind         int    `json:"smallBlind"`
@@ -184,6 +185,8 @@ func TestHorseWebPresenter_Output(t *testing.T) {
 	assert.Equal(t, 1, out.HandNumber)
 	assert.Equal(t, g.GetHumanSeat(), out.HumanSeat)
 	assert.Equal(t, g.GetPot(), out.Pot)
+	assert.Positive(t, out.LastBet)
+	assert.Equal(t, g.GetLastBet(), out.LastBet)
 	assert.Equal(t, g.GetMinRaise(), out.MinRaise)
 	assert.Equal(t, g.GetMaxBetAmount(), out.MaxBetAmount)
 	assert.Equal(t, g.GetForcedBets().SmallBlind, out.SmallBlind)
@@ -225,6 +228,7 @@ func TestHorseWebPresenter_HandNameOmitsEmptyAndIncludesValue(t *testing.T) {
 			m.On("IsHumanTurn").Return(true)
 			m.On("GetCommunityCards").Return([]*domain.Card(nil))
 			m.On("GetPot").Return(0)
+			m.On("GetLastBet").Return(10)
 			m.On("GetToCall").Return(0)
 			m.On("GetMinRaise").Return(0)
 			m.On("GetMaxBetAmount").Return(0)
@@ -596,6 +600,7 @@ func TestHorseWebPresenter_OutputMaxBetAmount(t *testing.T) {
 		m.On("IsHumanTurn").Return(true)
 		m.On("GetCommunityCards").Return([]*domain.Card(nil))
 		m.On("GetPot").Return(100)
+		m.On("GetLastBet").Return(10)
 		m.On("GetToCall").Return(20)
 		m.On("GetMinRaise").Return(20)
 		m.On("GetMaxBetAmount").Return(maxBet)

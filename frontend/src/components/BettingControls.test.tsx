@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import i18n from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 import { SoundProvider, useSound } from '../providers/SoundProvider';
 import { BettingControls } from './BettingControls';
@@ -41,6 +42,34 @@ function makeProps(overrides: Partial<Parameters<typeof BettingControls>[0]> = {
 }
 
 describe('BettingControls', () => {
+  it('shows the check and raise shortcuts in English', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      render(<BettingControls {...makeProps({ betOpen: true })} />);
+      expect(screen.getByTestId('betting-key-hints')).toHaveTextContent('K: Check / R: Raise / F: Fold');
+    } finally {
+      await i18n.changeLanguage('ja');
+    }
+  });
+  it.each([
+    [{ hasOutstandingBet: true }, ['コール', 'レイズ']],
+    [{ betOpen: true }, ['レイズ', 'チェック']],
+    [{}, ['ベット', 'チェック']],
+  ])('keeps the betting actions in order', (overrides, labels) => {
+    render(<BettingControls {...makeProps(overrides)} />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.indexOf(screen.getByRole('button', { name: labels[0] }))).toBeLessThan(
+      buttons.indexOf(screen.getByRole('button', { name: labels[1] })),
+    );
+  });
+  it('offers check and raise when the current bet is matched', () => {
+    const onRaise = vi.fn();
+    render(<BettingControls {...makeProps({ betOpen: true, onRaise })} />);
+    expect(screen.getByRole('button', { name: 'チェック' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'レイズ' }));
+    expect(onRaise).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('betting-key-hints')).toHaveTextContent('K: チェック / R: レイズ / F: フォールド');
+  });
   it('shows the fixed amount and disables all-in with an explanation', () => {
     render(
       <BettingControls

@@ -277,7 +277,8 @@ func (h *Holdem) cpuDecidePostFlopGTO(idx, callAmount int) (int, int) {
 func (h *Holdem) cpuDecide(idx int) (int, int) {
 	action, amount := h.cpuDecideRaw(idx)
 	if h.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := h.bettingLimits()
+		return cpuBetToRaise(action, amount, h.lastBet, h.minRaise, maxBet)
 	}
 	p := h.players[idx]
 	return correctFixedCPU(action, amount, p.GetChips(), h.lastBet, p.GetCurrentBet(), h.GetFixedBetAmount(), h.raiseCount)

@@ -197,7 +197,7 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
         label: 'raiseOrBet',
         action: () =>
           callApi('action', {
-            action: state?.toCall ? 'raise' : 'bet',
+            action: state?.toCall || bettingOptions(state).betOpen ? 'raise' : 'bet',
             amount: bettingOptions(state).fixedAmount ?? betAmount,
           }),
       },

@@ -19,6 +19,8 @@ export interface BettingControlsProps {
   /** Current pot size; when positive, 1/2 Pot and Pot preset buttons are rendered. Max additionally requires a positive maxBetAmount. */
   potSize?: number;
   hasOutstandingBet: boolean;
+  /** Whether a bet has been opened in the current round. */
+  betOpen?: boolean;
   /** Optional game-specific display of the chips needed to call. */
   callAmountLabel?: string;
   /** Optional game-specific pot odds shown beside the betting actions. */
@@ -47,6 +49,7 @@ export function BettingControls({
   maxBetAmount,
   potSize,
   hasOutstandingBet,
+  betOpen = false,
   callAmountLabel,
   callPotOddsLabel,
   loading,
@@ -150,19 +153,21 @@ export function BettingControls({
           </>
         )}
       </div>
-      {hasOutstandingBet ? (
+      {hasOutstandingBet && (
+        <button
+          type="button"
+          className={`${btnPokerPrimary} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
+          disabled={loading}
+          onClick={withChipSound(onCall)}
+          aria-keyshortcuts="c"
+        >
+          {t('action.call')}
+          {callAmountLabel && <span> {callAmountLabel.trim()}</span>}
+          {kbd('C')}
+        </button>
+      )}
+      {hasOutstandingBet || betOpen ? (
         <>
-          <button
-            type="button"
-            className={`${btnPokerPrimary} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
-            disabled={loading}
-            onClick={withChipSound(onCall)}
-            aria-keyshortcuts="c"
-          >
-            {t('action.call')}
-            {callAmountLabel && <span> {callAmountLabel.trim()}</span>}
-            {kbd('C')}
-          </button>
           <button
             type="button"
             className={`${btnPokerAccent} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
@@ -186,28 +191,28 @@ export function BettingControls({
           )}
         </>
       ) : (
-        <>
-          <button
-            type="button"
-            className={`${btnPokerAccent} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
-            disabled={!canBet}
-            onClick={withChipSound(onBet)}
-            aria-keyshortcuts="r"
-          >
-            {t('action.bet')}
-            {kbd('R')}
-          </button>
-          <button
-            type="button"
-            className={`${btnPokerPrimary} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
-            disabled={loading}
-            onClick={onCheck}
-            aria-keyshortcuts="k"
-          >
-            {t('action.check')}
-            {kbd('K')}
-          </button>
-        </>
+        <button
+          type="button"
+          className={`${btnPokerAccent} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
+          disabled={!canBet}
+          onClick={withChipSound(onBet)}
+          aria-keyshortcuts="r"
+        >
+          {t('action.bet')}
+          {kbd('R')}
+        </button>
+      )}
+      {!hasOutstandingBet && (
+        <button
+          type="button"
+          className={`${btnPokerPrimary} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
+          disabled={loading}
+          onClick={onCheck}
+          aria-keyshortcuts="k"
+        >
+          {t('action.check')}
+          {kbd('K')}
+        </button>
       )}
       <button
         type="button"
@@ -243,7 +248,13 @@ export function BettingControls({
           actually on screen (call/raise vs check/bet) to avoid advertising the
           mutually-exclusive one. */}
       <p className="hidden text-game-text-muted text-xs mt-2 sm:basis-full sm:block" data-testid="betting-key-hints">
-        {t(hasOutstandingBet ? 'betting.keyHintsOutstanding' : 'betting.keyHintsNormal')}
+        {t(
+          hasOutstandingBet
+            ? 'betting.keyHintsOutstanding'
+            : betOpen
+              ? 'betting.keyHintsCheckRaise'
+              : 'betting.keyHintsNormal',
+        )}
         {!allInDisabled && ` / ${t('betting.keyHintAllIn')}`}
       </p>
     </div>

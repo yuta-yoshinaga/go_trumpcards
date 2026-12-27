@@ -849,6 +849,22 @@ func (g *Horse) GetCommunityCards() []*Card {
 	}
 }
 
+// GetLastBet はいまの種目で場にあるベット額を返す。
+func (g *Horse) GetLastBet() int {
+	switch t := g.table.(type) {
+	case *Holdem:
+		return t.GetLastBet()
+	case *Omaha:
+		return t.GetLastBet()
+	case *SevenCardStud:
+		return t.GetLastBet()
+	case *DeuceToSeven:
+		return t.GetLastBet()
+	default:
+		return 0
+	}
+}
+
 // GetToCall は人間の席がコールに要する額を返す。0 ならチェックできる。
 //
 // **「賭けられているか」は種目に訊く。** ここで持つと、種目側がベットを受け
@@ -858,32 +874,32 @@ func (g *Horse) GetToCall() int {
 	if g.table == nil || ti < 0 {
 		return 0
 	}
-	var lastBet, mine int
+	lastBet, mine := g.GetLastBet(), 0
 	switch t := g.table.(type) {
 	case *Holdem:
 		p := t.GetPlayer(ti)
 		if p == nil {
 			return 0
 		}
-		lastBet, mine = t.GetLastBet(), p.GetCurrentBet()
+		mine = p.GetCurrentBet()
 	case *Omaha:
 		p := t.GetPlayer(ti)
 		if p == nil {
 			return 0
 		}
-		lastBet, mine = t.GetLastBet(), p.GetCurrentBet()
+		mine = p.GetCurrentBet()
 	case *SevenCardStud:
 		p := t.GetPlayer(ti)
 		if p == nil {
 			return 0
 		}
-		lastBet, mine = t.GetLastBet(), p.GetCurrentBet()
+		mine = p.GetCurrentBet()
 	case *DeuceToSeven:
 		p := horseDrawPlayer(t, ti)
 		if p == nil {
 			return 0
 		}
-		lastBet, mine = t.GetLastBet(), p.GetCurrentBet()
+		mine = p.GetCurrentBet()
 	default:
 		return 0
 	}

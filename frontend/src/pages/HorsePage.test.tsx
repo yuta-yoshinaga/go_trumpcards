@@ -31,6 +31,16 @@ afterEach(() => {
 });
 
 describe('HorsePage', () => {
+  it.each([false, true])('offers check and sends raise with an open bet (keyboard=%s)', async (keyboard) => {
+    mockExec.mockResolvedValue(makeHorseState({ toCall: 0, lastBet: 10, fixedBetAmount: 40 }));
+    renderWithProviders(<HorsePage />);
+    const raise = await screen.findByRole('button', { name: 'レイズ' });
+    expect(screen.getByRole('button', { name: 'チェック' })).toBeInTheDocument();
+    mockExec.mockClear();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(raise);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('action', { action: 'raise', amount: 40 }));
+  });
   it.each([
     ['bet', 'ベット', 0, false],
     ['raise', 'レイズ', 10, false],

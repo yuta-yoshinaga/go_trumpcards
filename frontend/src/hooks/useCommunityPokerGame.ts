@@ -138,7 +138,7 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
   const humanRebuyCount = state?.rebuyCounts?.[humanIdx] ?? 0;
   const cpuPlayers = useMemo(() => state?.players?.filter((player) => !player.isHuman) ?? [], [state?.players]);
 
-  const { fixedAmount, allInDisabled } = bettingOptions(state);
+  const { fixedAmount, allInDisabled, betOpen } = bettingOptions(state);
   const actionBindings = useMemo(
     () => [
       {
@@ -150,7 +150,7 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
       {
         key: 'r',
         action: () =>
-          hasOutstandingBet
+          hasOutstandingBet || betOpen
             ? execApi('raise', fixedAmount ?? betAmount, undefined, getElapsed())
             : execApi('bet', fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
@@ -169,7 +169,7 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
         label: 'allin',
       },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed, fixedAmount, allInDisabled],
+    [execApi, hasOutstandingBet, betAmount, getElapsed, fixedAmount, allInDisabled, betOpen],
   );
   useActionKeyboardNav({ bindings: actionBindings, enabled: canAct && !loading });
 

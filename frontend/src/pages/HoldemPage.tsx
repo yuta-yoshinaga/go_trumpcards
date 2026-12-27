@@ -247,7 +247,7 @@ function HoldemPageContent() {
       {
         key: 'r',
         action: () =>
-          hasOutstandingBet
+          hasOutstandingBet || bettingOptions(state).betOpen
             ? exec('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
             : exec('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',

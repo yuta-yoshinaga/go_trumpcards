@@ -61441,6 +61441,9 @@ components:
             $ref: '#/components/schemas/Card'
         pot:
           type: integer
+        lastBet:
+          type: integer
+          description: Current bet on the table.
         toCall:
           type: integer
           description: Chips the human owes to call; 0 means checking is legal.
