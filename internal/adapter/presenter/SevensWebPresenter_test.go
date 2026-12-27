@@ -24,7 +24,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 		}
 	}
 
-	setupSWebTest := func() (*domain.Sevens, []*domain.SevensPlayer) {
+	setupSWebTest := func() *domain.Sevens {
 		tc := domain.NewTrumpCards(0)
 		players := makeSPlayers()
 		s := domain.NewSevens(tc, players, domain.DefaultSevensConfig())
@@ -32,7 +32,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 		players[1].AddCard(domain.NewCard(domain.CardDesignHeart, 2, false))
 		players[2].AddCard(domain.NewCard(domain.CardDesignHeart, 2, false))
 		players[3].AddCard(domain.NewCard(domain.CardDesignHeart, 2, false))
-		return s, players
+		return s
 	}
 
 	t.Run("success Output initial state", func(t *testing.T) {
@@ -447,7 +447,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 	})
 
 	t.Run("success Output humanAction nil", func(t *testing.T) {
-		s, _ := setupSWebTest()
+		s := setupSWebTest()
 		// humanAction is nil by default (no play yet)
 		result := tswp.Output(s, nil)
 		var resObj controller.SevensWebOutput
@@ -457,7 +457,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 	})
 
 	t.Run("success Output getCardObj nil card in cpuActions", func(t *testing.T) {
-		s, _ := setupSWebTest()
+		s := setupSWebTest()
 		// CPU pass action → PlayedCard is nil → getCardObj(nil) → nil
 		s.SetCpuActions([]*domain.SevensCpuAction{
 			{PlayerIdx: 1, PlayedCard: nil},
@@ -528,7 +528,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 	})
 
 	t.Run("success Output ForcedPass in CPU action", func(t *testing.T) {
-		s, _ := setupSWebTest()
+		s := setupSWebTest()
 		s.SetCpuActions([]*domain.SevensCpuAction{
 			{
 				PlayerIdx:  1,
@@ -545,7 +545,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 	})
 
 	t.Run("success Output ForcedPass in human action", func(t *testing.T) {
-		s, _ := setupSWebTest()
+		s := setupSWebTest()
 		s.SetHumanAction(&domain.SevensCpuAction{
 			PlayerIdx:  0,
 			PlayedCard: nil,
@@ -560,7 +560,7 @@ func TestSevensWebPresenter_Method(t *testing.T) {
 	})
 
 	t.Run("success Output non-forced pass has ForcedPass false", func(t *testing.T) {
-		s, _ := setupSWebTest()
+		s := setupSWebTest()
 		s.SetHumanAction(&domain.SevensCpuAction{
 			PlayerIdx:  0,
 			PlayedCard: nil,

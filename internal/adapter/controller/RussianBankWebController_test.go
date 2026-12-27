@@ -26,12 +26,11 @@ func TestRussianBankWebController_Exec(t *testing.T) {
 	ctrl := newRbWebController()
 	defer ctrl.Stop()
 
-	run := func(t *testing.T, body string, code int) *recorded {
+	run := func(t *testing.T, body string, code int) {
 		t.Helper()
 		rec := execRequest(t, ctrl.Exec, bytes.NewReader([]byte(body)))
 		rec.CodeIs(code)
 		rec.ContentTypeIsJson()
-		return rec
 	}
 
 	t.Run("reset", func(t *testing.T) {

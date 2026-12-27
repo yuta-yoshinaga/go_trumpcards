@@ -90,7 +90,7 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           # バージョン未指定だと実行時の最新版が入り、ツール自体が固定されないため。
-          version: v2.15.0
+          version: v2.16.0
           args: --build-tags test
           # **キャッシュを復元した run だけ staticcheck が誤検知する。**
           # 2026-08-20、触っていない PR が軒並み SA5011 (t.Fatal の直後の
