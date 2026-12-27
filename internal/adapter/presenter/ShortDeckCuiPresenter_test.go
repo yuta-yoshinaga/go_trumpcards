@@ -808,3 +808,16 @@ func TestShortDeckCuiPresenter_LearningMode(t *testing.T) {
 		assert.NotContains(t, p.Output(h, nil), i18n.T("shortdeck.learningHeader"))
 	})
 }
+
+func TestShortDeckCuiFixedBet(t *testing.T) {
+	h, _ := makeShortDeckForPresenter()
+	cfg := h.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	cfg.BigBlind = 40
+	h.SetConfig(cfg)
+	h.SetPhase(domain.ShortDeckPhasePreFlop)
+	h.SetCurrentTurn(0)
+	assert.Contains(t, new(presenter.ShortDeckCuiPresenter).Output(h, nil), "ベット・レイズの額: 40（固定）")
+	h.SetCurrentTurn(1)
+	assert.NotContains(t, new(presenter.ShortDeckCuiPresenter).Output(h, nil), "ベット・レイズの額: 40（固定）")
+}

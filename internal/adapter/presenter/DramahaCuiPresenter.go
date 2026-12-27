@@ -137,6 +137,9 @@ func (p *DramahaCuiPresenter) Output(o interfaces.DramahaGame, lastErr error) st
 		// いるのに、Dramaha の CUI だけが取り残されていた。GetEquity は人間が
 		// 降りている局面などで nil を返し、そのとき表示は消える。
 		if o.IsHumanTurn() {
+			if fixed := o.GetFixedBetAmount(); fixed > 0 {
+				b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(fixed)) + "\n")
+			}
 			if eq := o.GetEquity(); eq != nil {
 				potOdds := o.GetPotOdds()
 				b.WriteString("----------\n")

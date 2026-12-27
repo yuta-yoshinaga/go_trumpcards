@@ -584,6 +584,22 @@ describe('ShortDeckPage', () => {
   });
 
   // ---- button click handlers ----
+
+  it('uses fixed wager for button and shortcut and blocks all-in', async () => {
+    mockExec.mockResolvedValue({ ...preFlopState, lastBet: 40, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<ShortDeckPage />);
+    await screen.findByRole('button', { name: 'レイズ' });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'レイズ' }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 40, undefined, 0));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 40, undefined, 0));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+  });
   it('calls bet command with betAmount', async () => {
     mockExec.mockResolvedValue(preFlopState);
     renderWithProviders(<ShortDeckPage />);

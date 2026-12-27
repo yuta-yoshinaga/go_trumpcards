@@ -297,3 +297,8 @@ func (_m *MockShortDeckGame) GetPotOdds() float64 {
 	ret := _m.Called()
 	return ret.Get(0).(float64)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockShortDeckGame) GetFixedBetAmount() int {
+	return _m.Called().Int(0)
+}

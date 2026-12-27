@@ -1286,3 +1286,16 @@ func TestDramahaCuiPresenter_Scoop(t *testing.T) {
 		}), i18n.T("dramaha.scoop"))
 	})
 }
+
+func TestDramahaCuiFixedBet(t *testing.T) {
+	h, _ := makeDramahaForPresenter()
+	cfg := h.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	cfg.BigBlind = 40
+	h.SetConfig(cfg)
+	h.SetPhase(domain.DramahaPhasePreFlop)
+	h.SetCurrentTurn(0)
+	assert.Contains(t, new(presenter.DramahaCuiPresenter).Output(h, nil), "ベット・レイズの額: 40（固定）")
+	h.SetCurrentTurn(1)
+	assert.NotContains(t, new(presenter.DramahaCuiPresenter).Output(h, nil), "ベット・レイズの額: 40（固定）")
+}

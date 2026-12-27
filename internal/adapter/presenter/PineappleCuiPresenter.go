@@ -129,6 +129,9 @@ func (pp *PineappleCuiPresenter) Output(p interfaces.PineappleGame, lastErr erro
 		}
 
 		if p.IsHumanTurn() {
+			if fixed := p.GetFixedBetAmount(); fixed > 0 {
+				b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(fixed)) + "\n")
+			}
 			if eq := p.GetEquity(); eq != nil {
 				potOdds := p.GetPotOdds()
 				b.WriteString("----------\n")

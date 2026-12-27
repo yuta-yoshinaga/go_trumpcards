@@ -42,6 +42,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { PineappleResponse } from '../types/card';
 import { HoldemRebuyPhaseType, PineapplePhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { PINEAPPLE_HELP, parsePineappleCommand } from '../utils/cli/commands/pineappleCommands';
 import { formatPineappleState } from '../utils/cli/formatters/pineappleFormatter';
@@ -145,6 +146,8 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
   const isMobile = useIsMobile();
   const { state, loading, error, exec: apiExec, retry } = useGameApi(apiClient.exec);
   const [betAmount, setBetAmount] = useState(20);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
   const [learningMode, setLearningMode] = useState(false);
   const [cpuMetaAI, setCpuMetaAI] = useState(false);
   const { hint, hintEnabled, setHintEnabled } = useGameHint(variant, state);
@@ -359,8 +362,8 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? apiExec('raise', betAmount, undefined, getElapsed())
-            : apiExec('bet', betAmount, undefined, getElapsed()),
+            ? apiExec('raise', wager, undefined, getElapsed())
+            : apiExec('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -370,9 +373,14 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
         label: 'check',
       },
       { key: 'f', action: () => apiExec('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => apiExec('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => apiExec('allin', undefined, undefined, getElapsed()),
+        label: 'allin',
+        enabled: !options.allInDisabled,
+      },
     ],
-    [apiExec, hasOutstandingBet, betAmount, getElapsed],
+    [apiExec, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
   );
   const availableActionBindings = canAct && !loading ? actionBindings : [];
 
@@ -842,6 +850,7 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
                   {canAct && (
                     <div data-tutorial="pn-action-buttons">
                       <BettingControls
+                        {...options}
                         inputId="pineappleBetAmount"
                         betAmount={betAmount}
                         onBetAmountChange={setBetAmount}
@@ -852,8 +861,8 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
                         callAmountLabel={hasOutstandingBet ? t('callAmount', { amount: callAmount }) : undefined}
                         loading={loading}
                         onCall={() => apiExec('call', undefined, undefined, getElapsed())}
-                        onRaise={() => apiExec('raise', betAmount, undefined, getElapsed())}
-                        onBet={() => apiExec('bet', betAmount, undefined, getElapsed())}
+                        onRaise={() => apiExec('raise', wager, undefined, getElapsed())}
+                        onBet={() => apiExec('bet', wager, undefined, getElapsed())}
                         onCheck={() => apiExec('check', undefined, undefined, getElapsed())}
                         onFold={() => apiExec('fold', undefined, undefined, getElapsed())}
                         onAllIn={() => apiExec('allin', undefined, undefined, getElapsed())}
