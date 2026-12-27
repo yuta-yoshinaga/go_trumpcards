@@ -1,0 +1,48 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Actions are pinned by SHA, so without updates they go stale and miss their own security fixes",
+    "The seven days match minimumReleaseAge in frontend/bunfig.toml",
+    "Dependabot still opens security fixes (a repository setting), but it cannot fix bun.lock: watch the alerts and `bun audit`, and fix those by hand"
+  ],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommitTypeAll(ci)"],
+  "baseBranchPatterns": ["develop"],
+  "enabledManagers": ["github-actions"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* 0-8 * * 1"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "semanticCommits": "enabled",
+  "semanticCommitScope": null,
+  "labels": ["dependencies"],
+  "automerge": false,
+  "platformAutomerge": false,
+  "vulnerabilityAlerts": { "enabled": false },
+  "packageRules": [
+    {
+      "description": "Only actions for now: tool versions such as Go are written in several places and must move together",
+      "matchDepTypes": ["!action"],
+      "enabled": false
+    },
+    {
+      "description": "Actions that the checks on a pull request exercise",
+      "matchDepTypes": ["action"],
+      "groupName": "github actions",
+      "groupSlug": "github-actions"
+    },
+    {
+      "description": "No check on a Renovate pull request tries these: they run on a release, a deploy or after a merge, or skip bots. A person reads the changes before merging",
+      "matchDepNames": [
+        "actions/deploy-pages",
+        "actions/setup-node",
+        "actions/upload-pages-artifact",
+        "anthropics/claude-code-action",
+        "github/codeql-action",
+        "goreleaser/goreleaser-action",
+        "mathieudutour/github-tag-action"
+      ],
+      "groupName": "github actions not covered by PR checks",
+      "groupSlug": "github-actions-untested"
+    }
+  ]
+}
