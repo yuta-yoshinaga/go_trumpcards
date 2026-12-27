@@ -15,6 +15,7 @@ import { FrontendHintTooltip } from '../components/hint/FrontendHintTooltip';
 import { AnimatedCard } from '../components/motion/AnimatedCard';
 import { GameSkeleton } from '../components/skeleton/GameSkeleton';
 import { withTutorial } from '../components/tutorial/withTutorial';
+import { useActionKeyboardNav } from '../hooks/useActionKeyboardNav';
 import { useCardDimensions } from '../hooks/useCardDimensions';
 import { useCliGame } from '../hooks/useCliGame';
 import { useCliMode } from '../hooks/useCliMode';
@@ -27,6 +28,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { HorseResponse } from '../types/card';
 import { HorsePhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { EIGHT_GAME_HELP, HORSE_HELP, parseHorseCommand } from '../utils/cli/commands/horseCommands';
 import { formatHorseState } from '../utils/cli/formatters/horseFormatter';
@@ -177,6 +179,36 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
     [gameKey, resetArgs],
   );
   const { handleCommand } = useCliGame(callApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
+
+  useActionKeyboardNav({
+    enabled:
+      !!state &&
+      state.isHumanTurn &&
+      !state.gameEndFlag &&
+      state.phase === HorsePhase.HAND &&
+      !state.isDrawPhase &&
+      !loading,
+    bindings: [
+      { key: 'c', label: 'call', enabled: !!state?.toCall, action: () => callApi('action', { action: 'call' }) },
+      { key: 'k', label: 'check', enabled: !state?.toCall, action: () => callApi('action', { action: 'check' }) },
+      { key: 'f', label: 'fold', action: () => callApi('action', { action: 'fold' }) },
+      {
+        key: 'r',
+        label: 'raiseOrBet',
+        action: () =>
+          callApi('action', {
+            action: state?.toCall ? 'raise' : 'bet',
+            amount: bettingOptions(state).fixedAmount ?? betAmount,
+          }),
+      },
+      {
+        key: 'a',
+        label: 'allin',
+        enabled: !bettingOptions(state).allInDisabled,
+        action: () => callApi('action', { action: 'allin' }),
+      },
+    ],
+  });
 
   if (!state) {
     return (
@@ -461,6 +493,7 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
                           .join(t('listSeparator'))}
                       </p>
                       <BettingControls
+                        {...bettingOptions(state)}
                         inputId="ho-bet"
                         betAmount={betAmount}
                         onBetAmountChange={setBetAmount}
@@ -473,8 +506,12 @@ export function HorsePageContent({ gameKey }: { gameKey: HorsePageGameKey }) {
                         callAmountLabel={state.toCall > 0 ? t('callAmount', { amount: state.toCall }) : undefined}
                         loading={loading}
                         onCall={() => callApi('action', { action: 'call' })}
-                        onRaise={() => callApi('action', { action: 'raise', amount: betAmount })}
-                        onBet={() => callApi('action', { action: 'bet', amount: betAmount })}
+                        onRaise={() =>
+                          callApi('action', { action: 'raise', amount: bettingOptions(state).fixedAmount ?? betAmount })
+                        }
+                        onBet={() =>
+                          callApi('action', { action: 'bet', amount: bettingOptions(state).fixedAmount ?? betAmount })
+                        }
                         onCheck={() => callApi('action', { action: 'check' })}
                         onFold={() => callApi('action', { action: 'fold' })}
                         onAllIn={() => callApi('action', { action: 'allin' })}

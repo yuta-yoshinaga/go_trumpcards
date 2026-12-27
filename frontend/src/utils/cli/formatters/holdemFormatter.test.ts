@@ -43,6 +43,12 @@ const baseState: HoldemResponse = {
 };
 
 describe('formatHoldemState', () => {
+  it('shows the server fixed amount only when positive', () => {
+    expect(formatHoldemState({ ...baseState, fixedBetAmount: 40 })).toContain('fixed bet: 40');
+    expect(formatHoldemState({ ...baseState, fixedBetAmount: 0 })).not.toContain('fixed bet:');
+    expect(formatHoldemState(baseState)).not.toContain('fixed bet:');
+  });
+
   it.each([
     [0, 'limit: Fixed'],
     [2, 'limit: No Limit'],

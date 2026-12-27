@@ -38,6 +38,8 @@ func TestDramahaWebPresenter_Output(t *testing.T) {
 		var out controller.HoldemWebOutput
 		err := json.Unmarshal([]byte(result), &out)
 		assert.NoError(t, err)
+		assert.Zero(t, out.FixedBetAmount)
+		assert.True(t, out.AllInAllowed)
 		assert.Equal(t, domain.DramahaPhasePreFlop, out.Phase)
 		assert.Equal(t, 4, len(out.Players))
 		assert.False(t, out.GameEndFlag)
@@ -714,7 +716,7 @@ func TestDramahaWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		return h, players
 	}
 
-	t.Run("default Fixed limit", func(t *testing.T) {
+	t.Run("default betting limit", func(t *testing.T) {
 		h, players := setup()
 		h.SetPhase(domain.DramahaPhasePreFlop)
 		players[0].AddCard(domain.NewCard(domain.CardDesignSpade, 10, false))
@@ -724,7 +726,7 @@ func TestDramahaWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		var out controller.HoldemWebOutput
 		err := json.Unmarshal([]byte(result), &out)
 		assert.NoError(t, err)
-		assert.Equal(t, 0, out.BettingLimit)
+		assert.Equal(t, int(domain.BettingLimitPotLimit), out.BettingLimit)
 		assert.Equal(t, 0, out.RaiseCount)
 		assert.Equal(t, 0, out.MaxBetAmount)
 	})

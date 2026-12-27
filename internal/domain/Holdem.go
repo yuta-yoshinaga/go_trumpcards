@@ -291,6 +291,13 @@ func (h *Holdem) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if h.config.BettingLimit == BettingLimitFixed {
+		p := h.players[h.currentTurn]
+		if err := validateFixedAction(action, amount, p.GetChips(), h.lastBet-p.GetCurrentBet(), h.GetFixedBetAmount(), h.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	h.lastHumanPlayMs = humanPlayMs
 	if h.config.CpuMetaAI && h.humanProfile != nil {
@@ -363,6 +370,9 @@ func (h *Holdem) advancePhase() {
 	}
 	h.lastBet = 0
 	h.minRaise = h.config.BigBlind
+	if h.config.BettingLimit == BettingLimitFixed && h.phase >= HoldemPhaseFlop {
+		h.minRaise *= 2
+	}
 	h.raiseCount = 0
 	h.actedFlags = make([]bool, len(h.players))
 	// フォールド・オールインプレイヤーはacted扱い
@@ -435,6 +445,35 @@ func (h *Holdem) findNextActive(fromIdx int) int {
 // countActivePlayers フォールドしていないプレイヤー数を返す
 func (h *Holdem) countActivePlayers() int {
 	return countPlayers(h.players, func(p *HoldemPlayer) bool { return !p.GetFolded() })
+}
+
+// GetFixedBetAmount returns the fixed bet size, or zero for other limits.
+func (h *Holdem) GetFixedBetAmount() int {
+	if h.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(h.config.BigBlind, h.phase >= HoldemPhaseTurn)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (h *Holdem) GetMaxBetAmount() int {
+	if h.config.BettingLimit == BettingLimitFixed {
+		return h.GetFixedBetAmount()
+	}
+	_, amount := h.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (h *Holdem) IsAllInAllowed() bool {
+	if h.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if h.currentTurn < 0 || h.currentTurn >= len(h.players) {
+		return false
+	}
+	p := h.players[h.currentTurn]
+	return fixedAllInAllowed(p.GetChips(), h.lastBet-p.GetCurrentBet(), h.GetFixedBetAmount(), h.raiseCount)
 }
 
 // bettingLimits ベッティングリミット設定からmaxRaisesとmaxBetAmountを計算

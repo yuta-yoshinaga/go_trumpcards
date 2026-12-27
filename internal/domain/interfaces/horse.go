@@ -21,6 +21,11 @@ type HorseGame interface {
 	// SetConfig ゲーム設定をセットする
 	SetConfig(cfg domain.HorseConfig)
 
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
+
 	// GetPhase 現在のフェーズを取得する
 	GetPhase() domain.HorsePhase
 	// GetGameEndFlag 終局したかを取得する
@@ -77,7 +82,7 @@ type HorseGame interface {
 	IsDrawPhase() bool
 	// GetDrawIndex 何回目の引き直しかを取得する (ドロー中でなければ 0)
 	GetDrawIndex() int
-	// GetMaxBetAmount いまの種目が受け付ける最大ベット額を取得する (ポットリミット上限、0 は上限なしまたは固定リミット)
+	// GetMaxBetAmount いまの種目が受け付ける最大ベット額を取得する (固定額またはポット上限、0 は上限なし)
 	GetMaxBetAmount() int
 	// GetForcedBets returns the forced-bet amounts for the current discipline.
 	GetForcedBets() domain.HorseForcedBets

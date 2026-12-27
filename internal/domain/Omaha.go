@@ -302,6 +302,13 @@ func (o *Omaha) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if o.config.BettingLimit == BettingLimitFixed {
+		p := o.players[o.currentTurn]
+		if err := validateFixedAction(action, amount, p.GetChips(), o.lastBet-p.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI: 人間アクション記録
 	o.lastHumanPlayMs = humanPlayMs
 	if o.config.CpuMetaAI && o.humanProfile != nil {
@@ -422,6 +429,9 @@ func (o *Omaha) advancePhase() {
 	}
 	o.lastBet = 0
 	o.minRaise = o.config.BigBlind
+	if o.config.BettingLimit == BettingLimitFixed && o.phase >= OmahaPhaseFlop {
+		o.minRaise *= 2
+	}
 	o.raiseCount = 0
 	o.actedFlags = make([]bool, len(o.players))
 	for i, p := range o.players {
@@ -754,6 +764,35 @@ func (o *Omaha) handleCpuActionError(playerIdx, action int, err error) {
 	}
 }
 
+// GetFixedBetAmount returns the fixed bet size, or zero for other limits.
+func (o *Omaha) GetFixedBetAmount() int {
+	if o.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	return fixedBetSize(o.config.BigBlind, o.phase >= OmahaPhaseTurn)
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (o *Omaha) GetMaxBetAmount() int {
+	if o.config.BettingLimit == BettingLimitFixed {
+		return o.GetFixedBetAmount()
+	}
+	_, amount := o.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (o *Omaha) IsAllInAllowed() bool {
+	if o.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if o.currentTurn < 0 || o.currentTurn >= len(o.players) {
+		return false
+	}
+	p := o.players[o.currentTurn]
+	return fixedAllInAllowed(p.GetChips(), o.lastBet-p.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)
+}
+
 // bettingLimits ベッティングリミット設定からmaxRaisesとmaxBetAmountを計算
 func (o *Omaha) bettingLimits() (maxRaises, maxBetAmount int) {
 	return CalculateBettingLimits(o.config.BettingLimit, o.pot, o.lastBet)
@@ -761,6 +800,15 @@ func (o *Omaha) bettingLimits() (maxRaises, maxBetAmount int) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (o *Omaha) cpuDecide(idx int) (int, int) {
+	action, amount := o.cpuDecideRaw(idx)
+	if o.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	p := o.players[idx]
+	return correctFixedCPU(action, amount, p.GetChips(), o.lastBet, p.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)
+}
+
+func (o *Omaha) cpuDecideRaw(idx int) (int, int) {
 	p := o.players[idx]
 	style := p.GetPlayStyle()
 	callAmount := o.lastBet - p.GetCurrentBet()

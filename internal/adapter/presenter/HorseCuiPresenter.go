@@ -79,7 +79,9 @@ func (p *HorseCuiPresenter) Output(g interfaces.HorseGame, lastErr error) string
 			// **コールに要る額と最小レイズ幅まで出す。ポットリミットなら上限も出す。**
 			// ポットだけでは、チェックできる場面なのか賭けられているのかが読み取れず、
 			// レイズ幅や上限も分からない。
-			if maxBet := g.GetMaxBetAmount(); maxBet > 0 {
+			if fixed := g.GetFixedBetAmount(); fixed > 0 {
+				b.WriteString(i18n.Tf("horse.promptPlayFixed", "pot", strconv.Itoa(g.GetPot()), "toCall", strconv.Itoa(g.GetToCall()), "amount", strconv.Itoa(fixed)) + "\n")
+			} else if maxBet := g.GetMaxBetAmount(); maxBet > 0 {
 				b.WriteString(i18n.Tf("horse.promptPlayMax",
 					"pot", strconv.Itoa(g.GetPot()),
 					"toCall", strconv.Itoa(g.GetToCall()),

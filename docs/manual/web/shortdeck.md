@@ -6,6 +6,8 @@
 
 HUD統計（VPIP%/PFR%）が全プレイヤーに表示され、CPUのベットサイズはポット相対（半額〜全額）で決定されます。トーナメントモードでは、指定ハンド数ごとにブラインドが自動的に上昇します。リバイ（チップ再購入）とアドオン（一回限りのチップ追加購入）にも対応しています。
 
+既定のベッティングリミットは No Limit です。
+
 ## 起動方法
 
 ```sh
@@ -212,7 +214,7 @@ API経由で以下のパラメータを指定できます：
 - **tournamentMode**: `true` でトーナメントモードを有効化
 - **blindLevelHands**: ブラインドレベルアップまでのハンド数（デフォルト10）
 - **blindMultiplier**: ブラインド倍率（百分率、デフォルト200 = 2倍）
-- **bettingLimit**: ベッティングリミット（0=Fixed, 1=PotLimit, 2=NoLimit、デフォルト0）
+- **bettingLimit**: ベッティングリミット（0=Fixed, 1=PotLimit, 2=NoLimit、デフォルト2）
 - **tableSize**: テーブルサイズ（4=4-max、6=6-max、9=9-max、デフォルト4）
 - **rebuyEnabled**: `true` でリバイを有効化（デフォルト`false`）
 - **rebuyMaxCount**: リバイの最大回数（デフォルト3）

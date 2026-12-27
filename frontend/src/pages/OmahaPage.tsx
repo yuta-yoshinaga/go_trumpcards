@@ -33,6 +33,7 @@ import { lgCardAreaConstraint } from '../styles/gameStyles';
 import { gameTheme } from '../styles/gameTheme';
 import { OmahaPhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { OMAHA_HELP, parseOmahaCommand } from '../utils/cli/commands/omahaCommands';
 import { formatOmahaState } from '../utils/cli/formatters/omahaFormatter';
@@ -99,8 +100,8 @@ const OMAHA_PHASE_KEYS: Readonly<Record<number, string>> = {
 export const OmahaPage = withTutorial(OmahaPageContent, 'omaha', OH_TUTORIAL_STEPS);
 /** Inner content of the Omaha Hold'em page, wrapped by TutorialProvider. */
 function OmahaPageContent() {
-  // 0 = fixed, the DefaultHoldemConfig zero value the server already used.
-  const [bettingLimit, setBettingLimit] = useState(0);
+  // 1 = pot limit, the default the server uses for the Omaha family.
+  const [bettingLimit, setBettingLimit] = useState(1);
   const [tournamentMode, setTournamentMode] = useState(false);
   const omahaResetConfig = useMemo(() => ({ bettingLimit, tournamentMode }), [bettingLimit, tournamentMode]);
   const {
@@ -505,6 +506,7 @@ function OmahaPageContent() {
                 {canAct && (
                   <div data-tutorial="oh-action-buttons">
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="omahaBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -514,8 +516,12 @@ function OmahaPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() =>
+                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

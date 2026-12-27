@@ -232,6 +232,29 @@ beforeEach(() => {
 });
 
 describe('HoldemPage', () => {
+  it.each([
+    ['bet', 'ベット', false, false],
+    ['raise', 'レイズ', true, false],
+    ['bet', 'ベット', false, true],
+    ['raise', 'レイズ', true, true],
+  ] as const)('sends fixed %s by button or keyboard (keyboard=%s)', async (action, label, outstanding, keyboard) => {
+    mockExec.mockResolvedValue({
+      ...(outstanding ? preFlopWithBetState : preFlopState),
+      minRaise: 20,
+      fixedBetAmount: 40,
+      allInAllowed: false,
+    });
+    renderWithProviders(<HoldemPage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, 0));
+  });
+
   it('keeps the hand in the footer and places settings and shortcuts in the play area', async () => {
     mockExec.mockResolvedValue(preFlopState);
     renderWithProviders(<HoldemPage />);
@@ -875,7 +898,9 @@ describe('HoldemPage', () => {
     mockExec.mockResolvedValue(initState);
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false, bettingLimit: 2 }),
+    );
   });
 
   it('uses outline style for reset button', async () => {
@@ -1337,7 +1362,9 @@ describe('HoldemPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
 
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false, bettingLimit: 2 }),
+    );
   });
 
   it('sends cpuMetaAI true when checkbox is checked before reset', async () => {
@@ -1351,7 +1378,9 @@ describe('HoldemPage', () => {
     mockExec.mockResolvedValue(initState);
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: true }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: true, bettingLimit: 2 }),
+    );
   });
 
   // ---- Tournament settings ----
@@ -1371,6 +1400,7 @@ describe('HoldemPage', () => {
     await waitFor(() =>
       expect(mockExec).toHaveBeenCalledWith('reset', undefined, {
         cpuMetaAI: false,
+        bettingLimit: 2,
         tournamentMode: true,
         rebuyEnabled: true,
         addonEnabled: true,
@@ -1395,7 +1425,9 @@ describe('HoldemPage', () => {
     mockExec.mockResolvedValue(initState);
     fireEvent.click(screen.getByRole('button', { name: 'リセット' }));
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
-    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false }));
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenCalledWith('reset', undefined, { cpuMetaAI: false, bettingLimit: 2 }),
+    );
   });
 
   // ---- Keyboard navigation ----
@@ -1691,6 +1723,23 @@ describe('HoldemPage', () => {
       expect((screen.getByLabelText(label) as HTMLInputElement).checked).toBe(!before);
     });
   });
+  it('defaults to no limit and preserves fixed limit on CLI reset', async () => {
+    localStorage.removeItem('cli-mode-holdem');
+    mockExec.mockResolvedValue(preFlopState);
+    renderWithProviders(<HoldemPage />);
+    await screen.findByRole('button', { name: 'CLIモードに切り替え' });
+    const select = screen.getByLabelText('リミット:');
+    expect(select).toHaveValue('2');
+    fireEvent.change(select, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));
+    const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+    fireEvent.change(input, { target: { value: 'reset' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: false, bettingLimit: 0 }),
+    );
+    localStorage.removeItem('cli-mode-holdem');
+  });
   it('preserves the GUI settings on CLI reset', async () => {
     localStorage.removeItem('cli-mode-holdem');
     try {
@@ -1703,7 +1752,9 @@ describe('HoldemPage', () => {
       const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
       fireEvent.change(input, { target: { value: 'reset' } });
       fireEvent.keyDown(input, { key: 'Enter' });
-      await waitFor(() => expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: true }));
+      await waitFor(() =>
+        expect(mockExec).toHaveBeenLastCalledWith('reset', undefined, { cpuMetaAI: true, bettingLimit: 2 }),
+      );
     } finally {
       localStorage.removeItem('cli-mode-holdem');
     }

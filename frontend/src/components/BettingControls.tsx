@@ -8,6 +8,10 @@ import { KbdBadge } from './KbdBadge';
 /** Props for {@link BettingControls}. */
 export interface BettingControlsProps {
   inputId: string;
+  /** Server-provided fixed bet amount. */
+  fixedAmount?: number;
+  /** Whether the server disallows all-in. */
+  allInDisabled?: boolean;
   betAmount: number;
   onBetAmountChange: (v: number) => void;
   minRaise: number;
@@ -35,6 +39,8 @@ export interface BettingControlsProps {
 /** Renders betting action buttons (call/raise/bet/check/fold/all-in) with amount input. */
 export function BettingControls({
   inputId,
+  fixedAmount,
+  allInDisabled = false,
   betAmount,
   onBetAmountChange,
   minRaise,
@@ -68,11 +74,15 @@ export function BettingControls({
   const kbd = (label: string) => (isMobile ? null : <KbdBadge label={label} />);
   const max = maxBetAmount ?? 0;
   const hasMax = max > 0;
-  const isOutOfRange = Number.isNaN(betAmount) || betAmount < minRaise || (hasMax && betAmount > max);
+  const isOutOfRange =
+    fixedAmount === undefined && (Number.isNaN(betAmount) || betAmount < minRaise || (hasMax && betAmount > max));
   const canBet = !loading && !isOutOfRange;
   const canRaise = canBet && !raiseDisabled;
   const pot = potSize ?? 0;
   const showPresets = pot > 0;
+  // On phones the three presets have to share one row with the amount field: a second
+  // row makes the footer taller and pushes the hand out of sight at 375px.
+  const presetClass = `${btnPokerMuted} min-w-[70px] whitespace-nowrap text-xs max-sm:min-w-[48px] max-sm:px-1! max-sm:mx-0!`;
   const clampAmount = (v: number) => {
     let clamped = Number.isNaN(v) ? minRaise : Math.floor(v);
     if (clamped < minRaise) clamped = minRaise;
@@ -83,53 +93,61 @@ export function BettingControls({
   return (
     <div className="flex flex-wrap justify-center gap-1 text-center mb-2 sm:items-center" data-testid="betting-actions">
       <div className="flex basis-full flex-row flex-wrap items-center justify-center gap-1 mb-2 sm:basis-auto">
-        <ChipBetInput
-          id={inputId}
-          label={t('betting.betAmount')}
-          value={betAmount}
-          onChange={onBetAmountChange}
-          min={minRaise}
-          max={hasMax ? max : undefined}
-          step={10}
-          disabled={loading}
-          autoClamp={false}
-          invalid={isOutOfRange}
-          describedBy={isOutOfRange ? `${inputId}-range` : undefined}
-        />
-        {isOutOfRange && (
-          <p id={`${inputId}-range`} className="basis-full text-ds-error-text text-xs" role="alert">
-            {t('betting.rangeHint', { min: minRaise, max: hasMax ? max : '∞' })}
-          </p>
-        )}
-        {showPresets && (
-          <div className="flex items-center justify-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              className={`${btnPokerMuted} min-w-[70px] text-xs`}
+        {fixedAmount !== undefined ? (
+          <span>{t('betting.fixedAmount', { amount: fixedAmount })}</span>
+        ) : (
+          <>
+            <ChipBetInput
+              id={inputId}
+              label={t('betting.betAmount')}
+              value={betAmount}
+              onChange={onBetAmountChange}
+              min={minRaise}
+              max={hasMax ? max : undefined}
+              step={10}
+              widthClass="w-24 max-sm:w-16"
+              inputClassName="max-sm:px-2!"
               disabled={loading}
-              onClick={() => onBetAmountChange(clampAmount(pot / 2))}
-            >
-              {t('betting.preset.halfPot')}
-            </button>
-            <button
-              type="button"
-              className={`${btnPokerMuted} min-w-[70px] text-xs`}
-              disabled={loading}
-              onClick={() => onBetAmountChange(clampAmount(pot))}
-            >
-              {t('betting.preset.pot')}
-            </button>
-            {hasMax && (
-              <button
-                type="button"
-                className={`${btnPokerMuted} min-w-[70px] text-xs`}
-                disabled={loading}
-                onClick={() => onBetAmountChange(Math.floor(max))}
-              >
-                {t('betting.preset.max')}
-              </button>
+              autoClamp={false}
+              invalid={isOutOfRange}
+              describedBy={isOutOfRange ? `${inputId}-range` : undefined}
+            />
+            {isOutOfRange && (
+              <p id={`${inputId}-range`} className="basis-full text-ds-error-text text-xs" role="alert">
+                {t('betting.rangeHint', { min: minRaise, max: hasMax ? max : '∞' })}
+              </p>
             )}
-          </div>
+            {showPresets && (
+              <div className="flex items-center justify-center gap-1 sm:gap-2">
+                <button
+                  type="button"
+                  className={presetClass}
+                  disabled={loading}
+                  onClick={() => onBetAmountChange(clampAmount(pot / 2))}
+                >
+                  {t('betting.preset.halfPot')}
+                </button>
+                <button
+                  type="button"
+                  className={presetClass}
+                  disabled={loading}
+                  onClick={() => onBetAmountChange(clampAmount(pot))}
+                >
+                  {t('betting.preset.pot')}
+                </button>
+                {hasMax && (
+                  <button
+                    type="button"
+                    className={presetClass}
+                    disabled={loading}
+                    onClick={() => onBetAmountChange(Math.floor(max))}
+                  >
+                    {t('betting.preset.max')}
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
       {hasOutstandingBet ? (
@@ -204,13 +222,19 @@ export function BettingControls({
       <button
         type="button"
         className={`${btnPokerAllIn} min-w-fit flex-1 whitespace-nowrap max-sm:px-1! max-sm:mx-0! sm:min-w-[80px] sm:flex-none`}
-        disabled={loading}
+        disabled={loading || allInDisabled}
+        aria-describedby={allInDisabled ? `${inputId}-all-in-reason` : undefined}
         onClick={withChipSound(onAllIn)}
         aria-keyshortcuts="a"
       >
         {t('action.allIn')}
         {kbd('A')}
       </button>
+      {allInDisabled && (
+        <p id={`${inputId}-all-in-reason`} className="basis-full text-ds-warning text-xs">
+          {t('betting.allInDisabled')}
+        </p>
+      )}
       {hasOutstandingBet && callPotOddsLabel && (
         <p className="basis-full text-ds-text-muted text-xs mt-1">{callPotOddsLabel}</p>
       )}
@@ -220,6 +244,7 @@ export function BettingControls({
           mutually-exclusive one. */}
       <p className="hidden text-game-text-muted text-xs mt-2 sm:basis-full sm:block" data-testid="betting-key-hints">
         {t(hasOutstandingBet ? 'betting.keyHintsOutstanding' : 'betting.keyHintsNormal')}
+        {!allInDisabled && ` / ${t('betting.keyHintAllIn')}`}
       </p>
     </div>
   );

@@ -41,6 +41,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { HoldemResponse } from '../types/card';
 import { HoldemPhase, HoldemRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { HOLDEM_HELP, parseHoldemCommand } from '../utils/cli/commands/holdemCommands';
 import { formatHoldemState } from '../utils/cli/formatters/holdemFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
@@ -120,6 +121,7 @@ function HoldemPageContent() {
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode('holdem');
 
   const [betAmount, setBetAmount] = useState(20);
+  const [bettingLimit, setBettingLimit] = useState(2);
   const [learningMode, setLearningMode] = useState(false);
   const [cpuMetaAI, setCpuMetaAI] = useState(false);
   const [tournamentMode, setTournamentMode] = useState(false);
@@ -127,14 +129,14 @@ function HoldemPageContent() {
   const [addonEnabled, setAddonEnabled] = useState(false);
   const { hint, hintEnabled, setHintEnabled } = useGameHint('holdem', state);
   const resetArgs = useCallback((): Parameters<typeof holdemApi.exec> => {
-    const config: HoldemConfigInput = { cpuMetaAI };
+    const config: HoldemConfigInput = { cpuMetaAI, bettingLimit };
     if (tournamentMode) {
       config.tournamentMode = true;
       config.rebuyEnabled = rebuyEnabled;
       config.addonEnabled = addonEnabled;
     }
     return ['reset', undefined, config];
-  }, [cpuMetaAI, tournamentMode, rebuyEnabled, addonEnabled]);
+  }, [cpuMetaAI, bettingLimit, tournamentMode, rebuyEnabled, addonEnabled]);
   const cliConfig: CliGameConfig<HoldemResponse, Parameters<typeof holdemApi.exec>> = useMemo(
     () => ({
       gameName: 'holdem',
@@ -246,8 +248,8 @@ function HoldemPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? exec('raise', betAmount, undefined, getElapsed())
-            : exec('bet', betAmount, undefined, getElapsed()),
+            ? exec('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+            : exec('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -257,9 +259,14 @@ function HoldemPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => exec('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => exec('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => exec('allin', undefined, undefined, getElapsed()),
+        enabled: !bettingOptions(state).allInDisabled,
+        label: 'allin',
+      },
     ],
-    [exec, hasOutstandingBet, betAmount, getElapsed],
+    [exec, hasOutstandingBet, betAmount, getElapsed, state],
   );
 
   useActionKeyboardNav({
@@ -308,6 +315,19 @@ function HoldemPageContent() {
             {t('settings.cpuMetaAI')}
           </label>
         </div>
+        <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px] whitespace-nowrap">
+          {tc('betting.bettingLimit')}
+          <select
+            id="holdemBettingLimit"
+            className="bg-ds-surface text-ds-text-primary border border-ds-border rounded px-1 py-0.5"
+            value={bettingLimit}
+            onChange={(e) => setBettingLimit(Number(e.target.value))}
+          >
+            <option value={0}>{tc('betting.fixed')}</option>
+            <option value={1}>{tc('betting.potLimit')}</option>
+            <option value={2}>{tc('betting.noLimit')}</option>
+          </select>
+        </label>
         <div className="flex flex-col gap-2 border-t border-ds-border pt-2" data-testid="tournament-settings">
           <label className="text-ds-text-primary text-sm flex items-center gap-1 min-h-[44px]">
             <input
@@ -610,6 +630,7 @@ function HoldemPageContent() {
                       )}
                     </div>
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="holdemBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -619,8 +640,10 @@ function HoldemPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => exec('call', undefined, undefined, getElapsed())}
-                      onRaise={() => exec('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => exec('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        exec('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() => exec('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())}
                       onCheck={() => exec('check', undefined, undefined, getElapsed())}
                       onFold={() => exec('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => exec('allin', undefined, undefined, getElapsed())}

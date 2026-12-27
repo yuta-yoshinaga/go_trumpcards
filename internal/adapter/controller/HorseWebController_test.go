@@ -21,6 +21,7 @@ import (
 
 func mustHorseOutputJSON(msg string) string {
 	out := &controller.HorseWebOutput{
+		AllInAllowed:   true,
 		Seats:          []*controller.HorseWebOutputSeat{},
 		CommunityCards: []*controller.WebOutputCard{},
 		SmallBlind:     0,

@@ -5,6 +5,7 @@ package controller
 import (
 	"net/http"
 
+	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/usecase"
 )
 
@@ -19,6 +20,7 @@ var NewOmahaWebController, NewOmahaWebControllerWithProvider = webControllerPair
 
 func newOmahaDefaultOutput(msg string) *HoldemWebOutput {
 	return &HoldemWebOutput{
+		AllInAllowed:   true,
 		Players:        make([]*HoldemWebOutputPlayer, 0),
 		CommunityCards: make([]*WebOutputCard, 0),
 		SidePots:       make([]*HoldemWebOutputSidePot, 0),
@@ -34,7 +36,7 @@ func omahaDispatch(bc *baseController, w http.ResponseWriter, ogi usecase.OmahaI
 	}
 	switch param.Command {
 	case "r", "reset":
-		cfg, err := param.ToConfig()
+		cfg, err := param.toConfigFrom(domain.DefaultOmahaConfig())
 		if err != nil {
 			bc.writeJsonResponse(w, http.StatusBadRequest, newDefault(err.Error()))
 			return true

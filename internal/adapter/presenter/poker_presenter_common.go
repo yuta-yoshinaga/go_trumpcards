@@ -36,6 +36,12 @@ type communityCardPresenterGame interface {
 	GetHumanProfile() *domain.BettingHumanProfile
 }
 
+type bettingLimitPresenterGame interface {
+	GetFixedBetAmount() int
+	GetMaxBetAmount() int
+	IsAllInAllowed() bool
+}
+
 // communityCardPresenterPlayer はプレイヤー出力変換に必要な共通メソッドを定義するインターフェース。
 type communityCardPresenterPlayer interface {
 	cardHolder
@@ -109,7 +115,14 @@ func buildCommunityCardBaseOutput(g communityCardPresenterGame) *controller.Hold
 	resObj.BettingLimit = int(cfg.BettingLimit)
 	resObj.TableSize = g.GetPlayerCnt()
 	resObj.RaiseCount = g.GetRaiseCount()
-	_, resObj.MaxBetAmount = domain.CalculateBettingLimits(cfg.BettingLimit, g.GetPot(), g.GetLastBet())
+	if limits, ok := g.(bettingLimitPresenterGame); ok {
+		resObj.FixedBetAmount = limits.GetFixedBetAmount()
+		resObj.MaxBetAmount = limits.GetMaxBetAmount()
+		resObj.AllInAllowed = limits.IsAllInAllowed()
+	} else {
+		_, resObj.MaxBetAmount = domain.CalculateBettingLimits(cfg.BettingLimit, g.GetPot(), g.GetLastBet())
+		resObj.AllInAllowed = true
+	}
 	resObj.RebuyAvailable = g.IsRebuyAvailable()
 	resObj.AddonAvailable = g.IsAddonAvailable()
 	resObj.RebuyCounts = g.GetRebuyCounts()

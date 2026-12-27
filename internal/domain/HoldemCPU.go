@@ -275,6 +275,15 @@ func (h *Holdem) cpuDecidePostFlopGTO(idx, callAmount int) (int, int) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (h *Holdem) cpuDecide(idx int) (int, int) {
+	action, amount := h.cpuDecideRaw(idx)
+	if h.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	p := h.players[idx]
+	return correctFixedCPU(action, amount, p.GetChips(), h.lastBet, p.GetCurrentBet(), h.GetFixedBetAmount(), h.raiseCount)
+}
+
+func (h *Holdem) cpuDecideRaw(idx int) (int, int) {
 	p := h.players[idx]
 	style := p.GetPlayStyle()
 	callAmount := h.lastBet - p.GetCurrentBet()

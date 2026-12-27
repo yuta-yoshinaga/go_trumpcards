@@ -98,6 +98,20 @@ describe('getHoldemBaseHint', () => {
     expect(getHoldemBaseHint(state)).toBeNull();
   });
 
+  it('gives only an action, without an all-in or amount, for a fixed bet', () => {
+    const state = makeState({
+      fixedBetAmount: 40,
+      minRaise: 40,
+      maxBetAmount: 40,
+      allInAllowed: false,
+      equity: { winProbability: 0.7, handOdds: [] },
+      potOdds: 0.3,
+    });
+    const hint = getHoldemBaseHint(state);
+    expect(hint?.targetAction).toBe('raise');
+    expect(Object.keys(hint ?? {}).sort()).toEqual(['confidence', 'reason', 'targetAction']);
+  });
+
   // Equity-based hints
   it('suggests raise when win probability is well above pot odds', () => {
     const state = makeState({ equity: { winProbability: 0.7, handOdds: [] }, potOdds: 0.3 });

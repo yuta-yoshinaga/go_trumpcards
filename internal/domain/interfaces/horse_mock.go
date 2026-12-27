@@ -259,3 +259,15 @@ func (_m *MockHorseGame) GetForcedBets() domain.HorseForcedBets {
 	ret := _m.Called()
 	return ret.Get(0).(domain.HorseForcedBets)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockHorseGame) GetFixedBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// IsAllInAllowed モック
+func (_m *MockHorseGame) IsAllInAllowed() bool {
+	ret := _m.Called()
+	return ret.Bool(0)
+}

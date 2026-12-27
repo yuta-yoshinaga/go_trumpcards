@@ -297,3 +297,21 @@ func (_m *MockHoldemGame) GetPotOdds() float64 {
 	ret := _m.Called()
 	return ret.Get(0).(float64)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockHoldemGame) GetFixedBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// IsAllInAllowed モック
+func (_m *MockHoldemGame) IsAllInAllowed() bool {
+	ret := _m.Called()
+	return ret.Bool(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockHoldemGame) GetMaxBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}

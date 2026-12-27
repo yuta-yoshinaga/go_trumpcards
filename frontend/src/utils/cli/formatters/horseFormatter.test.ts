@@ -3,6 +3,12 @@ import { makeHorseState } from '../../../test/stateFactories';
 import { formatHorseState } from './horseFormatter';
 
 describe('formatHorseState', () => {
+  it('shows a positive fixed bet amount', () => {
+    expect(formatHorseState(makeHorseState({ fixedBetAmount: 40 }))).toContain('fixed bet: 40');
+    expect(formatHorseState(makeHorseState({ fixedBetAmount: 0 }))).not.toContain('fixed bet:');
+    expect(formatHorseState(makeHorseState())).not.toContain('fixed bet:');
+  });
+
   it('names the discipline, the hand counters and the pot', () => {
     const out = formatHorseState(makeHorseState());
     expect(out).toContain("H — Texas Hold'em");

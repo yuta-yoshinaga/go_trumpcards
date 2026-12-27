@@ -1,4 +1,6 @@
 {
+  "fixedAmount": "ベットまたはレイズは{{amount}}にしてください。",
+  "fixedAllIn": "オールインが固定額{{amount}}の上限を超えています。",
   "helpTitle": "Texas Hold'em (テキサスホールデム)",
   "helpFold": "  f                    フォールド",
   "helpCheck": "  ck                   チェック",
@@ -39,6 +41,7 @@
   "potLine": "ポット: {{pot}}",
   "betComparison": "現在の最高額: {{current}} 自分の投入額: {{own}} コール差額: {{call}}",
   "betComparisonCheck": "現在の最高額: {{current}} 自分の投入額: {{own}} コール不要（チェック可能）",
+  "fixedBet": "ベット・レイズの額: {{amount}}（固定）",
   "minimumRaise": "最小レイズ額: {{minraise}}",
   "limitLine": "リミット: {{name}}",
   "playerChips": " チップ:{{chips}}",

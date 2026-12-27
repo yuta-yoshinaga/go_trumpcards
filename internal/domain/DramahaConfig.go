@@ -10,7 +10,9 @@ type DramahaPlayStyle = HoldemPlayStyle
 
 // DefaultDramahaConfig デフォルト設定
 func DefaultDramahaConfig() DramahaConfig {
-	return DefaultHoldemConfig()
+	cfg := DefaultHoldemConfig()
+	cfg.BettingLimit = BettingLimitPotLimit
+	return cfg
 }
 
 // NewDramahaPlayersForTable 指定されたテーブルサイズに応じたドラマハプレイヤースライスを生成する

@@ -556,11 +556,11 @@ func TestHoldemCuiPresenter_Output_BettingLimitDisplay(t *testing.T) {
 	defer color.SetNoColor(origNoColor)
 	p := new(presenter.HoldemCuiPresenter)
 
-	t.Run("displays Fixed limit", func(t *testing.T) {
+	t.Run("displays default limit", func(t *testing.T) {
 		h, _ := makeHoldemForPresenter()
 		h.SetPhase(domain.HoldemPhasePreFlop)
 		result := p.Output(h, nil)
-		assert.Contains(t, result, "Fixed")
+		assert.Contains(t, result, "No Limit")
 	})
 }
 
@@ -764,6 +764,9 @@ func TestHoldemCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}},
 		}
@@ -782,6 +785,9 @@ func TestHoldemCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetGameEndFlag").Return(true)
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 		// 棋譜の座席名は同じ画面の他の行と同じ解決を通る (#5977)。
@@ -795,6 +801,9 @@ func TestHoldemCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetGameEndFlag").Return(false)
 
 		result := p.ActionLogOutput(mockGame)
@@ -849,4 +858,26 @@ func TestHoldemCuiPresenter_BlindsAlwaysShown(t *testing.T) {
 		assert.Contains(t, out, i18n.Tf("holdem.blindsLine", "sb", "25", "bb", "50"))
 		assert.NotContains(t, out, i18n.Tf("holdem.blindsLine", "sb", "10", "bb", "20"))
 	})
+}
+
+func TestHoldemCuiPresenter_FixedBetSize(t *testing.T) {
+	old := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(old) })
+	i18n.SetLang("ja")
+	h, _ := makeHoldemForPresenter()
+	cfg := h.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	h.SetConfig(cfg)
+	h.SetPhase(domain.HoldemPhasePreFlop)
+	h.SetCurrentTurn(0)
+	h.SetLastBet(0)
+	out := new(presenter.HoldemCuiPresenter).Output(h, nil)
+	assert.Contains(t, out, "ベット・レイズの額: 10（固定）")
+	assert.NotContains(t, out, "最小レイズ額:")
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	h.SetConfig(cfg)
+	h.SetLastBet(20)
+	out = new(presenter.HoldemCuiPresenter).Output(h, nil)
+	assert.Contains(t, out, "最小レイズ額:")
+	assert.NotContains(t, out, "ベット・レイズの額:")
 }

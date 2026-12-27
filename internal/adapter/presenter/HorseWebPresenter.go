@@ -62,6 +62,8 @@ func (p *HorseWebPresenter) buildBase(g interfaces.HorseGame) *controller.HorseW
 	resObj.ToCall = g.GetToCall()
 	resObj.MinRaise = g.GetMinRaise()
 	resObj.MaxBetAmount = g.GetMaxBetAmount()
+	resObj.FixedBetAmount = g.GetFixedBetAmount()
+	resObj.AllInAllowed = g.IsAllInAllowed()
 	forcedBets := g.GetForcedBets()
 	resObj.SmallBlind = forcedBets.SmallBlind
 	resObj.BigBlind = forcedBets.BigBlind

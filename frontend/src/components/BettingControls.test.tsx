@@ -41,6 +41,22 @@ function makeProps(overrides: Partial<Parameters<typeof BettingControls>[0]> = {
 }
 
 describe('BettingControls', () => {
+  it('shows the fixed amount and disables all-in with an explanation', () => {
+    render(
+      <BettingControls
+        {...makeProps({ fixedAmount: 40, allInDisabled: true, betAmount: 20, minRaise: 40, potSize: 100 })}
+      />,
+    );
+    expect(screen.getByText('固定額 40')).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pot' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ベット' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'オールイン' })).toHaveAccessibleDescription(
+      '固定リミットでは、残りチップが足りないときだけオールインできます',
+    );
+    expect(screen.getByRole('button', { name: 'オールイン' })).toBeDisabled();
+  });
+
   it('renders bet/check buttons when no outstanding bet', () => {
     render(<BettingControls {...makeProps()} />);
     expect(screen.getByRole('button', { name: 'ベット' })).toBeInTheDocument();
@@ -68,6 +84,11 @@ describe('BettingControls', () => {
     render(<BettingControls {...makeProps({ hasOutstandingBet: true, callAmountLabel: ' 25 チップ ' })} />);
 
     expect(screen.getByRole('button', { name: 'コール 25 チップ' })).toBeInTheDocument();
+  });
+
+  it('does not advertise the disabled all-in shortcut', () => {
+    render(<BettingControls {...makeProps({ fixedAmount: 40, allInDisabled: true })} />);
+    expect(screen.getByTestId('betting-key-hints')).not.toHaveTextContent('オールイン');
   });
 
   it('renders the call/raise key-hint line and per-button aria-keyshortcuts (outstanding bet)', () => {

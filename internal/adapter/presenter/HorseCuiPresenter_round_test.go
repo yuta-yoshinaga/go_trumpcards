@@ -38,6 +38,10 @@ func TestHorseActionLabelDistinguishesDrawTurn(t *testing.T) {
 	i18n.SetLang("ja")
 
 	g := new(interfaces.MockHorseGame)
+
+	g.On("GetFixedBetAmount").Return(0).Maybe()
+
+	g.On("IsAllInAllowed").Return(true).Maybe()
 	g.On("IsDrawPhase").Return(true)
 	g.On("GetDrawIndex").Return(2)
 	assert.Equal(t, "ドロー手番（2回目）", horseActionLabel(g))

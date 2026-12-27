@@ -845,6 +845,8 @@
     "unknown": "Unknown"
   },
   "betting": {
+    "fixedAmount": "Fixed amount {{amount}}",
+    "allInDisabled": "Under fixed limit you can go all-in only when you are short of chips",
     "betAmount": "Bet Amount:",
     "chips": "Chips:",
     "currentBet": "Bet:",
@@ -858,8 +860,9 @@
       "pot": "Pot",
       "max": "Max"
     },
-    "keyHintsOutstanding": "C: Call / R: Raise / F: Fold / A: All-in",
-    "keyHintsNormal": "K: Check / R: Bet / F: Fold / A: All-in"
+    "keyHintsOutstanding": "C: Call / R: Raise / F: Fold",
+    "keyHintAllIn": "A: All-in",
+    "keyHintsNormal": "K: Check / R: Bet / F: Fold"
   },
   "button": {
     "reset": "Reset",
@@ -1092,6 +1095,8 @@
     "selectSourceFirst": "Select a card to move first"
   },
   "messageCode": {
+    "holdem.fixedAmount": "Bet or raise must be {{amount}}.",
+    "holdem.fixedAllIn": "All-in exceeds the fixed limit of {{amount}}.",
     "quinze.chipsReplenished": "Your chips were replenished to the starting amount because they were too low.",
     "settemezzo.bankerChanged": "The banker has changed — place your bet",
     "settemezzo.bankerChangedYou": "You are now the banker — deal the round",

@@ -18,6 +18,7 @@ const PHASE_NAMES: Record<number, string> = {
 export function formatHoldemState(state: HoldemResponse): string {
   const customLines: string[] = [];
   customLines.push(`limit: ${getHoldemBettingLimitName(state.bettingLimit)}`);
+  if (state.fixedBetAmount && state.fixedBetAmount > 0) customLines.push(`fixed bet: ${state.fixedBetAmount}`);
   if (state.tournamentMode)
     customLines.push(`blinds: ${state.smallBlind}/${state.bigBlind} (hand #${state.handCount})`);
   if (state.rebuyAvailable) customLines.push('Rebuy available!');

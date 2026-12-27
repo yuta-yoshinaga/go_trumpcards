@@ -84,6 +84,7 @@ var NewPineappleWebController, NewPineappleWebControllerWithProvider = webContro
 func newPineappleDefaultOutput(msg string) *PineappleWebOutput {
 	return &PineappleWebOutput{
 		HoldemWebOutput: HoldemWebOutput{
+			AllInAllowed:   true,
 			Players:        make([]*HoldemWebOutputPlayer, 0),
 			CommunityCards: make([]*WebOutputCard, 0),
 			SidePots:       make([]*HoldemWebOutputSidePot, 0),

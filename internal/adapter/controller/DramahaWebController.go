@@ -5,6 +5,7 @@ package controller
 import (
 	"net/http"
 
+	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/usecase"
 )
 
@@ -31,6 +32,7 @@ var NewDramahaWebController, NewDramahaWebControllerWithProvider = webController
 
 func newDramahaDefaultOutput(msg string) *HoldemWebOutput {
 	return &HoldemWebOutput{
+		AllInAllowed:   true,
 		Players:        make([]*HoldemWebOutputPlayer, 0),
 		CommunityCards: make([]*WebOutputCard, 0),
 		SidePots:       make([]*HoldemWebOutputSidePot, 0),
@@ -50,7 +52,7 @@ func dramahaDispatch(bc *baseController, w http.ResponseWriter, ogi usecase.Dram
 		// プレイヤーが「引かない」と言った形で、区別しても意味が無い。
 		bc.writePresenterResponse(w, ogi.Draw(param.Indices))
 	case "r", "reset":
-		cfg, err := param.ToConfig()
+		cfg, err := param.toConfigFrom(domain.DefaultDramahaConfig())
 		if err != nil {
 			bc.writeJsonResponse(w, http.StatusBadRequest, newDefault(err.Error()))
 			return true

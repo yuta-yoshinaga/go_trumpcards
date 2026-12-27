@@ -65,6 +65,10 @@ export interface HorseResponse extends BaseGameResponse {
   toCall: number;
   /** Smallest raise the running discipline accepts. */
   minRaise: number;
+  /** Server-provided fixed amount, when positive. */
+  fixedBetAmount?: number;
+  /** Whether all-in is allowed. */
+  allInAllowed?: boolean;
   /** Largest bet/raise the running discipline accepts (0 when uncapped or fixed limit). */
   maxBetAmount: number;
   /** Small and big blinds used by blind based disciplines. */

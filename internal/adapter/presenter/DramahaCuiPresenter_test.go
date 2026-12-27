@@ -513,11 +513,11 @@ func TestDramahaCuiPresenter_Output_BettingLimitDisplay(t *testing.T) {
 	defer color.SetNoColor(origNoColor)
 	p := new(presenter.DramahaCuiPresenter)
 
-	t.Run("displays Fixed limit", func(t *testing.T) {
+	t.Run("displays default limit", func(t *testing.T) {
 		h, _ := makeDramahaForPresenter()
 		h.SetPhase(domain.DramahaPhasePreFlop)
 		result := p.Output(h, nil)
-		assert.Contains(t, result, "Fixed")
+		assert.Contains(t, result, "Pot Limit")
 	})
 }
 

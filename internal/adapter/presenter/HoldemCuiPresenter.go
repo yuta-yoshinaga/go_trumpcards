@@ -126,7 +126,9 @@ func (p *HoldemCuiPresenter) Output(h interfaces.HoldemGame, lastErr error) stri
 					"current", strconv.Itoa(h.GetLastBet()),
 					"own", strconv.Itoa(player.GetCurrentBet()),
 					"call", strconv.Itoa(callAmount)) + "\n")
-				if h.GetLastBet() > 0 {
+				if fixed := h.GetFixedBetAmount(); fixed > 0 {
+					b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(fixed)) + "\n")
+				} else if h.GetLastBet() > 0 {
 					b.WriteString(i18n.Tf("holdem.minimumRaise", "minraise", strconv.Itoa(h.GetMinRaise())) + "\n")
 				}
 			}
