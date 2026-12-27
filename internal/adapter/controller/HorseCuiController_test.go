@@ -11,9 +11,13 @@ import (
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/adapter/controller"
 	mockUsecases "github.com/yuta-yoshinaga/go_trumpcards/internal/adapter/controller/usecase"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
+	"github.com/yuta-yoshinaga/go_trumpcards/internal/i18n"
 )
 
 func TestHorseCuiController_Exec(t *testing.T) {
+	oldLang := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(oldLang) })
+	i18n.SetLang("ja")
 	const mockOutput = `{"seats":[]}`
 
 	newMock := func() *mockUsecases.MockHorseInteractor {
@@ -77,8 +81,8 @@ func TestHorseCuiController_Exec(t *testing.T) {
 		m.AssertCalled(t, "NextHand")
 	})
 
-	// **席数は 4 / 6 / 9 だけ。** 種目側の卓サイズと同じものしか作れない。
-	for _, seats := range []int{4, 6, 9} {
+	// **席数は 4 / 6 だけ。** 種目側の卓サイズと同じものしか作れない。
+	for _, seats := range domain.HorseSeatSizes {
 		t.Run("set seats "+string(rune('0'+seats)), func(t *testing.T) {
 			m := newMock()
 			assert.Equal(t, mockOutput,
@@ -93,14 +97,14 @@ func TestHorseCuiController_Exec(t *testing.T) {
 	t.Run("set seats with no argument asks for one", func(t *testing.T) {
 		m := newMock()
 		out := controller.NewHorseCuiController(m).Exec("ss")
-		assert.Equal(t, msgKey("numberOfSeatsRequired469"), out)
+		assert.Equal(t, i18n.MarkError("席数を指定してください (4, 6)。"), out)
 		m.AssertNotCalled(t, "ResetWithConfig", mock.Anything)
 	})
-	for _, seats := range []string{"3", "5", "8", "10"} {
+	for _, seats := range []string{"3", "5", "8", "9", "10"} {
 		t.Run("set seats rejects "+seats, func(t *testing.T) {
 			m := newMock()
 			out := controller.NewHorseCuiController(m).Exec("ss " + seats)
-			assert.Contains(t, out, msgKey("invalidNumberOfSeats469"))
+			assert.Contains(t, out, "席数が不正です。4, 6 のいずれかを入力してください。")
 			m.AssertNotCalled(t, "ResetWithConfig", mock.Anything)
 		})
 	}
@@ -136,8 +140,8 @@ func TestHorseCuiController_SettingsStayValid(t *testing.T) {
 		cmd  string
 		want domain.HorseConfig
 	}{
-		{"ss 9", domain.HorseConfig{
-			Seats: 9, InitialChips: domain.HorseDefaultChips,
+		{"ss 6", domain.HorseConfig{
+			Seats: 6, InitialChips: domain.HorseDefaultChips,
 			HandsPerDiscipline: domain.HorseDefaultHandsPerDiscipline,
 		}},
 		{"sh 1", domain.HorseConfig{
@@ -204,7 +208,7 @@ func TestHorseCuiController_Draw(t *testing.T) {
 	t.Run("eight-game rejects a six-seat table", func(t *testing.T) {
 		m := newMock(domain.DefaultEightGameConfig())
 		out := controller.NewHorseCuiController(m).Exec("ss 6")
-		assert.Contains(t, out, msgKey("invalidNumberOfSeats469"))
+		assert.Contains(t, out, "席数が不正です。4, 6 のいずれかを入力してください。")
 		m.AssertNotCalled(t, "ResetWithConfig", mock.Anything)
 	})
 
@@ -215,4 +219,23 @@ func TestHorseCuiController_Draw(t *testing.T) {
 		cfg.Seats = 6
 		m.AssertCalled(t, "ResetWithConfig", cfg)
 	})
+}
+
+func TestHorseCuiController_SeatMessagesInBothLanguages(t *testing.T) {
+	oldLang := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(oldLang) })
+	for _, tt := range []struct{ lang, missing, invalid string }{
+		{"ja", "席数を指定してください (4, 6)。", "席数が不正です。4, 6 のいずれかを入力してください。"},
+		{"en", "Number of seats is required (4 or 6).", "Invalid number of seats: please enter 4 or 6."},
+	} {
+		t.Run(tt.lang, func(t *testing.T) {
+			i18n.SetLang(tt.lang)
+			m := new(mockUsecases.MockHorseInteractor)
+			m.On("GetConfig").Return(domain.DefaultHorseConfig())
+			c := controller.NewHorseCuiController(m)
+			assert.Equal(t, i18n.MarkError(tt.missing), c.Exec("ss"))
+			assert.Equal(t, i18n.MarkError(tt.invalid), c.Exec("ss 9"))
+			assert.Equal(t, i18n.MarkError(tt.invalid), c.Exec("ss x"))
+		})
+	}
 }

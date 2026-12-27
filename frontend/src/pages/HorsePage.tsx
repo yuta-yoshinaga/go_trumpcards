@@ -73,11 +73,10 @@ const HORSE_TUTORIAL_STEPS: TutorialStep[] = [
 /**
  * Table sizes the disciplines accept.
  *
- * **Only 4 / 6 / 9 exist.** The underlying poker engines silently fall back to
- * a four-handed table for anything else, so offering 5 would quietly seat a
- * different number of players than the one shown.
+ * **Only 4 / 6 are supported by every discipline.** Stud tables accept at most
+ * seven players; hold’em tables support four, six or nine.
  */
-const SEAT_OPTIONS = [4, 6, 9] as const;
+const SEAT_OPTIONS = [4, 6] as const;
 
 /**
  * Table sizes Eight-Game Mix accepts.

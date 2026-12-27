@@ -244,7 +244,7 @@ func TestEightGame_OnlyFourSeatsAreAccepted(t *testing.T) {
 	}
 	assert.NoError(t, DefaultEightGameConfig().Validate())
 
-	// H.O.R.S.E. のほうは今までどおり 4 / 6 / 9。
+	// H.O.R.S.E. のほうは 4 / 6。
 	for _, seats := range HorseSeatSizes {
 		cfg := DefaultHorseConfig()
 		cfg.Seats = seats

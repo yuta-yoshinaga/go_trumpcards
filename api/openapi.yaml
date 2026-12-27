@@ -32273,9 +32273,9 @@ paths:
         the chips and the rotation.
 
         **Chips carry across disciplines and the match ends the moment a seat
-        busts.** A poker table can only be built for 4, 6 or 9 players, so a
+        busts.** The disciplines share only the 4- and 6-seat table sizes, so a
         short table cannot be re-seated and rebuy would create chips out of
-        nothing. `config.seats` therefore accepts **only 4, 6 or 9** -- any
+        nothing. `config.seats` therefore accepts **only 4 or 6** -- any
         other value falls back to the default rather than being rounded.
 
         **Only the cards a seat reveals are sent.** `seats[].cards` holds every

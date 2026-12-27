@@ -2,7 +2,7 @@
   "helpTitle": "H.O.R.S.E. (mixed poker)",
   "helpAction": "  f / x / c / b <n> / raise <n> / allin   betting",
   "helpNext": "  n                         go to the next hand",
-  "helpSetSeats": "  ss <4|6|9>                set the number of seats",
+  "helpSetSeats": "  ss <4|6>                  set the number of seats",
   "helpSetHands": "  sh <1-10>                 hands per discipline",
   "round": "{{letter}} — {{name}}  (discipline {{position}}/{{disciplines}}, hand {{hand}}/{{hands}}, {{total}} overall)",
   "round.preflop": "Pre-flop",
