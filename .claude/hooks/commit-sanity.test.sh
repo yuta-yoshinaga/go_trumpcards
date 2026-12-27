@@ -102,6 +102,24 @@ run pass 'attached amend message is allowed' 'git commit --amend -m"improve star
 run block 'all flag before an attached message is denied' 'git commit -am"fix usage"'
 run block 'all flag before a sign flag is denied' 'git commit -aS -m x'
 
+# The guard runs before the command is approved, so it must never replay
+# options that make git execute something.
+marker="$PWD/executed-by-hook"
+printf '#!/bin/sh\ntouch "%s"\n' "$marker" > evil.sh
+chmod +x evil.sh
+run block 'injected config still denies a tracked path' "git -c core.fsmonitor=$PWD/evil.sh commit -m x README.md"
+run block 'location options still find a tracked path' 'git --git-dir=.git --work-tree . commit -m x README.md'
+git config core.fsmonitor "$PWD/evil.sh"
+run block 'repository fsmonitor is not run by the lookup' 'git -C . commit -m x README.md'
+git config --unset core.fsmonitor
+if [ -e "$marker" ]; then
+  printf '  FAIL  the guard executed a command taken from its input\n'
+  fail=1
+else
+  printf '  ok    the guard executes nothing from its input\n'
+fi
+rm -f evil.sh "$marker"
+
 # The staging rule belongs to this repository, not to unrelated ones.
 other="$(mktemp -d)"
 git -C "$other" init -q

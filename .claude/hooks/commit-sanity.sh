@@ -51,6 +51,9 @@ try:
 except Exception: sys.exit(0)
 
 global_values = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
+# Only these are passed on to git below. This guard runs before the command is
+# approved, and options such as -c core.fsmonitor=... make git run a program.
+location_options = {'-C', '--git-dir', '--work-tree'}
 value_options = {'-m', '-F', '-C', '-c', '-t', '--message', '--file', '--author',
                  '--date', '--reuse-message', '--reedit-message', '--template',
                  '--fixup', '--squash', '--trailer', '--cleanup'}
@@ -98,9 +101,11 @@ for words in commands:
         arg = words[i]
         if arg in global_values:
             if i + 1 >= len(words): break
-            git_options.extend((arg, words[i + 1])); i += 2
+            if arg in location_options: git_options.extend((arg, words[i + 1]))
+            i += 2
         else:
-            git_options.append(arg); i += 1
+            if arg.startswith(('--git-dir=', '--work-tree=')): git_options.append(arg)
+            i += 1
     if i >= len(words) or words[i] != 'commit': continue
     target = repository(cwd, git_options)
     if target and here and target != here: continue
@@ -128,8 +133,9 @@ for words in commands:
                 if position == len(flags) - 1 and flags[position] not in 'uS': i += 1
             i += 1; continue
         paths.append(arg); i += 1
+    if target is None: continue
     for path in paths:
-        result = subprocess.run(['git', *git_options, 'ls-files', '--error-unmatch', '--', path],
+        result = subprocess.run(['git', *git_options, '-c', 'core.fsmonitor=false', 'ls-files', '--error-unmatch', '--', path],
                                 cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if result.returncode == 0: unsafe = True
 if unsafe: print('deny')
