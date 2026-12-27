@@ -58,6 +58,15 @@ func (p *Pineapple) handleCpuActionError(playerIdx, action int, err error) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (p *Pineapple) cpuDecide(idx int) (int, int) {
+	action, amount := p.cpuDecideRaw(idx)
+	if p.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	player := p.players[idx]
+	return correctFixedCPU(action, amount, player.GetChips(), p.lastBet, player.GetCurrentBet(), p.GetFixedBetAmount(), p.raiseCount)
+}
+
+func (p *Pineapple) cpuDecideRaw(idx int) (int, int) {
 	pl := p.players[idx]
 	style := pl.GetPlayStyle()
 	callAmount := p.lastBet - pl.GetCurrentBet()
