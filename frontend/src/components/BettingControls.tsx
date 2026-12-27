@@ -80,6 +80,9 @@ export function BettingControls({
   const canRaise = canBet && !raiseDisabled;
   const pot = potSize ?? 0;
   const showPresets = pot > 0;
+  // On phones the three presets have to share one row with the amount field: a second
+  // row makes the footer taller and pushes the hand out of sight at 375px.
+  const presetClass = `${btnPokerMuted} min-w-[70px] whitespace-nowrap text-xs max-sm:min-w-[48px] max-sm:px-1! max-sm:mx-0!`;
   const clampAmount = (v: number) => {
     let clamped = Number.isNaN(v) ? minRaise : Math.floor(v);
     if (clamped < minRaise) clamped = minRaise;
@@ -102,6 +105,8 @@ export function BettingControls({
               min={minRaise}
               max={hasMax ? max : undefined}
               step={10}
+              widthClass="w-24 max-sm:w-16"
+              inputClassName="max-sm:px-2!"
               disabled={loading}
               autoClamp={false}
               invalid={isOutOfRange}
@@ -116,7 +121,7 @@ export function BettingControls({
               <div className="flex items-center justify-center gap-1 sm:gap-2">
                 <button
                   type="button"
-                  className={`${btnPokerMuted} min-w-[70px] text-xs`}
+                  className={presetClass}
                   disabled={loading}
                   onClick={() => onBetAmountChange(clampAmount(pot / 2))}
                 >
@@ -124,7 +129,7 @@ export function BettingControls({
                 </button>
                 <button
                   type="button"
-                  className={`${btnPokerMuted} min-w-[70px] text-xs`}
+                  className={presetClass}
                   disabled={loading}
                   onClick={() => onBetAmountChange(clampAmount(pot))}
                 >
@@ -133,7 +138,7 @@ export function BettingControls({
                 {hasMax && (
                   <button
                     type="button"
-                    className={`${btnPokerMuted} min-w-[70px] text-xs`}
+                    className={presetClass}
                     disabled={loading}
                     onClick={() => onBetAmountChange(Math.floor(max))}
                   >
