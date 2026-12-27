@@ -22,6 +22,9 @@
 # does the same job and keeps the work reachable.
 #
 # `git restore --staged <path>` only rewrites the index, so it is left alone.
+# Known limits: commands inside `bash -c`, `eval`, or command substitution are
+# not inspected; `cd -` and `cd $VAR` are not resolved; switch --discard-changes,
+# reset --hard, and clean are outside this guard.
 #
 # Reads the hook payload on stdin, writes a hook decision object on stdout.
 #
@@ -54,7 +57,8 @@ try:
     spec.loader.exec_module(module)
     tokens = module.tokens(source)
 except Exception:
-    if re.search(r'\bgit\s+(?:restore|checkout)\b', source): deny('Blocked: could not parse a restore or checkout command safely.')
+    fallback = r'\bgit(?:\s+(?:-C|-c|--git-dir|--work-tree|--namespace|--exec-path)(?:=\S+|\s+[^\s;&|()]+)|\s+--no-pager)*\s+(?:restore|checkout)\b'
+    if re.search(fallback, source): deny('Blocked: could not parse a restore or checkout command safely.')
     else: print('{}')
     sys.exit(0)
 prefixes = {'sudo','env','command','exec','nohup','time','!','{','if','then','else','elif','while','until','do'}
@@ -72,9 +76,19 @@ cwd_stack = []
 def status(path, base, git_c=None):
     root = os.path.abspath(os.path.join(base, git_c)) if git_c else base
     try:
-        result = subprocess.run(['git','-C',root,'status','--porcelain','--untracked-files=no','--',path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+        target_common = subprocess.run(['git','-C',root,'rev-parse','--git-common-dir'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+        hook_common = subprocess.run(['git','rev-parse','--git-common-dir'],cwd=hook_cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+        # rev-parse runs neither fsmonitor nor filters; status can run both from
+        # the target's own config, and this guard runs before approval.
+        if target_common.returncode == 0:
+            target_dir = os.path.realpath(os.path.join(root,target_common.stdout.strip()))
+            hook_dir = os.path.realpath(os.path.join(hook_cwd,hook_common.stdout.strip())) if hook_common.returncode == 0 else None
+            if target_dir != hook_dir:
+                deny('Blocked: this path is in a different repository and cannot be inspected safely; use `git stash push -- <path>` to preserve and restore the work.')
+                sys.exit(0)
+        result = subprocess.run(['git','-C',root,'-c','core.fsmonitor=false','status','--porcelain','--untracked-files=no','--',path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         if result.returncode == 0: return bool(result.stdout.strip())
-        retry = subprocess.run(['git','status','--porcelain','--untracked-files=no','--',path],cwd=hook_cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+        retry = subprocess.run(['git','-c','core.fsmonitor=false','status','--porcelain','--untracked-files=no','--',path],cwd=hook_cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         if retry.returncode == 0: return bool(retry.stdout.strip())
         inside = subprocess.run(['git','rev-parse','--is-inside-work-tree'],cwd=hook_cwd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode == 0
         return inside
@@ -102,14 +116,17 @@ for segment, delimiter in commands:
                 result=subprocess.run(['git','rev-parse','--show-toplevel'],cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
                 if result.returncode==0: cwd=result.stdout.strip()
             else:
-                candidate=os.path.abspath(os.path.join(cwd,dest))
+                candidate=os.path.abspath(os.path.join(cwd,os.path.expanduser(dest)))
                 if os.path.isdir(candidate): cwd=candidate
+        else:
+            candidate=os.path.expanduser('~')
+            if os.path.isdir(candidate): cwd=candidate
         continue
     if name!='git': continue
     args=segment[i+1:]; git_c=None
     while args and args[0].startswith('-'):
         if args[0]=='-C' and len(args)>1: git_c=os.path.join(git_c or '',args[1])
-        args=args[2:] if args[0] in {'-C','-c','--git-dir','--work-tree','--namespace'} else args[1:]
+        args=args[2:] if args[0] in {'-C','-c','--git-dir','--work-tree','--namespace','--exec-path'} else args[1:]
     if not args or args[0] not in {'restore','checkout'}: continue
     op,a=args[0],args[1:]
     paths=[]

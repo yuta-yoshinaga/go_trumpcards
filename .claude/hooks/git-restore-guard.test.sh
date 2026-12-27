@@ -76,6 +76,8 @@ run block 'checkout dirty path without separator' 'git checkout dirty.txt'
 run block 'checkout dot without separator'   'git checkout .'
 run block 'checkout HEAD then dirty path'    'git checkout HEAD dirty.txt'
 run block 'restore with git -C'              "git -C '$TMP' restore dirty.txt"
+run block 'git -C dot with unclosed quote'   'git -C . restore "x'
+run block 'equals-form option with unclosed quote' 'git --git-dir=/tmp/repo restore "x'
 run block 'restore in parentheses'           '(git restore dirty.txt)'
 run block 'restore after cd'                 'cd internal && git restore ../dirty.txt'
 run block 'staged then worktree restore'     'git restore --staged dirty.txt && git restore dirty.txt'
@@ -142,6 +144,93 @@ run pass 'ANSI quoted commit message with escaped quote' "git commit -m \$'don\\
 run pass 'checkout pipeline with merged stderr' 'git checkout develop 2>&1 | tail -3'
 run pass 'checkout value flag is not force' 'git checkout -bfix'
 
+# Commands aimed at another repository must be denied without running its
+# fsmonitor or clean filter, even though those hooks run during ordinary status.
+OTHER="$TMP/other-repo"
+mkdir -p "$OTHER"
+git -C "$OTHER" init -q
+git -C "$OTHER" config user.email t@example.com
+git -C "$OTHER" config user.name test
+mkdir -p "$OTHER/sub/deep"
+printf 'initial\n' > "$OTHER/f.txt"
+printf 'initial home\n' > "$OTHER/sub/home-only.txt"
+printf 'initial deep\n' > "$OTHER/sub/deep/deep-only.txt"
+git -C "$OTHER" add -A
+git -C "$OTHER" commit -qm init
+cat > "$OTHER/fsmonitor.sh" <<EOF
+#!/bin/sh
+: > '$TMP/fsmonitor-mark'
+EOF
+cat > "$OTHER/clean.sh" <<EOF
+#!/bin/sh
+: > '$TMP/clean-mark'
+cat
+EOF
+chmod +x "$OTHER/fsmonitor.sh" "$OTHER/clean.sh"
+git -C "$OTHER" config core.fsmonitor "$OTHER/fsmonitor.sh"
+git -C "$OTHER" config filter.mark.clean "$OTHER/clean.sh"
+printf '*.txt filter=mark\n' > "$OTHER/.gitattributes"
+git -C "$OTHER" add .gitattributes
+git -C "$OTHER" commit -qm filters
+printf 'changed\n' > "$OTHER/f.txt"
+
+# Prove both configured programs really run under an unguarded status first.
+git -C "$OTHER" status --porcelain --untracked-files=no -- f.txt >/dev/null
+if [ ! -e "$TMP/fsmonitor-mark" ] || [ ! -e "$TMP/clean-mark" ]; then
+  echo '  FAIL  fixture: plain git status did not run both configured programs'
+  fail=1
+fi
+rm -f "$TMP/fsmonitor-mark" "$TMP/clean-mark"
+run block 'restore through git -C into another repo' "git -C '$OTHER' restore f.txt"
+run block 'restore after cd into another repo' "cd '$OTHER' && git restore f.txt"
+# Started outside any repository, every repository is a foreign one.
+OUTSIDE=$(mktemp -d)
+cd "$OUTSIDE" || exit 1
+run block 'restore into a repo from outside any repo' "git -C '$OTHER' restore f.txt"
+cd "$TMP" || exit 1
+rmdir "$OUTSIDE"
+# Nothing in the working tree is at stake here, so another repository is fine.
+run pass 'checkout a commit in another repo' "git -C '$OTHER' checkout HEAD"
+run pass 'unstage in another repo' "git -C '$OTHER' restore --staged f.txt"
+if [ -e "$TMP/fsmonitor-mark" ] || [ -e "$TMP/clean-mark" ]; then
+  echo '  FAIL  another-repo guard ran configured Git programs'
+  fail=1
+fi
+
+# The same-repository status probes must also disable fsmonitor.
+cat > "$TMP/same-fsmonitor.sh" <<EOF
+#!/bin/sh
+: > '$TMP/same-fsmonitor-mark'
+EOF
+chmod +x "$TMP/same-fsmonitor.sh"
+git config core.fsmonitor "$TMP/same-fsmonitor.sh"
+run block 'same-repo dirty restore with fsmonitor configured' 'git restore dirty.txt'
+if [ -e "$TMP/same-fsmonitor-mark" ]; then
+  echo '  FAIL  same-repo guard ran configured fsmonitor'
+  fail=1
+fi
+git config --unset core.fsmonitor
+
+# HOME expansion is evaluated lexically, without changing this test process cwd.
+mkdir -p "$TMP/home/sub/deep"
+printf 'home dirty\n' > "$TMP/home/sub/home-only.txt"
+printf 'deep dirty\n' > "$TMP/home/sub/deep/deep-only.txt"
+git add home/sub/home-only.txt home/sub/deep/deep-only.txt
+git -c user.email=t@example.com -c user.name=test commit -qm 'add home paths'
+printf 'home changed\n' > "$TMP/home/sub/home-only.txt"
+printf 'deep changed\n' > "$TMP/home/sub/deep/deep-only.txt"
+HOME="$TMP/home/sub" run block 'cd ~ resolves HOME before restore' 'cd ~ && git restore home-only.txt'
+HOME="$TMP/home/sub" run block 'bare cd resolves HOME before restore' 'cd && git restore home-only.txt'
+HOME="$TMP/home/sub" run block 'cd ~/deep resolves HOME before restore' 'cd ~/deep && git restore deep-only.txt'
+
+# Linked worktrees share a common git directory and follow ordinary dirty checks.
+WORKTREE="$TMP/linked-worktree"
+git worktree add -q -b linked-test "$WORKTREE" HEAD
+printf 'worktree dirty\n' > "$WORKTREE/clean.txt"
+run block 'dirty linked worktree restore' "git -C '$WORKTREE' restore clean.txt"
+git -C "$WORKTREE" restore clean.txt
+run pass 'clean linked worktree restore' "git -C '$WORKTREE' restore clean.txt"
+
 # Without Python, grep-only fallback still rejects destructive Git commands.
 MINBIN="$TMP/minbin"
 mkdir -p "$MINBIN"
@@ -161,6 +250,9 @@ run_no_python() {
 }
 run_no_python block 'pythonless restore is denied' 'git restore f'
 run_no_python block 'pythonless checkout after git -C is denied' 'git -C sub checkout -- f'
+run_no_python block 'pythonless git -C dot restore with unclosed quote is denied' 'git -C . restore "x'
+run_no_python block 'pythonless git global options are denied' 'git -c core.fsmonitor=false --no-pager restore "x'
+run_no_python block 'pythonless equals-form git global options are denied' 'git --git-dir=/tmp/repo restore "x'
 run_no_python pass 'pythonless git status passes' 'git status'
 run_no_python pass 'pythonless ls passes' 'ls'
 
