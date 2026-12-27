@@ -5,6 +5,7 @@ package controller
 import (
 	"net/http"
 
+	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/usecase"
 )
 
@@ -19,6 +20,7 @@ var NewShortDeckWebController, NewShortDeckWebControllerWithProvider = webContro
 
 func newShortDeckDefaultOutput(msg string) *HoldemWebOutput {
 	return &HoldemWebOutput{
+		AllInAllowed:   true,
 		Players:        make([]*HoldemWebOutputPlayer, 0),
 		CommunityCards: make([]*WebOutputCard, 0),
 		SidePots:       make([]*HoldemWebOutputSidePot, 0),
@@ -34,7 +36,7 @@ func shortDeckDispatch(bc *baseController, w http.ResponseWriter, ogi usecase.Sh
 	}
 	switch param.Command {
 	case "r", "reset":
-		cfg, err := param.ToConfig()
+		cfg, err := param.toConfigFrom(domain.DefaultShortDeckConfig())
 		if err != nil {
 			bc.writeJsonResponse(w, http.StatusBadRequest, newDefault(err.Error()))
 			return true

@@ -520,13 +520,15 @@ func TestHorse_GetMaxBetAmount(t *testing.T) {
 	g := &Horse{}
 	assert.Equal(t, 0, g.GetMaxBetAmount())
 
-	// 2. 固定リミット (*Holdem) のときは 0
+	// 2. 固定リミット (*Holdem) のときは固定額
 	players := NewPlayersForTable(4)
 	hCfg := DefaultHoldemConfig()
 	hCfg.BettingLimit = BettingLimitFixed
 	holdem := NewHoldem(NewTrumpCards(0), players, hCfg)
 	gHoldem := &Horse{table: holdem}
-	assert.Equal(t, 0, gHoldem.GetMaxBetAmount())
+	assert.Equal(t, holdem.GetFixedBetAmount(), gHoldem.GetMaxBetAmount())
+	assert.Equal(t, holdem.IsAllInAllowed(), gHoldem.IsAllInAllowed())
+	assert.Equal(t, holdem.GetFixedBetAmount(), gHoldem.GetFixedBetAmount())
 
 	// 3. ノーリミット (*Holdem) のときは 0
 	hCfgNL := DefaultHoldemConfig()
@@ -550,14 +552,18 @@ func TestHorse_GetMaxBetAmount(t *testing.T) {
 	omaha.lastBet = 50
 	assert.Equal(t, 250, gOmaha.GetMaxBetAmount())
 
-	// 5. 固定リミット (*Omaha) のときは 0
+	// 5. 固定リミット (*Omaha) のときは固定額
 	oCfgFixed := DefaultOmahaConfig()
 	oCfgFixed.BettingLimit = BettingLimitFixed
 	omahaFixed := NewOmaha(NewTrumpCards(0), oPlayers, oCfgFixed)
 	omahaFixed.pot = 100
 	omahaFixed.lastBet = 20
 	gOmahaFixed := &Horse{table: omahaFixed}
-	assert.Equal(t, 0, gOmahaFixed.GetMaxBetAmount())
+	assert.Equal(t, omahaFixed.GetFixedBetAmount(), gOmahaFixed.GetMaxBetAmount())
+	assert.Equal(t, omahaFixed.GetFixedBetAmount(), gOmahaFixed.GetFixedBetAmount())
+	assert.Equal(t, omahaFixed.IsAllInAllowed(), gOmahaFixed.IsAllInAllowed())
+	assert.Zero(t, g.GetFixedBetAmount())
+	assert.True(t, g.IsAllInAllowed())
 }
 
 func TestHorse_GetForcedBets(t *testing.T) {

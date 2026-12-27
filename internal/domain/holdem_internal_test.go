@@ -440,6 +440,7 @@ func TestRunCpuActions_GameEnded(t *testing.T) {
 func TestRunCpuActions_FallbackOnError(t *testing.T) {
 	// CPUのアクションがexecuteActionでエラーになった場合、フォールバックでチェックまたはフォールドする
 	h := newInternalTestHoldem()
+	h.config.BettingLimit = BettingLimitFixed // レイズ上限があるリミット
 	for _, p := range h.players {
 		p.SetChips(1000)
 	}
@@ -478,6 +479,7 @@ func TestRunCpuActions_FallbackOnError(t *testing.T) {
 func TestRunCpuActions_FallbackCheckOnError(t *testing.T) {
 	// executeActionが失敗した場合、lastBet=0ならチェックにフォールバックし、エラーを記録する
 	h := newInternalTestHoldem()
+	h.config.BettingLimit = BettingLimitFixed // レイズ上限があるリミット
 	for _, p := range h.players {
 		p.SetChips(1000)
 	}
@@ -524,6 +526,7 @@ func TestRunCpuActions_FallbackCheckOnError(t *testing.T) {
 func TestRunCpuActions_FallbackFoldOnError(t *testing.T) {
 	// executeActionが失敗し、lastBet > 0の場合、フォールドにフォールバックし、エラーを記録する
 	h := newInternalTestHoldem()
+	h.config.BettingLimit = BettingLimitFixed // レイズ上限があるリミット
 	for _, p := range h.players {
 		p.SetChips(1000)
 	}

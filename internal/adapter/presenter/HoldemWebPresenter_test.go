@@ -400,6 +400,9 @@ func TestHoldemWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName out of range returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockHoldemGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
 		gameMock.On("GetPhase").Return(domain.HoldemPhaseShowdown)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -438,6 +441,9 @@ func TestHoldemWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName negative returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockHoldemGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
 		gameMock.On("GetPhase").Return(domain.HoldemPhaseEnd)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -687,7 +693,7 @@ func TestHoldemWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		return h, players
 	}
 
-	t.Run("default Fixed limit", func(t *testing.T) {
+	t.Run("default betting limit", func(t *testing.T) {
 		h, players := setup()
 		h.SetPhase(domain.HoldemPhasePreFlop)
 		players[0].AddCard(domain.NewCard(domain.CardDesignSpade, 10, false))
@@ -697,7 +703,7 @@ func TestHoldemWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		var out controller.HoldemWebOutput
 		err := json.Unmarshal([]byte(result), &out)
 		assert.NoError(t, err)
-		assert.Equal(t, 0, out.BettingLimit)
+		assert.Equal(t, int(domain.BettingLimitNoLimit), out.BettingLimit)
 		assert.Equal(t, 0, out.RaiseCount)
 		assert.Equal(t, 0, out.MaxBetAmount)
 	})
@@ -858,6 +864,9 @@ func TestHoldemWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}, Cards: []*domain.Card{domain.NewCard(domain.CardDesignDiamond, 10, true)}},
 		}
@@ -873,6 +882,9 @@ func TestHoldemWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetGameEndFlag").Return(true)
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 
@@ -884,6 +896,9 @@ func TestHoldemWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockHoldemGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetGameEndFlag").Return(false)
 
 		result := p.ActionLogOutput(mockGame)
@@ -976,4 +991,24 @@ func TestHoldemWebPresenter_Output_WithMetaAIProfile(t *testing.T) {
 	assert.NotNil(t, out.MetaAI)
 	assert.True(t, out.MetaAI.Enabled)
 	assert.NotNil(t, out.Profile)
+}
+
+func TestHoldemWebPresenter_BettingLimitFields(t *testing.T) {
+	cfg := domain.DefaultHoldemConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	players := []*domain.HoldemPlayer{domain.NewHoldemPlayer(true, domain.HoldemStyleTAG), domain.NewHoldemPlayer(false, domain.HoldemStyleTAG)}
+	game := domain.NewHoldem(domain.NewTrumpCards(0), players, cfg)
+	players[0].SetChips(1000)
+	game.SetCurrentTurn(0)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.HoldemWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, float64(game.GetMaxBetAmount()), out["maxBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.HoldemWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, float64(0), out["maxBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
 }

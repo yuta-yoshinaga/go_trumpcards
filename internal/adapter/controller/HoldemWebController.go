@@ -132,6 +132,8 @@ type HoldemWebOutput struct {
 	MinRaise         int                             `json:"minRaise"`
 	BettingLimit     int                             `json:"bettingLimit"`
 	RaiseCount       int                             `json:"raiseCount"`
+	FixedBetAmount   int                             `json:"fixedBetAmount"`
+	AllInAllowed     bool                            `json:"allInAllowed"`
 	MaxBetAmount     int                             `json:"maxBetAmount"`
 	RoundResults     []*HoldemWebOutputResult        `json:"roundResults"`
 	CpuActions       []*HoldemWebOutputCpuAction     `json:"cpuActions"`
@@ -166,7 +168,10 @@ type HoldemWebOutput struct {
 // ToConfig builds a HoldemConfig from the web input.
 // Returns an error if the blind configuration is invalid or tableSize is invalid.
 func (p HoldemWebInput) ToConfig() (domain.HoldemConfig, error) {
-	cfg := domain.DefaultHoldemConfig()
+	return p.toConfigFrom(domain.DefaultHoldemConfig())
+}
+
+func (p HoldemWebInput) toConfigFrom(cfg domain.HoldemConfig) (domain.HoldemConfig, error) {
 	if err := validateAndApplyBlinds(&cfg.SmallBlind, &cfg.BigBlind, p.SmallBlind, p.BigBlind, cfg.BigBlind); err != nil {
 		return domain.HoldemConfig{}, err
 	}
@@ -196,6 +201,7 @@ var NewHoldemWebController, NewHoldemWebControllerWithProvider = webControllerPa
 
 func newHoldemDefaultOutput(msg string) *HoldemWebOutput {
 	return &HoldemWebOutput{
+		AllInAllowed:   true,
 		Players:        make([]*HoldemWebOutputPlayer, 0),
 		CommunityCards: make([]*WebOutputCard, 0),
 		SidePots:       make([]*HoldemWebOutputSidePot, 0),

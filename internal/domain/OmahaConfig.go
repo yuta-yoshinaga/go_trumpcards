@@ -10,7 +10,9 @@ type OmahaPlayStyle = HoldemPlayStyle
 
 // DefaultOmahaConfig デフォルト設定
 func DefaultOmahaConfig() OmahaConfig {
-	return DefaultHoldemConfig()
+	cfg := DefaultHoldemConfig()
+	cfg.BettingLimit = BettingLimitPotLimit
+	return cfg
 }
 
 // NewOmahaPlayersForTable 指定されたテーブルサイズに応じたオマハプレイヤースライスを生成する

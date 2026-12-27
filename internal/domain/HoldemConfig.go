@@ -66,6 +66,7 @@ func DefaultHoldemConfig() HoldemConfig {
 		TournamentMode:   false,
 		BlindLevelHands:  10,
 		BlindMultiplier:  200,
+		BettingLimit:     BettingLimitNoLimit,
 		TableSize:        HoldemTableSize4,
 		RebuyEnabled:     false,
 		RebuyMaxCount:    3,

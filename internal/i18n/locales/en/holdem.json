@@ -41,6 +41,7 @@
   "potLine": "Pot: {{pot}}",
   "betComparison": "Current highest bet: {{current}} Your contribution: {{own}} Amount to call: {{call}}",
   "betComparisonCheck": "Current highest bet: {{current}} Your contribution: {{own}} No call needed (you can check)",
+  "fixedBet": "Bet and raise size: {{amount}} (fixed)",
   "minimumRaise": "Minimum raise: {{minraise}}",
   "limitLine": "Limit: {{name}}",
   "playerChips": " chips:{{chips}}",

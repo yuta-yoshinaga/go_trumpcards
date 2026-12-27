@@ -202,6 +202,8 @@ func TestHorseWebPresenter_HandNameOmitsEmptyAndIncludesValue(t *testing.T) {
 	for _, handName := range []string{"One Pair", ""} {
 		t.Run(handName, func(t *testing.T) {
 			m := new(interfaces.MockHorseGame)
+			m.On("GetFixedBetAmount").Return(0).Maybe()
+			m.On("IsAllInAllowed").Return(true).Maybe()
 			m.On("GetConfig").Return(domain.HorseConfig{Seats: 1, InitialChips: 1000, HandsPerDiscipline: 1})
 			m.On("GetSeatCount").Return(1)
 			m.On("GetSeatName", 0).Return("Player")
@@ -446,6 +448,10 @@ func TestHorseCuiPresenter_OutputShowsMinRaise(t *testing.T) {
 			defer i18n.SetLang("ja")
 
 			m := new(interfaces.MockHorseGame)
+
+			m.On("GetFixedBetAmount").Return(0).Maybe()
+
+			m.On("IsAllInAllowed").Return(true).Maybe()
 			m.On("GetVariant").Return(domain.HorseVariantHorse)
 			m.On("GetConfig").Return(domain.HorseConfig{Seats: 2, HandsPerDiscipline: 5, InitialChips: 1000})
 			m.On("GetDisciplineLetter").Return("H")
@@ -497,6 +503,8 @@ func TestHorseCuiPresenter_OutputShowsMaxBetAmount(t *testing.T) {
 
 			setupMock := func(maxBet int) *interfaces.MockHorseGame {
 				m := new(interfaces.MockHorseGame)
+				m.On("GetFixedBetAmount").Return(0).Maybe()
+				m.On("IsAllInAllowed").Return(true).Maybe()
 				m.On("GetVariant").Return(domain.HorseVariantEightGame)
 				m.On("GetConfig").Return(domain.HorseConfig{Seats: 2, HandsPerDiscipline: 5, InitialChips: 1000, Variant: domain.HorseVariantEightGame})
 				m.On("GetDisciplineLetter").Return("PLO")
@@ -566,6 +574,8 @@ func TestHorseCuiPresenter_OutputShowsMaxBetAmount(t *testing.T) {
 func TestHorseWebPresenter_OutputMaxBetAmount(t *testing.T) {
 	setupMock := func(maxBet int) *interfaces.MockHorseGame {
 		m := new(interfaces.MockHorseGame)
+		m.On("GetFixedBetAmount").Return(0).Maybe()
+		m.On("IsAllInAllowed").Return(true).Maybe()
 		m.On("GetConfig").Return(domain.HorseConfig{Seats: 2, HandsPerDiscipline: 5, InitialChips: 1000})
 		m.On("GetSeatCount").Return(2)
 		m.On("GetSeatName", 0).Return("Player 0")
@@ -616,4 +626,51 @@ func TestHorseWebPresenter_OutputMaxBetAmount(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(p.Output(m2, nil)), &out2))
 	assert.Equal(t, 0, out2.MaxBetAmount)
+}
+
+func TestHorsePresenter_FixedBetFields(t *testing.T) {
+	old := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(old) })
+	i18n.SetLang("ja")
+	g := newHorseForPresenter(t)
+	var out struct {
+		Fixed   int  `json:"fixedBetAmount"`
+		Max     int  `json:"maxBetAmount"`
+		Allowed bool `json:"allInAllowed"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(new(presenter.HorseWebPresenter).Output(g, nil)), &out))
+	assert.Positive(t, out.Fixed)
+	assert.Equal(t, g.GetFixedBetAmount(), out.Fixed)
+	assert.Equal(t, out.Fixed, out.Max)
+	assert.Equal(t, g.IsAllInAllowed(), out.Allowed)
+	assert.False(t, out.Allowed)
+	rendered := new(presenter.HorseCuiPresenter).Output(g, nil)
+	assert.Contains(t, rendered, "固定額: "+strconv.Itoa(out.Fixed))
+	assert.NotContains(t, rendered, "最小レイズ:")
+	assert.NotContains(t, rendered, "上限:")
+}
+
+func TestHorsePresenter_NoLimitRealTable(t *testing.T) {
+	cfg := domain.DefaultEightGameConfig()
+	cfg.InitialChips = 5000
+	cfg.HandsPerDiscipline = 1
+	g := domain.NewHorse(cfg)
+	g.Reset()
+	for g.GetDiscipline() != domain.HorseNLHoldem {
+		require.False(t, g.GetGameEndFlag())
+		for g.GetPhase() == domain.HorsePhaseHand {
+			require.True(t, g.IsHumanTurn())
+			require.NoError(t, g.PlayerAction(domain.HoldemActionFold, 0, 0))
+		}
+		require.NoError(t, g.NextHand())
+	}
+	var out struct {
+		Fixed   int  `json:"fixedBetAmount"`
+		Max     int  `json:"maxBetAmount"`
+		Allowed bool `json:"allInAllowed"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(new(presenter.HorseWebPresenter).Output(g, nil)), &out))
+	assert.Zero(t, out.Fixed)
+	assert.Zero(t, out.Max)
+	assert.True(t, out.Allowed)
 }

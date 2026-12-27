@@ -95,15 +95,17 @@ type HorseWebOutput struct {
 	ToCall int `json:"toCall"`
 	// MinRaise はいまの種目が受け付ける最小のレイズ幅。
 	MinRaise int `json:"minRaise"`
-	// MaxBetAmount はいまの種目が受け付ける最大ベット額 (0 は上限なしまたは固定リミット)。
-	MaxBetAmount int  `json:"maxBetAmount"`
-	SmallBlind   int  `json:"smallBlind"`
-	BigBlind     int  `json:"bigBlind"`
-	Ante         int  `json:"ante"`
-	BringIn      int  `json:"bringIn"`
-	TablePhase   int  `json:"tablePhase"`
-	GameEndFlag  bool `json:"gameEndFlag"`
-	WinnerSeat   int  `json:"winnerSeat"`
+	// MaxBetAmount は固定額またはポット上限 (0 は上限なし)。
+	MaxBetAmount   int  `json:"maxBetAmount"`
+	FixedBetAmount int  `json:"fixedBetAmount"`
+	AllInAllowed   bool `json:"allInAllowed"`
+	SmallBlind     int  `json:"smallBlind"`
+	BigBlind       int  `json:"bigBlind"`
+	Ante           int  `json:"ante"`
+	BringIn        int  `json:"bringIn"`
+	TablePhase     int  `json:"tablePhase"`
+	GameEndFlag    bool `json:"gameEndFlag"`
+	WinnerSeat     int  `json:"winnerSeat"`
 	// Variant は回しているローテーション (0=H.O.R.S.E. / 1=Eight-Game Mix)。
 	//
 	// **画面がルート名から推測してはいけない。** 2 つのゲームが 1 つのページを
@@ -152,6 +154,7 @@ var NewHorseWebController, NewHorseWebControllerWithProvider = webControllerPair
 
 func newHorseDefaultOutput(msg string) *HorseWebOutput {
 	return &HorseWebOutput{
+		AllInAllowed:   true,
 		Seats:          make([]*HorseWebOutputSeat, 0),
 		CommunityCards: make([]*WebOutputCard, 0),
 		WinnerSeat:     -1,

@@ -400,6 +400,9 @@ func TestOmahaWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName out of range returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockOmahaGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
 		gameMock.On("GetPhase").Return(domain.OmahaPhaseShowdown)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -440,6 +443,9 @@ func TestOmahaWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName negative returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockOmahaGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
 		gameMock.On("GetPhase").Return(domain.OmahaPhaseEnd)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -777,7 +783,7 @@ func TestOmahaWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		return h, players
 	}
 
-	t.Run("default Fixed limit", func(t *testing.T) {
+	t.Run("default betting limit", func(t *testing.T) {
 		h, players := setup()
 		h.SetPhase(domain.OmahaPhasePreFlop)
 		players[0].AddCard(domain.NewCard(domain.CardDesignSpade, 10, false))
@@ -787,7 +793,7 @@ func TestOmahaWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		var out controller.HoldemWebOutput
 		err := json.Unmarshal([]byte(result), &out)
 		assert.NoError(t, err)
-		assert.Equal(t, 0, out.BettingLimit)
+		assert.Equal(t, int(domain.BettingLimitPotLimit), out.BettingLimit)
 		assert.Equal(t, 0, out.RaiseCount)
 		assert.Equal(t, 0, out.MaxBetAmount)
 	})
@@ -948,6 +954,9 @@ func TestOmahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}, Cards: []*domain.Card{domain.NewCard(domain.CardDesignDiamond, 10, true)}},
 		}
@@ -962,6 +971,9 @@ func TestOmahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 
 		result := p.ActionLogOutput(mockGame)
@@ -972,6 +984,9 @@ func TestOmahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetActionLog").Return([]*domain.ActionLogEntry{{TurnNumber: 1, PlayerIdx: 0, ActionType: "call", DetailCode: "omaha.log.call"}})
 
 		result := p.ActionLogOutput(mockGame)
@@ -1230,4 +1245,24 @@ func TestOmahaWebPresenter_HiLo_RoundResultsFields(t *testing.T) {
 		assert.True(t, r.LowQualifies)
 		assert.Len(t, r.LowBestHand, 5)
 	}
+}
+
+func TestOmahaWebPresenter_BettingLimitFields(t *testing.T) {
+	game, players := makeOmahaForPresenter()
+	cfg := game.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	game.SetConfig(cfg)
+	game.SetCurrentTurn(0)
+	players[0].SetChips(1000)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.OmahaWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["maxBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.OmahaWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, float64(0), out["maxBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
 }

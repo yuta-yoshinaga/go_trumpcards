@@ -31,6 +31,7 @@
   "discipline.studHiLo": "スタッド ハイロー",
   "discipline.unknown": "-",
   "promptPlay": "ポット: {{pot}}  コール: {{toCall}}  最小レイズ: {{minRaise}}",
+  "promptPlayFixed": "ポット: {{pot}}  コール: {{toCall}}  固定額: {{amount}}",
   "promptPlayMax": "ポット: {{pot}}  コール: {{toCall}}  最小レイズ: {{minRaise}}  上限: {{max}}",
   "promptPlayHelp": "f=フォールド x=チェック c=コール b <n>=ベット raise <n>=レイズ allin=オールイン",
   "promptHandEnd": "ハンドが決着しました。",

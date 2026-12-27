@@ -218,12 +218,12 @@ func (g *Horse) buildTable() (horseTable, horseEndPhase, func()) {
 	case HorseHoldem:
 		players := NewPlayersForTable(n)
 		g.dealChipsTo(func(i, chips int) { players[i].SetChips(chips) })
-		t := NewHoldem(NewTrumpCards(0), players, horseTableConfig(DefaultHoldemConfig(), n))
+		t := NewHoldem(NewTrumpCards(0), players, horseLimitConfig(horseTableConfig(DefaultHoldemConfig(), n), BettingLimitFixed))
 		return t, horseEndPhase{end: HoldemPhaseEnd, rebuy: HoldemPhaseRebuy}, func() { g.collectChipsFrom(func(i int) int { return t.GetPlayer(i).GetChips() }) }
 	case HorseOmahaHiLo:
 		players := NewOmahaPlayersForTable(n)
 		g.dealChipsTo(func(i, chips int) { players[i].SetChips(chips) })
-		t := NewOmahaHiLo(NewTrumpCards(0), players, horseTableConfig(DefaultOmahaConfig(), n))
+		t := NewOmahaHiLo(NewTrumpCards(0), players, horseLimitConfig(horseTableConfig(DefaultOmahaConfig(), n), BettingLimitFixed))
 		return t, horseEndPhase{end: HoldemPhaseEnd, rebuy: HoldemPhaseRebuy}, func() { g.collectChipsFrom(func(i int) int { return t.GetPlayer(i).GetChips() }) }
 	case HorseRazz:
 		players := NewSevenCardStudPlayersForTable(n)
@@ -909,18 +909,28 @@ func (g *Horse) GetMinRaise() int {
 	}
 }
 
-// GetMaxBetAmount はいまの種目が受け付ける最大ベット額を返す (ポットリミット上限、0 は上限なしまたは固定リミット)。
+// GetMaxBetAmount returns the current table's maximum bet, or zero if unsupported.
 func (g *Horse) GetMaxBetAmount() int {
-	switch t := g.table.(type) {
-	case *Holdem:
-		_, maxBet := CalculateBettingLimits(t.GetConfig().BettingLimit, t.GetPot(), t.GetLastBet())
-		return maxBet
-	case *Omaha:
-		_, maxBet := CalculateBettingLimits(t.GetConfig().BettingLimit, t.GetPot(), t.GetLastBet())
-		return maxBet
-	default:
-		return 0
+	if t, ok := g.table.(interface{ GetMaxBetAmount() int }); ok {
+		return t.GetMaxBetAmount()
 	}
+	return 0
+}
+
+// GetFixedBetAmount returns the current table's fixed bet, or zero if unsupported.
+func (g *Horse) GetFixedBetAmount() int {
+	if t, ok := g.table.(interface{ GetFixedBetAmount() int }); ok {
+		return t.GetFixedBetAmount()
+	}
+	return 0
+}
+
+// IsAllInAllowed reports whether the current table permits the current player to go all-in.
+func (g *Horse) IsAllInAllowed() bool {
+	if t, ok := g.table.(interface{ IsAllInAllowed() bool }); ok {
+		return t.IsAllInAllowed()
+	}
+	return true
 }
 
 // GetForcedBets returns the forced wagers configured on the current table.

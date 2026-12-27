@@ -12,6 +12,13 @@ type OmahaGame interface {
 	// PlayerAction プレイヤーのベッティングアクションを実行する
 	// humanPlayMs: 迷い時間(ms, 0=計測なし)
 	PlayerAction(action, amount, humanPlayMs int) error
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
+	// GetMaxBetAmount returns the current maximum, or zero for no limit.
+	GetMaxBetAmount() int
+
 	// GetPhase 現在のフェーズを取得する
 	GetPhase() int
 	// GetPlayers プレイヤー一覧を取得する

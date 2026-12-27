@@ -379,6 +379,7 @@ func TestHoldem_PlayerAction_Raise_ExactChips(t *testing.T) {
 
 func TestHoldem_PlayerAction_Raise_MaxRaisesReached(t *testing.T) {
 	h := setupHoldemForHumanAction(HoldemPhaseFlop)
+	h.config.BettingLimit = BettingLimitFixed
 	h.SetLastBet(20)
 	h.SetMinRaise(10)
 	h.setRaiseCount(4) // holdemDefaultMaxRaises = 4

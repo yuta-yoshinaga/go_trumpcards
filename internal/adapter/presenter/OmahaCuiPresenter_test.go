@@ -561,11 +561,11 @@ func TestOmahaCuiPresenter_Output_BettingLimitDisplay(t *testing.T) {
 	defer color.SetNoColor(origNoColor)
 	p := new(presenter.OmahaCuiPresenter)
 
-	t.Run("displays Fixed limit", func(t *testing.T) {
+	t.Run("displays default limit", func(t *testing.T) {
 		h, _ := makeOmahaForPresenter()
 		h.SetPhase(domain.OmahaPhasePreFlop)
 		result := p.Output(h, nil)
-		assert.Contains(t, result, "Fixed")
+		assert.Contains(t, result, "Pot Limit")
 	})
 }
 
@@ -775,6 +775,9 @@ func TestOmahaCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}},
 		}
@@ -792,6 +795,9 @@ func TestOmahaCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 		// 棋譜の座席名は同じ画面の他の行と同じ解決を通る (#5977)。
 		mockGame.On("GetPlayer", mock.Anything).Return(domain.NewOmahaPlayer(true, domain.HoldemPlayStyle(0))).Maybe()
@@ -804,6 +810,9 @@ func TestOmahaCuiPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockOmahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
 		mockGame.On("GetActionLog").Return([]*domain.ActionLogEntry{{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}}})
 		mockGame.On("GetPlayer", mock.Anything).Return(domain.NewOmahaPlayer(true, domain.HoldemPlayStyle(0))).Maybe()
 
@@ -1311,4 +1320,22 @@ func TestOmahaCuiPresenter_Titles(t *testing.T) {
 		assert.Contains(t, result, "Courchevel")
 		assert.Contains(t, result, "Hi-Lo")
 	})
+}
+
+func TestOmahaCuiPresenter_FixedBetSize(t *testing.T) {
+	old := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(old) })
+	i18n.SetLang("ja")
+	game, _ := makeOmahaForPresenter()
+	cfg := game.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	game.SetConfig(cfg)
+	game.SetPhase(domain.HoldemPhasePreFlop)
+	game.SetCurrentTurn(0)
+	out := new(presenter.OmahaCuiPresenter).Output(game, nil)
+	assert.Contains(t, out, "ベット・レイズの額: 10（固定）")
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	out = new(presenter.OmahaCuiPresenter).Output(game, nil)
+	assert.NotContains(t, out, "ベット・レイズの額:")
 }

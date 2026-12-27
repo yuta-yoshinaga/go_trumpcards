@@ -34,6 +34,8 @@ func TestPineappleWebPresenter_Output(t *testing.T) {
 		var out controller.PineappleWebOutput
 		err := json.Unmarshal([]byte(result), &out)
 		assert.NoError(t, err)
+		assert.Zero(t, out.FixedBetAmount)
+		assert.True(t, out.AllInAllowed)
 		assert.Equal(t, domain.PineapplePhasePreFlop, out.Phase)
 		assert.False(t, out.GameEndFlag)
 		assert.Equal(t, "", out.Message)

@@ -460,11 +460,11 @@ func TestShortDeckCuiPresenter_Output_BettingLimitDisplay(t *testing.T) {
 	defer color.SetNoColor(origNoColor)
 	p := new(presenter.ShortDeckCuiPresenter)
 
-	t.Run("displays Fixed limit", func(t *testing.T) {
+	t.Run("displays default limit", func(t *testing.T) {
 		h, _ := makeShortDeckForPresenter()
 		h.SetPhase(domain.ShortDeckPhasePreFlop)
 		result := p.Output(h, nil)
-		assert.Contains(t, result, "Fixed")
+		assert.Contains(t, result, "No Limit")
 	})
 }
 

@@ -43318,11 +43318,15 @@ components:
           type: integer
           description: Number of raises in the current betting round.
           minimum: 0
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet and raise size, or 0 for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount:
           type: integer
-          description: |
-            Maximum allowed bet/raise amount for Pot Limit mode.
-            0 means no limit (Fixed or No Limit mode).
+          description: Fixed bet size for Fixed, pot limit for Pot, or 0 for no limit.
           minimum: 0
         roundResults:
           type: array
@@ -53155,6 +53159,12 @@ components:
           type: integer
           description: Number of raises in the current betting round.
           minimum: 0
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet and raise size, or 0 for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount:
           type: integer
           description: |
@@ -61418,9 +61428,15 @@ components:
         minRaise:
           type: integer
           description: Smallest raise the running discipline accepts.
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet and raise size, or 0 for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount:
           type: integer
-          description: Maximum allowed bet/raise amount for Pot Limit mode. 0 means no limit (Fixed or No Limit mode).
+          description: Fixed bet size for Fixed, pot limit for Pot, or 0 for no limit.
         smallBlind:
           type: integer
           description: Current small blind, or zero when the discipline does not use blinds.
