@@ -58,6 +58,15 @@ func (s *FiveCardStud) handleCpuActionError(playerIdx, action int, err error) {
 
 // cpuDecide CPUプレイヤーの意思決定
 func (s *FiveCardStud) cpuDecide(idx int) (int, int) {
+	action, amount := s.cpuDecideRaw(idx)
+	if s.config.BettingLimit != BettingLimitFixed {
+		return action, amount
+	}
+	p := s.players[idx]
+	return correctFixedCPU(action, amount, p.GetChips(), s.lastBet, p.GetCurrentBet(), s.GetFixedBetAmount(), s.raiseCount)
+}
+
+func (s *FiveCardStud) cpuDecideRaw(idx int) (int, int) {
 	p := s.players[idx]
 	style := p.GetPlayStyle()
 	callAmount := s.lastBet - p.GetCurrentBet()

@@ -12,6 +12,14 @@ func fixedBetSize(bigBlind int, lateStreet bool) int {
 	return bigBlind
 }
 
+// fixedStudRaise returns the completion increment when a bring-in is below the fixed bet.
+func fixedStudRaise(size, lastBet int) int {
+	if lastBet > 0 && lastBet < size {
+		return size - lastBet
+	}
+	return size
+}
+
 // fixedAllInAllowed は、残りチップがコール額か固定額のレイズを超えないときだけ true を返す。
 func fixedAllInAllowed(chips, callAmount, size, raiseCount int) bool {
 	callAmount = max(0, callAmount)

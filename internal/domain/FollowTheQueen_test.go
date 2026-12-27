@@ -95,6 +95,7 @@ func TestFollowTheQueen_PlayerAction_Check(t *testing.T) {
 
 func TestFollowTheQueen_PlayerAction_Raise(t *testing.T) {
 	s := setupFollowTheQueenForHumanAction(FollowTheQueenPhaseThirdStreet)
+	s.config.BettingLimit = BettingLimitNoLimit
 	err := s.PlayerAction(FollowTheQueenActionRaise, 10, 0)
 	require.NoError(t, err)
 }
