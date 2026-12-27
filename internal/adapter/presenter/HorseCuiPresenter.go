@@ -93,7 +93,11 @@ func (p *HorseCuiPresenter) Output(g interfaces.HorseGame, lastErr error) string
 					"toCall", strconv.Itoa(g.GetToCall()),
 					"minRaise", strconv.Itoa(g.GetMinRaise())) + "\n")
 			}
-			b.WriteString(i18n.T("horse.promptPlayHelp") + "\n")
+			b.WriteString(i18n.T("horse.promptPlayHelp"))
+			if g.IsAllInAllowed() {
+				b.WriteString(i18n.T("horse.promptPlayAllIn"))
+			}
+			b.WriteString("\n")
 		}
 	})
 }

@@ -78,6 +78,10 @@ export interface FollowTheQueenResponse extends BaseGameResponse {
   minRaise: number;
   bettingLimit: number;
   raiseCount: number;
+  /** Fixed bet amount, or zero outside Fixed Limit. */
+  fixedBetAmount?: number;
+  /** Whether the current player may go all-in. */
+  allInAllowed?: boolean;
   maxBetAmount: number;
   roundResults: FollowTheQueenResult[];
   cpuActions: FollowTheQueenCpuAction[];

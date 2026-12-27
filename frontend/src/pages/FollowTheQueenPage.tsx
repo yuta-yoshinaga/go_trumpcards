@@ -38,6 +38,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { Card, FollowTheQueenResponse } from '../types/card';
 import { FollowTheQueenPhase, FollowTheQueenRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig, CliParseResult } from '../utils/cli/types';
@@ -151,7 +152,12 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         ] as const;
         type Cmd = (typeof validCmds)[number];
         if (validCmds.includes(cmd as Cmd)) {
-          return { args: [cmd as Cmd, amount] };
+          return {
+            args: [
+              cmd as Cmd,
+              amount ?? (cmd === 'bet' || cmd === 'raise' ? bettingOptions(state).fixedAmount : undefined),
+            ],
+          };
         }
         return { error: `Unknown command: ${cmd}` };
       },
@@ -187,7 +193,7 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
       localCommand: hintLocalCommand(hint),
       resetArgs,
     }),
-    [phaseNames, gameKey, hint, resetArgs],
+    [phaseNames, gameKey, hint, resetArgs, state],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -294,8 +300,8 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+            : execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -305,9 +311,14 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        enabled: !bettingOptions(state).allInDisabled,
+        label: 'allin',
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, betAmount, getElapsed, state],
   );
 
   useActionKeyboardNav({
@@ -608,6 +619,7 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
                       {tc('label.pot')} <strong>{state.pot}</strong>
                     </p>
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="followTheQueenBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -620,8 +632,12 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
                       }
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() =>
+                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

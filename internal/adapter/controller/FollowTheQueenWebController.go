@@ -115,6 +115,8 @@ type FollowTheQueenWebOutput struct {
 	BettingLimit     int                                 `json:"bettingLimit"`
 	RaiseCount       int                                 `json:"raiseCount"`
 	MaxBetAmount     int                                 `json:"maxBetAmount"`
+	FixedBetAmount   int                                 `json:"fixedBetAmount"`
+	AllInAllowed     bool                                `json:"allInAllowed"`
 	RoundResults     []*FollowTheQueenWebOutputResult    `json:"roundResults"`
 	CpuActions       []*FollowTheQueenWebOutputCpuAction `json:"cpuActions"`
 	HandCount        int                                 `json:"handCount"`

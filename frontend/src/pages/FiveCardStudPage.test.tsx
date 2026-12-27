@@ -772,3 +772,56 @@ describe('FiveCardStudPage keyboard shortcuts', () => {
     expect(screen.queryByTestId('soko-hand-ranking')).not.toBeInTheDocument();
   });
 });
+
+describe('FiveCardStud fixed betting', () => {
+  it.each([
+    ['bet', 'ベット', secondStreetState, false],
+    ['raise', 'レイズ', secondStreetWithBetState, false],
+    ['bet', 'ベット', secondStreetState, true],
+    ['raise', 'レイズ', secondStreetWithBetState, true],
+  ] as const)('sends fixed %s by button or key', async (action, label, state, keyboard) => {
+    mockExec.mockResolvedValue({ ...state, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<FiveCardStudPage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, expect.any(Number)));
+  });
+});
+
+describe('FiveCardStud betting amounts', () => {
+  it('sends the entered amount in No Limit', async () => {
+    mockExec.mockResolvedValue({
+      ...secondStreetWithBetState,
+      fixedBetAmount: 0,
+      allInAllowed: true,
+      bettingLimit: 2,
+      maxBetAmount: 0,
+    });
+    renderWithProviders(<FiveCardStudPage />);
+    fireEvent.change(await screen.findByLabelText('ベット額:'), { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 70, undefined, expect.any(Number)));
+  });
+
+  it('uses the fixed amount for a CLI raise without an amount', async () => {
+    localStorage.removeItem('cli-mode-fivecardstud');
+    try {
+      mockExec.mockResolvedValue({ ...secondStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<FiveCardStudPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'raise' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 40));
+    } finally {
+      localStorage.removeItem('cli-mode-fivecardstud');
+    }
+  });
+});

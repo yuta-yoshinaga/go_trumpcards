@@ -540,3 +540,23 @@ func TestFollowTheQueenWebPresenter_Output_PotAwards(t *testing.T) {
 	require.Len(t, out.SidePots, 1)
 	assert.Equal(t, []*controller.FollowTheQueenWebOutputPotAward{{PlayerIdx: 1, Amount: 25}}, out.SidePots[0].Winners)
 }
+
+func TestFollowTheQueenWebPresenter_BettingLimitFields(t *testing.T) {
+	game, players := makeFollowTheQueenForPresenter()
+	players[0].SetChips(1000)
+	cfg := game.GetConfig()
+	cfg.BettingLimit = domain.BettingLimitFixed
+	game.SetConfig(cfg)
+	var out map[string]interface{}
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.FollowTheQueenWebPresenter).Output(game, nil)), &out))
+	assert.Greater(t, game.GetFixedBetAmount(), 0)
+	assert.Equal(t, float64(game.GetFixedBetAmount()), out["fixedBetAmount"])
+	assert.Equal(t, float64(game.GetMaxBetAmount()), out["maxBetAmount"])
+	assert.Equal(t, false, out["allInAllowed"])
+	cfg.BettingLimit = domain.BettingLimitNoLimit
+	game.SetConfig(cfg)
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.FollowTheQueenWebPresenter).Output(game, nil)), &out))
+	assert.Equal(t, float64(0), out["fixedBetAmount"])
+	assert.Equal(t, float64(0), out["maxBetAmount"])
+	assert.Equal(t, true, out["allInAllowed"])
+}

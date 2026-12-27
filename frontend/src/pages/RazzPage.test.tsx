@@ -4,6 +4,7 @@ import { razzApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
 import { useCliMode } from '../hooks/useCliMode';
 import i18n from '../i18n';
+import { flushPendingDispatch } from '../test/flushPendingDispatch';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { SevenCardStudResponse } from '../types/card';
 import { RazzPage } from './RazzPage';
@@ -1228,5 +1229,58 @@ describe('RazzPage', () => {
       await waitFor(() => expect(screen.getByText(/CPU 1/)).toBeInTheDocument());
       expect(screen.queryByText(/VPIP:/)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('Razz fixed betting', () => {
+  it.each([
+    ['bet', 'ベット', thirdStreetState, false],
+    ['raise', 'レイズ', thirdStreetWithBetState, false],
+    ['bet', 'ベット', thirdStreetState, true],
+    ['raise', 'レイズ', thirdStreetWithBetState, true],
+  ] as const)('sends fixed %s by button or key', async (action, label, state, keyboard) => {
+    mockExec.mockResolvedValue({ ...state, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<RazzPage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, expect.any(Number)));
+  });
+});
+
+describe('Razz betting amounts', () => {
+  it('sends the entered amount in No Limit', async () => {
+    mockExec.mockResolvedValue({
+      ...thirdStreetWithBetState,
+      fixedBetAmount: 0,
+      allInAllowed: true,
+      bettingLimit: 2,
+      maxBetAmount: 0,
+    });
+    renderWithProviders(<RazzPage />);
+    fireEvent.change(await screen.findByLabelText('ベット額:'), { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 70, undefined, expect.any(Number)));
+  });
+
+  it('uses the fixed amount for a CLI raise without an amount', async () => {
+    const originalCli = mockUseCliMode('razz');
+    mockUseCliMode.mockReturnValue({ ...originalCli, cliEnabled: true });
+    try {
+      mockExec.mockResolvedValue({ ...thirdStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<RazzPage />);
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'raise' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 40));
+    } finally {
+      mockUseCliMode.mockReturnValue(originalCli);
+    }
   });
 });

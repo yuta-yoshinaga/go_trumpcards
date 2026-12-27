@@ -38,6 +38,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { SevenCardStudResponse } from '../types/card';
 import { SevenCardStudPhase, SevenCardStudRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig, CliParseResult } from '../utils/cli/types';
 import { findPlayerName } from '../utils/playerUtils';
@@ -136,7 +137,12 @@ function RazzPageContent() {
         ] as const;
         type Cmd = (typeof validCmds)[number];
         if (validCmds.includes(cmd as Cmd)) {
-          return { args: [cmd as Cmd, amount] };
+          return {
+            args: [
+              cmd as Cmd,
+              amount ?? (cmd === 'bet' || cmd === 'raise' ? bettingOptions(state).fixedAmount : undefined),
+            ],
+          };
         }
         return { error: `Unknown command: ${cmd}` };
       },
@@ -172,7 +178,7 @@ function RazzPageContent() {
       localCommand: hintLocalCommand(hint),
       resetArgs,
     }),
-    [phaseNames, hint, resetArgs],
+    [phaseNames, hint, resetArgs, state],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
@@ -262,8 +268,8 @@ function RazzPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+            : execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -273,9 +279,14 @@ function RazzPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        enabled: !bettingOptions(state).allInDisabled,
+        label: 'allin',
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, betAmount, getElapsed, state],
   );
 
   useActionKeyboardNav({
@@ -583,6 +594,7 @@ function RazzPageContent() {
                       </p>
                     )}
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="razzBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -592,8 +604,12 @@ function RazzPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() =>
+                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

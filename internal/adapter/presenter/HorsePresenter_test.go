@@ -674,3 +674,20 @@ func TestHorsePresenter_NoLimitRealTable(t *testing.T) {
 	assert.Zero(t, out.Max)
 	assert.True(t, out.Allowed)
 }
+
+type horseAllInOverride struct {
+	interfaces.HorseGame
+	allowed bool
+}
+
+func (g horseAllInOverride) IsAllInAllowed() bool { return g.allowed }
+
+func TestHorseCuiPresenter_AllInPrompt(t *testing.T) {
+	old := i18n.Lang()
+	t.Cleanup(func() { i18n.SetLang(old) })
+	i18n.SetLang("ja")
+	game := newHorseForPresenter(t)
+	p := new(presenter.HorseCuiPresenter)
+	assert.NotContains(t, p.Output(horseAllInOverride{game, false}, nil), "allin=オールイン")
+	assert.Contains(t, p.Output(horseAllInOverride{game, true}, nil), "allin=オールイン")
+}
