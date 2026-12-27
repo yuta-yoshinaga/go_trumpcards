@@ -124,6 +124,7 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
   // widens the response to `{}` and every field read below fails to compile.
   const api: typeof fiveCardStudApi = gameKey === 'soko' ? sokoApi : fiveCardStudApi;
   const { state, loading, error, exec: execApi, retry } = useGameApi(api.exec);
+  const options = bettingOptions(state);
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
@@ -148,7 +149,7 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
           (parsed.args[0] === 'bet' || parsed.args[0] === 'raise') &&
           parsed.args[1] === undefined
         ) {
-          parsed.args[1] = bettingOptions(state).fixedAmount;
+          parsed.args[1] = options.fixedAmount;
         }
         return parsed;
       },
@@ -157,11 +158,12 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
       localCommand: hintLocalCommand(frontendHint),
       resetArgs,
     }),
-    [gameKey, phaseNames, frontendHint, resetArgs, state],
+    [gameKey, phaseNames, frontendHint, resetArgs, options.fixedAmount],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
+  const wager = options.fixedAmount ?? betAmount;
   const turnStartRef = useRef(0);
 
   useMountReset(execApi);
@@ -252,8 +254,8 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-            : execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -266,11 +268,11 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
       {
         key: 'a',
         action: () => execApi('allin', undefined, undefined, getElapsed()),
-        enabled: !bettingOptions(state).allInDisabled,
+        enabled: !options.allInDisabled,
         label: 'allin',
       },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed, state],
+    [execApi, hasOutstandingBet, wager, getElapsed, options.allInDisabled],
   );
 
   useActionKeyboardNav({
@@ -614,7 +616,7 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
                     </p>
 
                     <BettingControls
-                      {...bettingOptions(state)}
+                      {...options}
                       inputId="fiveCardStudBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -624,12 +626,8 @@ export function FiveCardStudPageContent({ gameKey }: { gameKey: FcsPageGameKey }
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() =>
-                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-                      }
-                      onBet={() =>
-                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-                      }
+                      onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                      onBet={() => execApi('bet', wager, undefined, getElapsed())}
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

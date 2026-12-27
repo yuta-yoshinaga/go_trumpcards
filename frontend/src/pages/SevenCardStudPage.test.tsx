@@ -1365,4 +1365,20 @@ describe('SevenCardStud betting amounts', () => {
       localStorage.removeItem('cli-mode-sevencardstud');
     }
   });
+
+  it('does not send a fixed amount for a CLI check without an amount', async () => {
+    localStorage.removeItem('cli-mode-sevencardstud');
+    try {
+      mockExec.mockResolvedValue({ ...thirdStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<SevenCardStudPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'check' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('check', undefined));
+    } finally {
+      localStorage.removeItem('cli-mode-sevencardstud');
+    }
+  });
 });

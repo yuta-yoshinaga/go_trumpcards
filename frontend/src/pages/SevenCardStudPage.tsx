@@ -120,6 +120,7 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
   const api =
     gameKey === 'sevencardstudhilo' ? sevenCardStudHiLoApi : gameKey === 'chicago' ? chicagoApi : sevenCardStudApi;
   const { state, loading, error, exec: execApi, retry } = useGameApi(api.exec);
+  const options = bettingOptions(state);
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
@@ -163,10 +164,7 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
         type Cmd = (typeof validCmds)[number];
         if (validCmds.includes(cmd as Cmd)) {
           return {
-            args: [
-              cmd as Cmd,
-              amount ?? (cmd === 'bet' || cmd === 'raise' ? bettingOptions(state).fixedAmount : undefined),
-            ],
+            args: [cmd as Cmd, amount ?? (cmd === 'bet' || cmd === 'raise' ? options.fixedAmount : undefined)],
           };
         }
         return { error: `Unknown command: ${cmd}` };
@@ -203,11 +201,12 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
       localCommand: hintLocalCommand(hint),
       resetArgs,
     }),
-    [phaseNames, gameKey, hint, resetArgs, state],
+    [phaseNames, gameKey, hint, resetArgs, options.fixedAmount],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
+  const wager = options.fixedAmount ?? betAmount;
 
   const turnStartRef = useRef(0);
   const muckButtonRef = useRef<HTMLButtonElement>(null);
@@ -307,8 +306,8 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-            : execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         enabled: canAct,
         label: 'raiseOrBet',
       },
@@ -327,13 +326,13 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
       {
         key: 'a',
         action: () => execApi('allin', undefined, undefined, getElapsed()),
-        enabled: canAct && !bettingOptions(state).allInDisabled,
+        enabled: canAct && !options.allInDisabled,
         label: 'allin',
       },
       { key: 'm', action: () => execApi('muck'), enabled: isMuckPhase, label: 'muck' },
       { key: 's', action: () => execApi('show'), enabled: isMuckPhase, label: 'show' },
     ],
-    [execApi, canAct, hasOutstandingBet, betAmount, getElapsed, isMuckPhase, state],
+    [execApi, canAct, hasOutstandingBet, wager, getElapsed, isMuckPhase, options.allInDisabled],
   );
 
   useActionKeyboardNav({
@@ -690,7 +689,7 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
                 {canAct && state && humanPlayer && (
                   <div data-tutorial="scs-action-buttons">
                     <BettingControls
-                      {...bettingOptions(state)}
+                      {...options}
                       inputId="sevenCardStudBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -702,12 +701,8 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
                       callPotOddsLabel={callPotOddsLabel}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() =>
-                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-                      }
-                      onBet={() =>
-                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
-                      }
+                      onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                      onBet={() => execApi('bet', wager, undefined, getElapsed())}
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

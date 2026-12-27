@@ -1269,4 +1269,20 @@ describe('FollowTheQueen betting amounts', () => {
       localStorage.removeItem('cli-mode-followthequeen');
     }
   });
+
+  it('does not send a fixed amount for a CLI check without an amount', async () => {
+    localStorage.removeItem('cli-mode-followthequeen');
+    try {
+      mockExec.mockResolvedValue({ ...thirdStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<FollowTheQueenPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'check' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('check', undefined));
+    } finally {
+      localStorage.removeItem('cli-mode-followthequeen');
+    }
+  });
 });
