@@ -257,3 +257,21 @@ func (_m *MockFiveCardStudGame) GetBringInPlayerIdx() int {
 	ret := _m.Called()
 	return ret.Int(0)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockFiveCardStudGame) GetFixedBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockFiveCardStudGame) GetMaxBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// IsAllInAllowed モック
+func (_m *MockFiveCardStudGame) IsAllInAllowed() bool {
+	ret := _m.Called()
+	return ret.Bool(0)
+}

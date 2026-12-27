@@ -273,3 +273,21 @@ func (_m *MockSevenCardStudGame) GetIsHiLo() bool {
 	ret := _m.Called()
 	return ret.Bool(0)
 }
+
+// GetFixedBetAmount モック
+func (_m *MockSevenCardStudGame) GetFixedBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockSevenCardStudGame) GetMaxBetAmount() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
+// IsAllInAllowed モック
+func (_m *MockSevenCardStudGame) IsAllInAllowed() bool {
+	ret := _m.Called()
+	return ret.Bool(0)
+}

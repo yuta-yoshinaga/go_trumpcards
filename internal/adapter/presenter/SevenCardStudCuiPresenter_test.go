@@ -1134,3 +1134,12 @@ func TestSevenCardStudCuiPresenter_Output_ChicagoSplit(t *testing.T) {
 		assert.NotContains(t, out, strings.SplitN(i18n.T("chicago.spadeCard"), "{{", 2)[0])
 	})
 }
+
+func TestSevenCardStudCuiPresenter_FixedAmount(t *testing.T) {
+	game, players := makeSevenCardStudForPresenter()
+	game.SetPhase(domain.SevenCardStudPhaseThirdStreet)
+	game.SetCurrentTurn(0)
+	players[0].SetChips(1000)
+	out := new(presenter.SevenCardStudCuiPresenter).Output(game, nil)
+	assert.Contains(t, out, "ベット・レイズの額: 5（固定）")
+}

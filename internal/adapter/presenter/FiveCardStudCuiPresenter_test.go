@@ -533,3 +533,12 @@ func TestFiveCardStudCuiPresenter_MarksTheNewestDoorCard(t *testing.T) {
 		assert.NotContains(t, out, "♠10"+presenter.CuiNewestMark)
 	})
 }
+
+func TestFiveCardStudCuiPresenter_FixedAmount(t *testing.T) {
+	game, players := makeFiveCardStudForPresenter()
+	game.SetPhase(domain.FiveCardStudPhaseSecondStreet)
+	game.SetCurrentTurn(0)
+	players[0].SetChips(1000)
+	out := new(presenter.FiveCardStudCuiPresenter).Output(game, nil)
+	assert.Contains(t, out, "ベット・レイズの額: 5（固定）")
+}

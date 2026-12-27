@@ -431,6 +431,13 @@ func (s *SevenCardStud) PlayerAction(action, amount, humanPlayMs int) error {
 		return NewDomainError(ErrNotHumanTurn, "It is not your turn.")
 	}
 
+	if s.config.BettingLimit == BettingLimitFixed {
+		p := s.players[s.currentTurn]
+		if err := validateFixedAction(action, amount, p.GetChips(), s.lastBet-p.GetCurrentBet(), s.GetFixedBetAmount(), s.raiseCount); err != nil {
+			return err
+		}
+	}
+
 	// メタAI
 	s.lastHumanPlayMs = humanPlayMs
 	if s.config.CpuMetaAI && s.humanProfile != nil {
@@ -464,7 +471,7 @@ func (s *SevenCardStud) executeAction(playerIdx, action, amount int) error {
 
 	bp := s.bettingPlayers()
 	state := &BettingState{
-		Pot: s.pot, LastBet: s.lastBet, MinRaise: s.minRaise,
+		Pot: s.pot, LastBet: s.lastBet, MinRaise: s.GetMinRaise(),
 		RaiseCount: s.raiseCount, ActedFlags: s.actedFlags,
 	}
 	maxRaises, maxBetAmount := s.bettingLimits()
@@ -1086,7 +1093,45 @@ func (s *SevenCardStud) GetGameEndFlag() bool { return s.gameEndFlag }
 func (s *SevenCardStud) GetLastBet() int { return s.lastBet }
 
 // GetMinRaise 最小レイズ額取得
-func (s *SevenCardStud) GetMinRaise() int { return s.minRaise }
+func (s *SevenCardStud) GetMinRaise() int {
+	if s.config.BettingLimit == BettingLimitFixed {
+		return s.GetFixedBetAmount()
+	}
+	return s.minRaise
+}
+
+// GetFixedBetAmount returns the fixed bet or completion increment, or zero for other limits.
+func (s *SevenCardStud) GetFixedBetAmount() int {
+	if s.config.BettingLimit != BettingLimitFixed {
+		return 0
+	}
+	size := s.currentBetSize()
+	if s.phase == SevenCardStudPhaseThirdStreet {
+		return fixedStudRaise(size, s.lastBet)
+	}
+	return size
+}
+
+// GetMaxBetAmount returns the maximum bet amount, or zero for no limit.
+func (s *SevenCardStud) GetMaxBetAmount() int {
+	if s.config.BettingLimit == BettingLimitFixed {
+		return s.GetFixedBetAmount()
+	}
+	_, amount := s.bettingLimits()
+	return amount
+}
+
+// IsAllInAllowed reports whether the current player may go all-in.
+func (s *SevenCardStud) IsAllInAllowed() bool {
+	if s.config.BettingLimit != BettingLimitFixed {
+		return true
+	}
+	if s.currentTurn < 0 || s.currentTurn >= len(s.players) {
+		return false
+	}
+	p := s.players[s.currentTurn]
+	return fixedAllInAllowed(p.GetChips(), s.lastBet-p.GetCurrentBet(), s.GetFixedBetAmount(), s.raiseCount)
+}
 
 // GetRaiseCount 現在のレイズ回数取得
 func (s *SevenCardStud) GetRaiseCount() int { return s.raiseCount }

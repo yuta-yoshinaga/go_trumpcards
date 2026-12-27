@@ -534,3 +534,12 @@ func TestFollowTheQueenCuiPresenter_Hint_ThirdStreetAndBringInRemain(t *testing.
 	out := p.Output(s, nil)
 	assert.Contains(t, out, "ブリングイン: あなた")
 }
+
+func TestFollowTheQueenCuiPresenter_FixedAmount(t *testing.T) {
+	game, players := makeFollowTheQueenForPresenter()
+	game.SetPhase(domain.FollowTheQueenPhaseThirdStreet)
+	game.SetCurrentTurn(0)
+	players[0].SetChips(1000)
+	out := new(presenter.FollowTheQueenCuiPresenter).Output(game, nil)
+	assert.Contains(t, out, "ベット・レイズの額: 5（固定）")
+}

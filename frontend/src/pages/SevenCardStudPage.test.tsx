@@ -1313,3 +1313,72 @@ describe('SevenCardStudPage HUD stats', () => {
     expect(screen.queryByTestId('hud-stats')).not.toBeInTheDocument();
   });
 });
+
+describe('SevenCardStud fixed betting', () => {
+  it.each([
+    ['bet', 'ベット', thirdStreetState, false],
+    ['raise', 'レイズ', thirdStreetWithBetState, false],
+    ['bet', 'ベット', thirdStreetState, true],
+    ['raise', 'レイズ', thirdStreetWithBetState, true],
+  ] as const)('sends fixed %s by button or key', async (action, label, state, keyboard) => {
+    mockExec.mockResolvedValue({ ...state, fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<SevenCardStudPage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, expect.any(Number)));
+  });
+});
+
+describe('SevenCardStud betting amounts', () => {
+  it('sends the entered amount in No Limit', async () => {
+    mockExec.mockResolvedValue({
+      ...thirdStreetWithBetState,
+      fixedBetAmount: 0,
+      allInAllowed: true,
+      bettingLimit: 2,
+      maxBetAmount: 0,
+    });
+    renderWithProviders(<SevenCardStudPage />);
+    fireEvent.change(await screen.findByLabelText('ベット額:'), { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 70, undefined, expect.any(Number)));
+  });
+
+  it('uses the fixed amount for a CLI raise without an amount', async () => {
+    localStorage.removeItem('cli-mode-sevencardstud');
+    try {
+      mockExec.mockResolvedValue({ ...thirdStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<SevenCardStudPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'raise' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('raise', 40));
+    } finally {
+      localStorage.removeItem('cli-mode-sevencardstud');
+    }
+  });
+
+  it('does not send a fixed amount for a CLI check without an amount', async () => {
+    localStorage.removeItem('cli-mode-sevencardstud');
+    try {
+      mockExec.mockResolvedValue({ ...thirdStreetWithBetState, fixedBetAmount: 40, allInAllowed: false });
+      renderWithProviders(<SevenCardStudPage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'CLIモードに切り替え' }));
+      const input = await screen.findByRole('textbox', { name: 'コマンドを入力...' });
+      mockExec.mockClear();
+      fireEvent.change(input, { target: { value: 'check' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mockExec).toHaveBeenCalledWith('check', undefined));
+    } finally {
+      localStorage.removeItem('cli-mode-sevencardstud');
+    }
+  });
+});

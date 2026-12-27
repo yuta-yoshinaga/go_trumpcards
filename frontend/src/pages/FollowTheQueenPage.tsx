@@ -38,6 +38,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { Card, FollowTheQueenResponse } from '../types/card';
 import { FollowTheQueenPhase, FollowTheQueenRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig, CliParseResult } from '../utils/cli/types';
@@ -116,6 +117,7 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
   const isMobile = useIsMobile();
   const api = followTheQueenApi;
   const { state, loading, error, exec: execApi, retry } = useGameApi(api.exec);
+  const options = bettingOptions(state);
 
   // CLI mode
   const { cliEnabled, toggleCli, logEntries, addInput, addOutput, addError, clearLog } = useCliMode(gameKey);
@@ -151,7 +153,9 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         ] as const;
         type Cmd = (typeof validCmds)[number];
         if (validCmds.includes(cmd as Cmd)) {
-          return { args: [cmd as Cmd, amount] };
+          return {
+            args: [cmd as Cmd, amount ?? (cmd === 'bet' || cmd === 'raise' ? options.fixedAmount : undefined)],
+          };
         }
         return { error: `Unknown command: ${cmd}` };
       },
@@ -187,11 +191,12 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
       localCommand: hintLocalCommand(hint),
       resetArgs,
     }),
-    [phaseNames, gameKey, hint, resetArgs],
+    [phaseNames, gameKey, hint, resetArgs, options.fixedAmount],
   );
   const { handleCommand } = useCliGame(execApi, cliConfig, state, { addInput, addOutput, addError, clearLog });
 
   const [betAmount, setBetAmount] = useState(20);
+  const wager = options.fixedAmount ?? betAmount;
 
   const turnStartRef = useRef(0);
 
@@ -294,8 +299,8 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', wager, undefined, getElapsed())
+            : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -305,9 +310,14 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        enabled: !options.allInDisabled,
+        label: 'allin',
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, wager, getElapsed, options.allInDisabled],
   );
 
   useActionKeyboardNav({
@@ -608,6 +618,7 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
                       {tc('label.pot')} <strong>{state.pot}</strong>
                     </p>
                     <BettingControls
+                      {...options}
                       inputId="followTheQueenBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -620,8 +631,8 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
                       }
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() => execApi('raise', wager, undefined, getElapsed())}
+                      onBet={() => execApi('bet', wager, undefined, getElapsed())}
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

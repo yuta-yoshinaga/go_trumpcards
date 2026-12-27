@@ -54560,9 +54560,15 @@ components:
         maxBetAmount:
           type: integer
           description: |
-            Maximum allowed bet/raise amount for Pot Limit mode.
-            0 means no limit (Fixed or No Limit mode).
+            Maximum allowed bet/raise amount for Fixed or Pot Limit mode.
+            0 means no limit.
           minimum: 0
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet amount, or zero for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         roundResults:
           type: array
           description: Results for each non-folded player at showdown

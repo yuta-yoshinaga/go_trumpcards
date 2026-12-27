@@ -128,6 +128,16 @@ func (p *FiveCardStudCuiPresenter) Output(s interfaces.FiveCardStudGame, lastErr
 			}
 		}
 
+		phase := s.GetPhase()
+		if !s.GetGameEndFlag() && phase >= domain.FiveCardStudPhaseSecondStreet && phase <= domain.FiveCardStudPhaseFifthStreet {
+			cur := s.GetPlayer(s.GetCurrentTurn())
+			if cur != nil && cur.GetIsHuman() && !cur.GetFolded() {
+				if fixed := s.GetFixedBetAmount(); fixed > 0 {
+					b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(fixed)) + "\n")
+				}
+			}
+		}
+
 		cpuActions := s.GetCpuActions()
 		if len(cpuActions) > 0 {
 			b.WriteString("----------\n")

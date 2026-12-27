@@ -40,6 +40,12 @@ type FollowTheQueenGame interface {
 	GetGameEndFlag() bool
 	// GetLastBet 最後のベット額を取得する
 	GetLastBet() int
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// GetMaxBetAmount returns the maximum bet size, or zero for no limit.
+	GetMaxBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
 	// GetMinRaise 最小レイズ額を取得する
 	GetMinRaise() int
 	// GetRaiseCount 現在のレイズ回数を取得する

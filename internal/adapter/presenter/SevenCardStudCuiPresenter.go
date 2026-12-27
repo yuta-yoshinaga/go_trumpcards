@@ -187,6 +187,9 @@ func (p *SevenCardStudCuiPresenter) Output(s interfaces.SevenCardStudGame, lastE
 			turnIdx := s.GetCurrentTurn()
 			cur := s.GetPlayer(turnIdx)
 			if cur != nil && cur.GetIsHuman() && !cur.GetFolded() {
+				if fixed := s.GetFixedBetAmount(); fixed > 0 {
+					b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(fixed)) + "\n")
+				}
 				toCall := s.GetLastBet() - cur.GetCurrentBet()
 				if toCall < 0 {
 					toCall = 0

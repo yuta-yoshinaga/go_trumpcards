@@ -103,6 +103,8 @@ type FiveCardStudWebOutput struct {
 	BettingLimit     int                               `json:"bettingLimit"`
 	RaiseCount       int                               `json:"raiseCount"`
 	MaxBetAmount     int                               `json:"maxBetAmount"`
+	FixedBetAmount   int                               `json:"fixedBetAmount"`
+	AllInAllowed     bool                              `json:"allInAllowed"`
 	RoundResults     []*FiveCardStudWebOutputResult    `json:"roundResults"`
 	CpuActions       []*FiveCardStudWebOutputCpuAction `json:"cpuActions"`
 	HandCount        int                               `json:"handCount"`

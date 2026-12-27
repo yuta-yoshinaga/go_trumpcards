@@ -108,6 +108,7 @@ func TestSevenCardStud_PlayerAction_Check(t *testing.T) {
 
 func TestSevenCardStud_PlayerAction_Raise(t *testing.T) {
 	s := setupSevenCardStudForHumanAction(SevenCardStudPhaseThirdStreet)
+	s.config.BettingLimit = BettingLimitNoLimit
 	err := s.PlayerAction(SevenCardStudActionRaise, 10, 0)
 	require.NoError(t, err)
 }

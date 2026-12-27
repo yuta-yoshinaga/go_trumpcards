@@ -117,6 +117,8 @@ type SevenCardStudWebOutput struct {
 	BettingLimit     int                                `json:"bettingLimit"`
 	RaiseCount       int                                `json:"raiseCount"`
 	MaxBetAmount     int                                `json:"maxBetAmount"`
+	FixedBetAmount   int                                `json:"fixedBetAmount"`
+	AllInAllowed     bool                               `json:"allInAllowed"`
 	RoundResults     []*SevenCardStudWebOutputResult    `json:"roundResults"`
 	CpuActions       []*SevenCardStudWebOutputCpuAction `json:"cpuActions"`
 	HandCount        int                                `json:"handCount"`
