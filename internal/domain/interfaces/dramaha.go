@@ -52,6 +52,10 @@ type DramahaGame interface {
 	IsHumanTurn() bool
 	// GetFixedBetAmount returns the fixed bet size, or zero.
 	GetFixedBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
+	// GetMaxBetAmount returns the current maximum, or zero for no limit.
+	GetMaxBetAmount() int
 	// GetActedFlags 各プレイヤーのアクション済みフラグを取得する
 	GetActedFlags() []bool
 	// GetHandCount ハンド数を取得する

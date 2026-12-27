@@ -188,7 +188,7 @@ func TestPokerWebPresenter_Output(t *testing.T) {
 		assert.Equal(t, 2, out.DealerIdx)
 		assert.Equal(t, 1, out.CurrentTurn)
 		assert.Equal(t, 50, out.LastBet)
-		assert.Equal(t, p.GetMinRaise(), out.MinRaise)
+		assert.Equal(t, 20, out.MinRaise)
 		assert.Equal(t, domain.PokerPhaseSecondBet, out.Phase)
 	})
 
@@ -567,7 +567,7 @@ func TestPokerWebPresenter_Output_BettingLimitFields(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, 0, out.BettingLimit)
 		assert.Equal(t, 0, out.RaiseCount)
-		assert.Equal(t, p.GetFixedBetAmount(), out.MaxBetAmount)
+		assert.Equal(t, 10, out.MaxBetAmount)
 	})
 
 	t.Run("PotLimit returns maxBetAmount", func(t *testing.T) {

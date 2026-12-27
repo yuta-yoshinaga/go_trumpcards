@@ -34,9 +34,6 @@ type communityCardPresenterGame interface {
 	GetEquity() *domain.HoldemEquityResult
 	GetPotOdds() float64
 	GetHumanProfile() *domain.BettingHumanProfile
-}
-
-type bettingLimitPresenterGame interface {
 	GetFixedBetAmount() int
 	GetMaxBetAmount() int
 	IsAllInAllowed() bool
@@ -115,14 +112,9 @@ func buildCommunityCardBaseOutput(g communityCardPresenterGame) *controller.Hold
 	resObj.BettingLimit = int(cfg.BettingLimit)
 	resObj.TableSize = g.GetPlayerCnt()
 	resObj.RaiseCount = g.GetRaiseCount()
-	if limits, ok := g.(bettingLimitPresenterGame); ok {
-		resObj.FixedBetAmount = limits.GetFixedBetAmount()
-		resObj.MaxBetAmount = limits.GetMaxBetAmount()
-		resObj.AllInAllowed = limits.IsAllInAllowed()
-	} else {
-		_, resObj.MaxBetAmount = domain.CalculateBettingLimits(cfg.BettingLimit, g.GetPot(), g.GetLastBet())
-		resObj.AllInAllowed = true
-	}
+	resObj.FixedBetAmount = g.GetFixedBetAmount()
+	resObj.MaxBetAmount = g.GetMaxBetAmount()
+	resObj.AllInAllowed = g.IsAllInAllowed()
 	resObj.RebuyAvailable = g.IsRebuyAvailable()
 	resObj.AddonAvailable = g.IsAddonAvailable()
 	resObj.RebuyCounts = g.GetRebuyCounts()

@@ -426,6 +426,9 @@ func TestDramahaWebPresenter_Output(t *testing.T) {
 		gameMock.On("GetEquity").Return((*domain.HoldemEquityResult)(nil))
 		gameMock.On("GetPotOdds").Return(0.0)
 		gameMock.On("GetHumanProfile").Return((*domain.BettingHumanProfile)(nil))
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
 
 		player := domain.NewDramahaPlayer(false, domain.HoldemStyleTAG)
 		player.SetHandRank(99) // out of range
@@ -464,6 +467,9 @@ func TestDramahaWebPresenter_Output(t *testing.T) {
 		gameMock.On("GetEquity").Return((*domain.HoldemEquityResult)(nil))
 		gameMock.On("GetPotOdds").Return(0.0)
 		gameMock.On("GetHumanProfile").Return((*domain.BettingHumanProfile)(nil))
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
 
 		player := domain.NewDramahaPlayer(false, domain.HoldemStyleTAG)
 		player.SetHandRank(-1) // negative
@@ -887,6 +893,9 @@ func TestDramahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockDramahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}, Cards: []*domain.Card{domain.NewCard(domain.CardDesignDiamond, 10, true)}},
 		}
@@ -902,6 +911,9 @@ func TestDramahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockDramahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		mockGame.On("GetGameEndFlag").Return(true)
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 
@@ -913,6 +925,9 @@ func TestDramahaWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockDramahaGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		mockGame.On("GetGameEndFlag").Return(false)
 
 		result := p.ActionLogOutput(mockGame)

@@ -302,3 +302,13 @@ func (_m *MockShortDeckGame) GetPotOdds() float64 {
 func (_m *MockShortDeckGame) GetFixedBetAmount() int {
 	return _m.Called().Int(0)
 }
+
+// IsAllInAllowed モック
+func (_m *MockShortDeckGame) IsAllInAllowed() bool {
+	return _m.Called().Bool(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockShortDeckGame) GetMaxBetAmount() int {
+	return _m.Called().Int(0)
+}

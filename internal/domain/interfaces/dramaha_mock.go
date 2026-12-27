@@ -314,3 +314,13 @@ func (_m *MockDramahaGame) GetHoleCardCount() int {
 func (_m *MockDramahaGame) GetFixedBetAmount() int {
 	return _m.Called().Int(0)
 }
+
+// IsAllInAllowed モック
+func (_m *MockDramahaGame) IsAllInAllowed() bool {
+	return _m.Called().Bool(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockDramahaGame) GetMaxBetAmount() int {
+	return _m.Called().Int(0)
+}
