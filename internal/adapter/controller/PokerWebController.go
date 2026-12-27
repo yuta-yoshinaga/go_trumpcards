@@ -102,22 +102,24 @@ type PokerWebOutput struct {
 	PotOdds *float64               `json:"potOdds,omitempty"`
 	// ExchangeRead は人間の交換枚数が CPU の警戒を引き上げているか。閾値は
 	// domain 側にあり (calcExchangeWarning と共有)、フロントで数えない (#5475)。
-	ExchangeRead bool                            `json:"exchangeRead"`
-	GameEndFlag  bool                            `json:"gameEndFlag"`
-	LastBet      int                             `json:"lastBet"`
-	MinRaise     int                             `json:"minRaise"`
-	Ante         int                             `json:"ante"`
-	JokerCount   int                             `json:"jokerCount"`
-	BettingLimit int                             `json:"bettingLimit"`
-	RaiseCount   int                             `json:"raiseCount"`
-	MaxBetAmount int                             `json:"maxBetAmount"`
-	RoundResults []*PokerWebOutputResult         `json:"roundResults"`
-	CpuActions   []*PokerWebOutputCpuAction      `json:"cpuActions"`
-	CpuExchanges []*PokerWebOutputCpuExchange    `json:"cpuExchanges"`
-	Odds         []*PokerWebOutputOdds           `json:"odds,omitempty"`
-	IsLowball    bool                            `json:"isLowball"`
-	MetaAI       *PokerWebOutputMetaAI           `json:"metaAI,omitempty"`
-	Profile      *domain.BettingHumanProfileData `json:"profile,omitempty"`
+	ExchangeRead   bool                            `json:"exchangeRead"`
+	GameEndFlag    bool                            `json:"gameEndFlag"`
+	LastBet        int                             `json:"lastBet"`
+	MinRaise       int                             `json:"minRaise"`
+	Ante           int                             `json:"ante"`
+	JokerCount     int                             `json:"jokerCount"`
+	BettingLimit   int                             `json:"bettingLimit"`
+	RaiseCount     int                             `json:"raiseCount"`
+	MaxBetAmount   int                             `json:"maxBetAmount"`
+	FixedBetAmount int                             `json:"fixedBetAmount"`
+	AllInAllowed   bool                            `json:"allInAllowed"`
+	RoundResults   []*PokerWebOutputResult         `json:"roundResults"`
+	CpuActions     []*PokerWebOutputCpuAction      `json:"cpuActions"`
+	CpuExchanges   []*PokerWebOutputCpuExchange    `json:"cpuExchanges"`
+	Odds           []*PokerWebOutputOdds           `json:"odds,omitempty"`
+	IsLowball      bool                            `json:"isLowball"`
+	MetaAI         *PokerWebOutputMetaAI           `json:"metaAI,omitempty"`
+	Profile        *domain.BettingHumanProfileData `json:"profile,omitempty"`
 	WebOutputBase
 }
 

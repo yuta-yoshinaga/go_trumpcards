@@ -8,6 +8,12 @@ import "github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 // DeuceToSeven (2-7 Triple Draw) domain implementation. Kept small (only what
 // the interactor actually needs) to make mocks cheap.
 type DeuceToSevenGame interface {
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// GetMaxBetAmount returns the maximum bet size, or zero for no limit.
+	GetMaxBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
 	BaseGame
 
 	// Reset clears the hand state and deals fresh cards. Returns domain

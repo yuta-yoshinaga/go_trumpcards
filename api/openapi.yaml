@@ -40551,6 +40551,12 @@ components:
           type: integer
           description: Number of raises in the current betting round.
           minimum: 0
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet amount, or zero for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount:
           type: integer
           description: |
@@ -50239,6 +50245,12 @@ components:
         raiseCount:
           type: integer
           description: Number of raises in the current round
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet amount, or zero for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount:
           type: integer
           description: Maximum allowed bet amount (based on betting limit)
@@ -75178,6 +75190,12 @@ components:
         bettingLimit: { type: integer }
         raiseCount: { type: integer }
         maxRaises: { type: integer }
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet amount, or zero for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount: { type: integer }
         roundResults:
           type: array
@@ -77401,6 +77419,12 @@ components:
         bettingLimit: { type: integer }
         raiseCount: { type: integer }
         maxRaises: { type: integer }
+        fixedBetAmount:
+          type: integer
+          description: Fixed bet amount, or zero for other limits.
+        allInAllowed:
+          type: boolean
+          description: Whether the current player may go all-in.
         maxBetAmount: { type: integer }
         roundResults:
           type: array

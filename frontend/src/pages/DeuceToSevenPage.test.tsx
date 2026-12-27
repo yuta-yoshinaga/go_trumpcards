@@ -75,6 +75,30 @@ const baseState = (overrides: Partial<DeuceToSevenResponse> = {}): DeuceToSevenR
 });
 
 describe('DeuceToSevenPage', () => {
+  it.each([
+    [0, 'ベット', 'bet'],
+    [40, 'レイズ', 'raise'],
+  ] as const)('uses fixed wager and disables all-in with lastBet %i', async (lastBet, label, action) => {
+    mockExec.mockResolvedValue({ ...baseState({ lastBet }), fixedBetAmount: 40, allInAllowed: false });
+    renderWithProviders(<DeuceToSevenPage />);
+    const button = await screen.findByRole('button', { name: label });
+    expect(screen.getByRole('button', { name: 'オールイン' })).toBeDisabled();
+    mockExec.mockClear();
+    fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, undefined, 40, undefined, 0));
+  });
+
+  it('sends the entered amount in No Limit', async () => {
+    const lastBet = 0;
+    mockExec.mockResolvedValue({ ...baseState({ lastBet }), fixedBetAmount: 0, allInAllowed: true });
+    renderWithProviders(<DeuceToSevenPage />);
+    const input = await screen.findByLabelText('ベット額:');
+    fireEvent.change(input, { target: { value: '70' } });
+    mockExec.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'ベット' }));
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('bet', undefined, 70, undefined, 0));
+  });
+
   beforeEach(() => {
     mockExec.mockReset();
   });

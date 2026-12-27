@@ -57,10 +57,12 @@ func TestBadugiCuiPresenter_Output_ShowsHumanHand(t *testing.T) {
 func TestBadugiCuiPresenter_Output_ShowsBetLimits(t *testing.T) {
 	pres := new(presenter.BadugiCuiPresenter)
 
-	// Fixed limit (default) → min raise only, no cap line.
+	// Fixed limit (default) → fixed amount, no cap line.
 	bd, _ := makeBadugiForPresenter()
+	bd.SetPhase(domain.BadugiPhaseBet)
+	bd.SetCurrentTurn(0)
 	out := pres.Output(bd, nil)
-	assert.Contains(t, out, "最小レイズ:")
+	assert.Contains(t, out, "ベット・レイズの額: 10（固定）")
 	assert.NotContains(t, out, "上限")
 
 	// Pot-limit → a max bet is shown.

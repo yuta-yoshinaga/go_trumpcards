@@ -42,6 +42,10 @@ func (dcp *DeuceToSevenCuiPresenter) Output(g interfaces.DeuceToSevenGame, lastE
 			b.WriteString(i18n.Tf("deucetoseven.limitLine", "name", domain.BettingLimitNames[cfg.BettingLimit]) + "\n")
 		}
 
+		if (g.GetPhase() == domain.DeuceToSevenPhaseDeal || g.GetPhase() == domain.DeuceToSevenPhaseBet) && g.GetCurrentTurn() >= 0 && g.GetCurrentTurn() < len(players) && players[g.GetCurrentTurn()].GetIsHuman() && g.GetFixedBetAmount() > 0 {
+			b.WriteString(i18n.Tf("holdem.fixedBet", "amount", strconv.Itoa(g.GetFixedBetAmount())) + "\n")
+		}
+
 		b.WriteString("----------\n")
 		isEnd := g.GetPhase() == domain.DeuceToSevenPhaseEnd
 		for i, pl := range players {

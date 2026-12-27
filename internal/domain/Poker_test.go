@@ -259,12 +259,14 @@ func TestPoker_PlayerAction_Call_AllIn(t *testing.T) {
 
 func TestPoker_PlayerAction_Bet(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	err := pk.PlayerAction(PokerActionBet, 50, 0)
 	assert.NoError(t, err)
 }
 
 func TestPoker_PlayerAction_Bet_MaxRaises(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.MinBet = 50
 	pk.setRaiseCount(4)
 	err := pk.PlayerAction(PokerActionBet, 50, 0)
 	assert.Error(t, err)
@@ -273,6 +275,7 @@ func TestPoker_PlayerAction_Bet_MaxRaises(t *testing.T) {
 
 func TestPoker_PlayerAction_Bet_OutstandingBet(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	pk.SetLastBet(20)
 	err := pk.PlayerAction(PokerActionBet, 50, 0)
 	assert.Error(t, err)
@@ -288,6 +291,7 @@ func TestPoker_PlayerAction_Bet_BelowMin(t *testing.T) {
 
 func TestPoker_PlayerAction_Bet_InsufficientChips(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	err := pk.PlayerAction(PokerActionBet, 99999, 0)
 	assert.Error(t, err)
 	assert.ErrorIs(t, err, ErrInsufficientChips)
@@ -295,6 +299,7 @@ func TestPoker_PlayerAction_Bet_InsufficientChips(t *testing.T) {
 
 func TestPoker_PlayerAction_Bet_ExactChips_AllIn(t *testing.T) {
 	pk, players := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	players[0].SetChips(50)
 	err := pk.PlayerAction(PokerActionBet, 50, 0)
 	assert.NoError(t, err)
@@ -307,6 +312,7 @@ func TestPoker_PlayerAction_Bet_ExactChips_AllIn(t *testing.T) {
 
 func TestPoker_PlayerAction_Raise(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	pk.SetLastBet(20)
 	pk.SetMinRaise(10)
 	err := pk.PlayerAction(PokerActionRaise, 20, 0)
@@ -315,6 +321,7 @@ func TestPoker_PlayerAction_Raise(t *testing.T) {
 
 func TestPoker_PlayerAction_Raise_MaxRaises(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.MinBet = 20
 	pk.SetLastBet(20)
 	pk.setRaiseCount(4)
 	err := pk.PlayerAction(PokerActionRaise, 20, 0)
@@ -324,6 +331,7 @@ func TestPoker_PlayerAction_Raise_MaxRaises(t *testing.T) {
 
 func TestPoker_PlayerAction_Raise_BelowMinRaise(t *testing.T) {
 	pk, _ := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	pk.SetLastBet(20)
 	pk.SetMinRaise(30)
 	err := pk.PlayerAction(PokerActionRaise, 10, 0)
@@ -379,6 +387,7 @@ func TestPoker_PlayerAction_Raise_NegativeDiff(t *testing.T) {
 
 func TestPoker_PlayerAction_AllIn(t *testing.T) {
 	pk, players := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	err := pk.PlayerAction(PokerActionAllIn, 0, 0)
 	assert.NoError(t, err)
 	assert.True(t, players[0].GetAllIn())
@@ -394,6 +403,7 @@ func TestPoker_PlayerAction_AllIn_NoChips(t *testing.T) {
 
 func TestPoker_PlayerAction_AllIn_AboveLastBet_LargeRaise(t *testing.T) {
 	pk, players := setupPokerForHumanAction(PokerPhaseDeal)
+	pk.config.BettingLimit = BettingLimitNoLimit
 	pk.SetLastBet(50)
 	pk.SetMinRaise(10)
 	players[0].SetChips(200) // newBet = 0+200 = 200 > 50, raiseAmt=150 >= minRaise=10 → resetActedExcept
@@ -1811,6 +1821,7 @@ func TestFindOpenEndedDraw_LenNot5(t *testing.T) {
 
 func TestPoker_GettersSetters(t *testing.T) {
 	pk, _ := newTestPoker()
+	pk.config.BettingLimit = BettingLimitNoLimit
 
 	pk.SetPhase(PokerPhaseExchange)
 	assert.Equal(t, PokerPhaseExchange, pk.GetPhase())

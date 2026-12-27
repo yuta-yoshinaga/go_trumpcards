@@ -186,3 +186,18 @@ func (_m *MockPokerGame) CalcDrawOdds(indices []int) ([]domain.PokerDrawOdds, er
 	ret := _m.Called(indices)
 	return ret.Get(0).([]domain.PokerDrawOdds), ret.Error(1)
 }
+
+// GetFixedBetAmount モック
+func (m *MockPokerGame) GetFixedBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// GetMaxBetAmount モック
+func (m *MockPokerGame) GetMaxBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// IsAllInAllowed モック
+func (m *MockPokerGame) IsAllInAllowed() bool {
+	return m.Called().Bool(0)
+}

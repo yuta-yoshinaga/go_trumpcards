@@ -359,3 +359,13 @@ func (_m *MockPineappleGame) GetPotOdds() float64 {
 func (_m *MockPineappleGame) GetFixedBetAmount() int {
 	return _m.Called().Int(0)
 }
+
+// IsAllInAllowed モック
+func (_m *MockPineappleGame) IsAllInAllowed() bool {
+	return _m.Called().Bool(0)
+}
+
+// GetMaxBetAmount モック
+func (_m *MockPineappleGame) GetMaxBetAmount() int {
+	return _m.Called().Int(0)
+}

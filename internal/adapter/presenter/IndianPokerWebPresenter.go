@@ -47,7 +47,9 @@ func (iwp *IndianPokerWebPresenter) buildOutput(ip interfaces.IndianPokerGame, l
 	cfg := ip.GetConfig()
 	resObj.BettingLimit = int(cfg.BettingLimit)
 	resObj.Ante = cfg.Ante
-	_, resObj.MaxBetAmount = domain.CalculateBettingLimits(cfg.BettingLimit, ip.GetPot(), ip.GetLastBet())
+	resObj.MaxBetAmount = ip.GetMaxBetAmount()
+	resObj.FixedBetAmount = ip.GetFixedBetAmount()
+	resObj.AllInAllowed = ip.IsAllInAllowed()
 
 	resObj.SidePots = iwp.buildSidePotsOutput(ip)
 	resObj.Players = iwp.buildPlayersOutput(ip)

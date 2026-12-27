@@ -6,6 +6,12 @@ import "github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 
 // PokerGame ポーカーゲームインタフェース (マルチプレイヤー)
 type PokerGame interface {
+	// GetFixedBetAmount returns the fixed bet size, or zero.
+	GetFixedBetAmount() int
+	// GetMaxBetAmount returns the maximum bet size, or zero for no limit.
+	GetMaxBetAmount() int
+	// IsAllInAllowed reports whether the current player may go all-in.
+	IsAllInAllowed() bool
 	BaseGame
 	// Reset ゲームを初期化する
 	Reset() error

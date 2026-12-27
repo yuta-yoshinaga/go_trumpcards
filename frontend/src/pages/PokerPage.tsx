@@ -38,6 +38,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { PokerResponse } from '../types/card';
 import { PokerPhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { cardAlt } from '../utils/cardAlt';
 import { POKER_HELP, parsePokerCommand } from '../utils/cli/commands/pokerCommands';
 import { formatPokerState } from '../utils/cli/formatters/pokerFormatter';
@@ -135,6 +136,8 @@ function PokerPageContent() {
   );
   const { handleCommand } = useCliGame(exec, pokerCliConfig, state, { addInput, addOutput, addError, clearLog });
   const [betAmount, setBetAmount] = useState(10);
+  const options = bettingOptions(state);
+  const wager = options.fixedAmount ?? betAmount;
 
   const [exchangeAnnouncement, setExchangeAnnouncement] = useState('');
   const cpuExchangeAnnouncement = state?.cpuExchanges?.length
@@ -510,6 +513,7 @@ function PokerPageContent() {
                 {canAct && (
                   <div data-tutorial="pk-bet-controls">
                     <BettingControls
+                      {...options}
                       inputId="pokerBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -519,8 +523,8 @@ function PokerPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => exec('call', undefined, undefined, undefined, getElapsed())}
-                      onRaise={() => exec('raise', undefined, betAmount, undefined, getElapsed())}
-                      onBet={() => exec('bet', undefined, betAmount, undefined, getElapsed())}
+                      onRaise={() => exec('raise', undefined, wager, undefined, getElapsed())}
+                      onBet={() => exec('bet', undefined, wager, undefined, getElapsed())}
                       onCheck={() => exec('check', undefined, undefined, undefined, getElapsed())}
                       onFold={() => exec('fold', undefined, undefined, undefined, getElapsed())}
                       onAllIn={() => exec('allin', undefined, undefined, undefined, getElapsed())}

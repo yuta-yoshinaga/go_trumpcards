@@ -605,6 +605,8 @@ func mockPokerCuiOutputGame(phase int, equity *domain.HoldemEquityResult, potOdd
 	game.On("GetDealerIdx").Return(0)
 	game.On("GetPot").Return(100)
 	game.On("GetPhase").Return(phase)
+	game.On("GetCurrentTurn").Return(0).Maybe()
+	game.On("GetFixedBetAmount").Return(10).Maybe()
 	game.On("GetGameEndFlag").Return(false)
 	if phase == domain.PokerPhaseDeal || phase == domain.PokerPhaseSecondBet {
 		game.On("IsExchangeRead", 0).Return(false)

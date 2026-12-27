@@ -402,6 +402,9 @@ func TestShortDeckWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName out of range returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockShortDeckGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
 		gameMock.On("GetPhase").Return(domain.ShortDeckPhaseShowdown)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -440,6 +443,9 @@ func TestShortDeckWebPresenter_Output(t *testing.T) {
 
 	t.Run("getHandName negative returns Unknown", func(t *testing.T) {
 		gameMock := new(interfaces.MockShortDeckGame)
+		gameMock.On("GetFixedBetAmount").Return(0).Maybe()
+		gameMock.On("GetMaxBetAmount").Return(0).Maybe()
+		gameMock.On("IsAllInAllowed").Return(true).Maybe()
 		gameMock.On("GetPhase").Return(domain.ShortDeckPhaseEnd)
 		gameMock.On("GetPot").Return(0)
 		gameMock.On("GetDealerIdx").Return(0)
@@ -860,6 +866,9 @@ func TestShortDeckWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("with entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockShortDeckGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		entries := []*domain.ActionLogEntry{
 			{TurnNumber: 1, PlayerIdx: 0, ActionType: "raise", DetailCode: "test.log.stub", DetailParams: map[string]string{"value": "1"}, Cards: []*domain.Card{domain.NewCard(domain.CardDesignDiamond, 10, true)}},
 		}
@@ -875,6 +884,9 @@ func TestShortDeckWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("nil_entries", func(t *testing.T) {
 		mockGame := new(interfaces.MockShortDeckGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		mockGame.On("GetGameEndFlag").Return(true)
 		mockGame.On("GetActionLog").Return(([]*domain.ActionLogEntry)(nil))
 
@@ -886,6 +898,9 @@ func TestShortDeckWebPresenter_ActionLogOutput(t *testing.T) {
 
 	t.Run("game_not_ended", func(t *testing.T) {
 		mockGame := new(interfaces.MockShortDeckGame)
+		mockGame.On("GetFixedBetAmount").Return(0).Maybe()
+		mockGame.On("GetMaxBetAmount").Return(0).Maybe()
+		mockGame.On("IsAllInAllowed").Return(true).Maybe()
 		mockGame.On("GetGameEndFlag").Return(false)
 
 		result := p.ActionLogOutput(mockGame)

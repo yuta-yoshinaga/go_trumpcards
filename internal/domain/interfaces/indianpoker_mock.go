@@ -205,3 +205,18 @@ func (_m *MockIndianPokerGame) GetActionLog() []*domain.ActionLogEntry {
 	}
 	return nil
 }
+
+// GetFixedBetAmount モック
+func (m *MockIndianPokerGame) GetFixedBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// GetMaxBetAmount モック
+func (m *MockIndianPokerGame) GetMaxBetAmount() int {
+	return m.Called().Int(0)
+}
+
+// IsAllInAllowed モック
+func (m *MockIndianPokerGame) IsAllInAllowed() bool {
+	return m.Called().Bool(0)
+}

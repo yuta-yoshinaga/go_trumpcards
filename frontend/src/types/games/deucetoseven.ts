@@ -77,6 +77,10 @@ export interface DeuceToSevenResponse extends BaseGameResponse {
   lastBet: number;
   minRaise: number;
   ante: number;
+  /** Server-provided fixed wager, or zero when betting is not fixed. */
+  fixedBetAmount?: number;
+  /** Whether all-in is permitted. */
+  allInAllowed?: boolean;
   bettingLimit: number;
   raiseCount: number;
   maxRaises: number;
