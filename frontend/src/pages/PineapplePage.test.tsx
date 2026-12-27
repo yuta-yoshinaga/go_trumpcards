@@ -209,6 +209,15 @@ beforeEach(() => {
 });
 
 describe('PineapplePage', () => {
+  it('sends bet when R is pressed with no open bet', async () => {
+    mockExec.mockResolvedValue({ ...preFlopState, lastBet: 0 });
+    renderWithProviders(<PineapplePage />);
+    await screen.findByRole('button', { name: 'ベット' });
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('bet', expect.any(Number), undefined, 0));
+  });
+
   it('offers check and sends raise by button and R when the bet is matched', async () => {
     const matched = {
       ...preFlopState,
