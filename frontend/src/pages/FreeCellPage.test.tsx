@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, freecellApi } from '../api/gameApi';
 import { useGameHint } from '../hooks/useGameHint';
@@ -136,7 +136,12 @@ describe('FreeCellPage', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     renderWithProviders(<FreeCellPage />);
     expect(await screen.findByTestId('freecell-timer')).toHaveTextContent('経過時間: 00:00');
-    await vi.waitFor(() => expect(screen.getByTestId('phase-indicator')).toBeInTheDocument());
+    await screen.findByTestId('phase-indicator');
+    // Advance inside act so the display has caught up with the clock before it is read.
+    const advance = (ms: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
     const secondsFrom = (text: string | null) => {
       const match = text?.match(/(\d{2}):(\d{2})$/);
       return Number(match?.[1]) * 60 + Number(match?.[2]);
@@ -144,13 +149,10 @@ describe('FreeCellPage', () => {
     const initialElapsed = screen.getByTestId('freecell-timer').textContent;
     expect(secondsFrom(initialElapsed)).toBeGreaterThanOrEqual(0);
     expect(secondsFrom(initialElapsed)).toBeLessThanOrEqual(1);
-    await vi.advanceTimersByTimeAsync(1000);
-    if (screen.getByTestId('freecell-timer').textContent?.endsWith('00:00')) {
-      await vi.advanceTimersByTimeAsync(1000);
-    }
-    await vi.waitFor(() => expect(screen.getByTestId('freecell-timer').textContent).not.toMatch(/00:00$/));
+    await advance(1000);
+    expect(screen.getByTestId('freecell-timer').textContent).not.toMatch(/00:00$/);
     const elapsedBeforeNextTwoSeconds = screen.getByTestId('freecell-timer').textContent;
-    await vi.advanceTimersByTimeAsync(2000);
+    await advance(2000);
     const elapsedAfterNextTwoSeconds = screen.getByTestId('freecell-timer').textContent;
     expect(secondsFrom(elapsedAfterNextTwoSeconds)).toBe(secondsFrom(elapsedBeforeNextTwoSeconds) + 2);
 
@@ -161,7 +163,7 @@ describe('FreeCellPage', () => {
     const resetElapsedBeforeNextTwoSeconds = screen.getByTestId('freecell-timer').textContent;
     expect(secondsFrom(resetElapsedBeforeNextTwoSeconds)).toBeGreaterThanOrEqual(0);
     expect(secondsFrom(resetElapsedBeforeNextTwoSeconds)).toBeLessThanOrEqual(1);
-    await vi.advanceTimersByTimeAsync(2000);
+    await advance(2000);
     expect(secondsFrom(screen.getByTestId('freecell-timer').textContent)).toBe(
       secondsFrom(resetElapsedBeforeNextTwoSeconds) + 2,
     );
@@ -187,7 +189,7 @@ describe('FreeCellPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '確認' }));
     await waitFor(() => expect(screen.getByTestId('phase-indicator')).toHaveTextContent('ゲームオーバー'));
     const finalTime = screen.getByTestId('freecell-timer').textContent;
-    await vi.advanceTimersByTimeAsync(3000);
+    await advance(3000);
     expect(screen.getByTestId('freecell-timer')).toHaveTextContent(finalTime ?? '');
   });
 
