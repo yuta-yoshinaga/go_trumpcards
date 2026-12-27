@@ -48,10 +48,9 @@ export function getFollowTheQueenHint(state: FollowTheQueenResponse): HintResult
   // 既に払い込んでいる分は差し引く。同額まで出していれば負債はない。
   const owed = Math.max(0, state.lastBet - human.currentBet);
 
-  // **押す手は Raise とは限らない。**`BettingControls` は負債があるときだけ
-  // Call+Raise を、無いときは Bet+Check を描く。負債 0 で「レイズ」と言うのは
-  // 存在しないボタンを指すこと —— #4643 で下のコール分岐について直したのと
-  // 同じ誤りを、上に足した攻めの分岐で繰り返していた。
+  // **押す手は Raise とは限らない。**`BettingControls` は負債がなくても場に
+  // ベットがあれば Check+Raise を描く。スタッドでは負債 0 のとき場のベットも
+  // 0 なので、ここでは 'bet' のままでよい。
   const pushAction = owed === 0 ? 'bet' : 'raise';
 
   // **ワイルドの枚数が他のどの条件より大きい。**ワイルド1枚は実質ペア以上、
