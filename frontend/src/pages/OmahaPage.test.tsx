@@ -273,6 +273,29 @@ beforeEach(() => {
 });
 
 describe('OmahaPage', () => {
+  it.each([
+    ['bet', 'ベット', false, false],
+    ['raise', 'レイズ', true, false],
+    ['bet', 'ベット', false, true],
+    ['raise', 'レイズ', true, true],
+  ] as const)('sends fixed %s by button or keyboard (keyboard=%s)', async (action, label, outstanding, keyboard) => {
+    mockExec.mockResolvedValue({
+      ...(outstanding ? preFlopWithBetState : preFlopState),
+      minRaise: 20,
+      fixedBetAmount: 40,
+      allInAllowed: false,
+    });
+    renderWithProviders(<OmahaPage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 40, undefined, 0));
+  });
+
   it('announces newly revealed community cards', async () => {
     mockExec.mockResolvedValue(flopState);
     renderWithProviders(<OmahaPage />);

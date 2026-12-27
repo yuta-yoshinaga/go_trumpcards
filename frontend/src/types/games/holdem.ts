@@ -86,6 +86,10 @@ export interface HoldemResponse extends BaseGameResponse {
   gameEndFlag: boolean;
   lastBet: number;
   minRaise: number;
+  /** Server-provided fixed amount, when positive. */
+  fixedBetAmount?: number;
+  /** Whether all-in is allowed. */
+  allInAllowed?: boolean;
   bettingLimit: number;
   raiseCount: number;
   maxBetAmount: number;

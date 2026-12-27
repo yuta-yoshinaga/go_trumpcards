@@ -3,6 +3,7 @@ import type { HoldemLikeExec } from '../api/gameApi';
 import type { HoldemConfigInput } from '../api/games/holdem';
 import type { OmahaResponse } from '../types/card';
 import { OmahaPhase, OmahaRebuyPhaseType } from '../types/phases';
+import { bettingOptions } from '../utils/bettingOptions';
 import type { CliGameConfig } from '../utils/cli/types';
 import { useActionKeyboardNav } from './useActionKeyboardNav';
 import { useCardDimensions, useIsLargeDesktop, useIsMobile } from './useCardDimensions';
@@ -137,6 +138,7 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
   const humanRebuyCount = state?.rebuyCounts?.[humanIdx] ?? 0;
   const cpuPlayers = useMemo(() => state?.players?.filter((player) => !player.isHuman) ?? [], [state?.players]);
 
+  const { fixedAmount, allInDisabled } = bettingOptions(game === 'shortdeck' ? undefined : state);
   const actionBindings = useMemo(
     () => [
       {
@@ -149,8 +151,8 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? execApi('raise', betAmount, undefined, getElapsed())
-            : execApi('bet', betAmount, undefined, getElapsed()),
+            ? execApi('raise', fixedAmount ?? betAmount, undefined, getElapsed())
+            : execApi('bet', fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -160,9 +162,14 @@ export function useCommunityPokerGame(config: CommunityPokerGameConfig) {
         label: 'check',
       },
       { key: 'f', action: () => execApi('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => execApi('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => execApi('allin', undefined, undefined, getElapsed()),
+        enabled: !allInDisabled,
+        label: 'allin',
+      },
     ],
-    [execApi, hasOutstandingBet, betAmount, getElapsed],
+    [execApi, hasOutstandingBet, betAmount, getElapsed, fixedAmount, allInDisabled],
   );
   useActionKeyboardNav({ bindings: actionBindings, enabled: canAct && !loading });
 

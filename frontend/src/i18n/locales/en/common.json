@@ -845,6 +845,8 @@
     "unknown": "Unknown"
   },
   "betting": {
+    "fixedAmount": "Fixed amount {{amount}}",
+    "allInDisabled": "All-in is not allowed",
     "betAmount": "Bet Amount:",
     "chips": "Chips:",
     "currentBet": "Bet:",

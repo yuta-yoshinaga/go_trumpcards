@@ -32,6 +32,7 @@ import { lgCardAreaConstraint } from '../styles/gameStyles';
 import { gameTheme } from '../styles/gameTheme';
 import { OmahaPhase } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { OMAHA_HELP, parseOmahaCommand } from '../utils/cli/commands/omahaCommands';
 import { formatOmahaState } from '../utils/cli/formatters/omahaFormatter';
 import { omahaLivePreviewKey } from '../utils/livePokerPreview';
@@ -506,6 +507,7 @@ function CourchevelPageContent() {
                 {canAct && (
                   <div data-tutorial="bo-action-buttons">
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="courchevelBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -515,8 +517,12 @@ function CourchevelPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => execApi('call', undefined, undefined, getElapsed())}
-                      onRaise={() => execApi('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => execApi('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        execApi('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() =>
+                        execApi('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
                       onCheck={() => execApi('check', undefined, undefined, getElapsed())}
                       onFold={() => execApi('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => execApi('allin', undefined, undefined, getElapsed())}

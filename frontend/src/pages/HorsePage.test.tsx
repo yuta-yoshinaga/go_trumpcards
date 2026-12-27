@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eightGameApi, horseApi } from '../api/gameApi';
 import { TutorialProvider } from '../providers/TutorialProvider';
+import { flushPendingDispatch } from '../test/flushPendingDispatch';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { makeHorseState } from '../test/stateFactories';
 import { HorsePage, HorsePageContent } from './HorsePage';
@@ -30,6 +31,51 @@ afterEach(() => {
 });
 
 describe('HorsePage', () => {
+  it.each([
+    ['bet', 'ベット', 0, false],
+    ['raise', 'レイズ', 10, false],
+    ['bet', 'ベット', 0, true],
+    ['raise', 'レイズ', 10, true],
+  ] as const)('sends fixed %s by button or keyboard', async (action, label, toCall, keyboard) => {
+    mockExec.mockResolvedValue(makeHorseState({ toCall, fixedBetAmount: 40, allInAllowed: false }));
+    renderWithProviders(<HorsePage />);
+    const button = await screen.findByRole('button', { name: label });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key: 'a' });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+    if (keyboard) fireEvent.keyDown(document, { key: 'r' });
+    else fireEvent.click(button);
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('action', { action, amount: 40 }));
+  });
+
+  it.each([
+    ['c', 10, 'call'],
+    ['k', 0, 'check'],
+    ['f', 10, 'fold'],
+    ['a', 10, 'allin'],
+  ] as const)('sends the advertised key %s (toCall=%s)', async (key, toCall, action) => {
+    mockExec.mockResolvedValue(makeHorseState({ toCall }));
+    renderWithProviders(<HorsePage />);
+    await screen.findByRole('button', { name: 'フォールド' });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith('action', { action }));
+  });
+
+  it.each([
+    ['c', 0],
+    ['k', 10],
+  ] as const)('ignores %s when that action is not offered (toCall=%s)', async (key, toCall) => {
+    mockExec.mockResolvedValue(makeHorseState({ toCall }));
+    renderWithProviders(<HorsePage />);
+    await screen.findByRole('button', { name: 'フォールド' });
+    mockExec.mockClear();
+    fireEvent.keyDown(document, { key });
+    await flushPendingDispatch();
+    expect(mockExec).not.toHaveBeenCalled();
+  });
+
   it.each(['horse', 'eightgame'] as const)('keeps %s settings on CLI reset', async (gameKey) => {
     localStorage.removeItem(`cli-mode-${gameKey}`);
     renderWithProviders(

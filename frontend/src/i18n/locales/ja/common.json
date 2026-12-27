@@ -845,6 +845,8 @@
     "unknown": "不明"
   },
   "betting": {
+    "fixedAmount": "固定額 {{amount}}",
+    "allInDisabled": "オールインはできません",
     "betAmount": "ベット額:",
     "chips": "チップ:",
     "currentBet": "ベット:",

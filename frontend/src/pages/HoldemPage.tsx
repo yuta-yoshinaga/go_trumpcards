@@ -41,6 +41,7 @@ import { gameTheme } from '../styles/gameTheme';
 import type { HoldemResponse } from '../types/card';
 import { HoldemPhase, HoldemRebuyPhaseType } from '../types/phases';
 import type { TutorialStep } from '../types/tutorial';
+import { bettingOptions } from '../utils/bettingOptions';
 import { HOLDEM_HELP, parseHoldemCommand } from '../utils/cli/commands/holdemCommands';
 import { formatHoldemState } from '../utils/cli/formatters/holdemFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
@@ -246,8 +247,8 @@ function HoldemPageContent() {
         key: 'r',
         action: () =>
           hasOutstandingBet
-            ? exec('raise', betAmount, undefined, getElapsed())
-            : exec('bet', betAmount, undefined, getElapsed()),
+            ? exec('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+            : exec('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed()),
         label: 'raiseOrBet',
       },
       {
@@ -257,9 +258,14 @@ function HoldemPageContent() {
         label: 'check',
       },
       { key: 'f', action: () => exec('fold', undefined, undefined, getElapsed()), label: 'fold' },
-      { key: 'a', action: () => exec('allin', undefined, undefined, getElapsed()), label: 'allin' },
+      {
+        key: 'a',
+        action: () => exec('allin', undefined, undefined, getElapsed()),
+        enabled: !bettingOptions(state).allInDisabled,
+        label: 'allin',
+      },
     ],
-    [exec, hasOutstandingBet, betAmount, getElapsed],
+    [exec, hasOutstandingBet, betAmount, getElapsed, state],
   );
 
   useActionKeyboardNav({
@@ -610,6 +616,7 @@ function HoldemPageContent() {
                       )}
                     </div>
                     <BettingControls
+                      {...bettingOptions(state)}
                       inputId="holdemBetAmount"
                       betAmount={betAmount}
                       onBetAmountChange={setBetAmount}
@@ -619,8 +626,10 @@ function HoldemPageContent() {
                       hasOutstandingBet={hasOutstandingBet}
                       loading={loading}
                       onCall={() => exec('call', undefined, undefined, getElapsed())}
-                      onRaise={() => exec('raise', betAmount, undefined, getElapsed())}
-                      onBet={() => exec('bet', betAmount, undefined, getElapsed())}
+                      onRaise={() =>
+                        exec('raise', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())
+                      }
+                      onBet={() => exec('bet', bettingOptions(state).fixedAmount ?? betAmount, undefined, getElapsed())}
                       onCheck={() => exec('check', undefined, undefined, getElapsed())}
                       onFold={() => exec('fold', undefined, undefined, getElapsed())}
                       onAllIn={() => exec('allin', undefined, undefined, getElapsed())}
