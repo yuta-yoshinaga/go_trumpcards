@@ -500,7 +500,8 @@ func (ip *IndianPoker) handleCpuActionError(playerIdx, action int, err error) {
 func (ip *IndianPoker) cpuDecide(idx int) (int, int) {
 	action, amount := ip.cpuDecideRaw(idx)
 	if ip.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := ip.bettingLimits()
+		return cpuBetToRaise(action, amount, ip.lastBet, ip.minRaise, maxBet)
 	}
 	pl := ip.players[idx]
 	return correctFixedCPU(action, amount, pl.GetChips(), ip.lastBet, pl.GetCurrentBet(), ip.GetFixedBetAmount(), ip.raiseCount)

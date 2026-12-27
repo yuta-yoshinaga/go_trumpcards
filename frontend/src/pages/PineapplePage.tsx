@@ -361,7 +361,7 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
       {
         key: 'r',
         action: () =>
-          hasOutstandingBet
+          hasOutstandingBet || options.betOpen
             ? apiExec('raise', wager, undefined, getElapsed())
             : apiExec('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
@@ -380,7 +380,7 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
         enabled: !options.allInDisabled,
       },
     ],
-    [apiExec, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
+    [apiExec, hasOutstandingBet, wager, options.allInDisabled, options.betOpen, getElapsed],
   );
   const availableActionBindings = canAct && !loading ? actionBindings : [];
 

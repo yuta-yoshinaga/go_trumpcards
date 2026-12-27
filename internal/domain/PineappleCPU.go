@@ -60,7 +60,8 @@ func (p *Pineapple) handleCpuActionError(playerIdx, action int, err error) {
 func (p *Pineapple) cpuDecide(idx int) (int, int) {
 	action, amount := p.cpuDecideRaw(idx)
 	if p.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := p.bettingLimits()
+		return cpuBetToRaise(action, amount, p.lastBet, p.minRaise, maxBet)
 	}
 	player := p.players[idx]
 	return correctFixedCPU(action, amount, player.GetChips(), p.lastBet, player.GetCurrentBet(), p.GetFixedBetAmount(), p.raiseCount)

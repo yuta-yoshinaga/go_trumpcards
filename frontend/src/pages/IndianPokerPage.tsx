@@ -207,7 +207,7 @@ function IndianPokerPageContent() {
       {
         key: 'r',
         action: () =>
-          hasOutstandingBet
+          hasOutstandingBet || options.betOpen
             ? execApi('raise', wager, undefined, getElapsed())
             : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
@@ -226,7 +226,7 @@ function IndianPokerPageContent() {
         label: 'allin',
       },
     ],
-    [execApi, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
+    [execApi, hasOutstandingBet, wager, options.allInDisabled, options.betOpen, getElapsed],
   );
 
   useActionKeyboardNav({

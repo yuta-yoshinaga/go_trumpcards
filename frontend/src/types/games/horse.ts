@@ -63,6 +63,8 @@ export interface HorseResponse extends BaseGameResponse {
   pot: number;
   /** Chips the human must put in to call; 0 means checking is legal. */
   toCall: number;
+  /** Current highest bet in the betting round. */
+  lastBet?: number;
   /** Smallest raise the running discipline accepts. */
   minRaise: number;
   /** Server-provided fixed amount, when positive. */

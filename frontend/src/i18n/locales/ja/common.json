@@ -862,6 +862,7 @@
     },
     "keyHintsOutstanding": "C: コール / R: レイズ / F: フォールド",
     "keyHintAllIn": "A: オールイン",
+    "keyHintsCheckRaise": "K: チェック / R: レイズ / F: フォールド",
     "keyHintsNormal": "K: チェック / R: ベット / F: フォールド"
   },
   "button": {

@@ -59,6 +59,7 @@ func (p *HorseWebPresenter) buildBase(g interfaces.HorseGame) *controller.HorseW
 	resObj.IsHumanTurn = g.IsHumanTurn()
 	resObj.CommunityCards = cardsToOutputOrEmpty(g.GetCommunityCards())
 	resObj.Pot = g.GetPot()
+	resObj.LastBet = g.GetLastBet()
 	resObj.ToCall = g.GetToCall()
 	resObj.MinRaise = g.GetMinRaise()
 	resObj.MaxBetAmount = g.GetMaxBetAmount()

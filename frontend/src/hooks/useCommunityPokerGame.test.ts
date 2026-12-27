@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { fireEvent, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { omahaApi } from '../api/gameApi';
@@ -59,6 +59,22 @@ describe('useCommunityPokerGame', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     expect(mockExec.mock.calls[0]?.[0]).toBe('reset');
     await waitFor(() => expect(result.current.state).not.toBeNull());
+  });
+
+  it.each([
+    [0, 0, 'bet'],
+    [20, 20, 'raise'],
+    [40, 20, 'raise'],
+  ])('sends %s/%s as %s on R', async (lastBet, currentBet, action) => {
+    const state = flopState(0);
+    state.lastBet = lastBet;
+    state.players[0].currentBet = currentBet;
+    mockExec.mockResolvedValue(state);
+    const { result } = renderHook(() => useCommunityPokerGame(config), { wrapper });
+    await waitFor(() => expect(result.current.canAct && !result.current.loading).toBe(true));
+    mockExec.mockClear();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await waitFor(() => expect(mockExec).toHaveBeenCalledWith(action, 20, undefined, 0));
   });
 
   it('handleManualReset dispatches reset with the meta-AI flag', async () => {

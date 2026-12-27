@@ -70,6 +70,8 @@ type HorseGame interface {
 	GetCommunityCards() []*domain.Card
 	// GetSeatLiveChips 指定席のいまの残高を取得する (ハンド中は卓の値)
 	GetSeatLiveChips(seat int) int
+	// GetLastBet 場のベット額を取得する
+	GetLastBet() int
 	// GetToCall 人間の席がコールに要する額を取得する (0 ならチェック可)
 	GetToCall() int
 	// GetMinRaise いまの種目の最小レイズ幅を取得する

@@ -242,7 +242,7 @@ function ShortDeckPageContent() {
       {
         key: 'r',
         action: () =>
-          hasOutstandingBet
+          hasOutstandingBet || options.betOpen
             ? execApi('raise', wager, undefined, getElapsed())
             : execApi('bet', wager, undefined, getElapsed()),
         label: 'raiseOrBet',
@@ -261,7 +261,7 @@ function ShortDeckPageContent() {
         enabled: !options.allInDisabled,
       },
     ],
-    [execApi, hasOutstandingBet, wager, options.allInDisabled, getElapsed],
+    [execApi, hasOutstandingBet, wager, options.allInDisabled, options.betOpen, getElapsed],
   );
 
   useActionKeyboardNav({

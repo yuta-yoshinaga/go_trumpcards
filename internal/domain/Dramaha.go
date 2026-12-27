@@ -918,7 +918,8 @@ func (o *Dramaha) bettingLimits() (maxRaises, maxBetAmount int) {
 func (o *Dramaha) cpuDecide(idx int) (int, int) {
 	action, amount := o.cpuDecideRaw(idx)
 	if o.config.BettingLimit != BettingLimitFixed {
-		return action, amount
+		_, maxBet := o.bettingLimits()
+		return cpuBetToRaise(action, amount, o.lastBet, o.minRaise, maxBet)
 	}
 	player := o.players[idx]
 	return correctFixedCPU(action, amount, player.GetChips(), o.lastBet, player.GetCurrentBet(), o.GetFixedBetAmount(), o.raiseCount)
