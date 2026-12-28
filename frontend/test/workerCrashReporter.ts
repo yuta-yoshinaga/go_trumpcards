@@ -1,3 +1,5 @@
+import type { ChildProcess } from 'node:child_process';
+import { channel } from 'node:diagnostics_channel';
 import type { Reporter } from 'vitest/reporters';
 
 function displayPath(file: string): string {
@@ -8,11 +10,22 @@ function displayPath(file: string): string {
 
 /** Reports test files that did not finish when a Vitest worker exits unexpectedly. */
 export default class WorkerCrashReporter implements Reporter {
+  private readonly childProcessChannel = channel('child_process');
+  private readonly reportChildExit = (message: unknown): void => {
+    const { process: child } = message as { process: ChildProcess };
+    child.on('exit', (code, signal) => {
+      if (!child.killed && (signal !== null || (code !== null && code !== 0))) {
+        process.stderr.write(`vitest-worker-diagnostic: exit: pid=${child.pid} code=${code} signal=${signal}\n`);
+      }
+    });
+  };
   private scheduled = new Set<string>();
   private started = new Set<string>();
   private completed = new Set<string>();
 
   onTestRunStart(specifications: Parameters<NonNullable<Reporter['onTestRunStart']>>[0]): void {
+    this.childProcessChannel.unsubscribe(this.reportChildExit);
+    this.childProcessChannel.subscribe(this.reportChildExit);
     this.scheduled = new Set(specifications.map(({ moduleId }) => moduleId));
     this.started.clear();
     this.completed.clear();
@@ -27,6 +40,7 @@ export default class WorkerCrashReporter implements Reporter {
   }
 
   onTestRunEnd(...[, , reason]: Parameters<NonNullable<Reporter['onTestRunEnd']>>): void {
+    this.childProcessChannel.unsubscribe(this.reportChildExit);
     // Ctrl+C and --bail leave files unrun on purpose; that is not a worker crash.
     if (reason === 'interrupted') return;
 

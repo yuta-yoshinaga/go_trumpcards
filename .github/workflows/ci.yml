@@ -283,6 +283,13 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=12288
         run: bun run test:coverage -- --shard=${{ matrix.shard }}/4
 
+      # #12072: capture kernel OOM kills when a Vitest worker exits unexpectedly.
+      - name: Show kernel OOM kills
+        if: failure()
+        run: |
+          sudo dmesg | grep -iE 'out of memory|killed process' || echo 'no kernel OOM kills'
+          free -m
+
       - name: Upload frontend coverage to Codecov
         # 落ちたシャードも部分カバレッジを投げる。理由は backend 側と同じ (#4991)。
         if: ${{ !cancelled() }}
