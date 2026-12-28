@@ -15,8 +15,9 @@ export default class WorkerCrashReporter implements Reporter {
   private readonly reportChildExit = (message: unknown): void => {
     const { process: child } = message as { process: ChildProcess };
     child.on('exit', (code, signal) => {
+      if (!child.spawnargs.some((arg) => arg.replaceAll('\\', '/').endsWith('vitest/dist/workers/forks.js'))) return;
       // `killed` is set when Vitest stopped the worker itself.
-      if (!child.killed && (signal !== null || (code !== null && code !== 0))) {
+      if (!child.killed) {
         process.stderr.write(`vitest-worker-diagnostic: exit: pid=${child.pid} code=${code} signal=${signal}\n`);
       }
     });
