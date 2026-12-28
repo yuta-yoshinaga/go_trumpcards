@@ -15,7 +15,7 @@ describe('WorkerCrashReporter', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
 
-    reporter.onTestRunStart([{ moduleId: file }] as never);
+    reporter.onTestRunStart();
     reporter.onTestModuleStart({ moduleId: file, relativeModuleId: 'src/a.test.ts' } as never);
     reporter.onTestRunEnd([], [], 'passed');
 
@@ -26,7 +26,7 @@ describe('WorkerCrashReporter', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
 
-    reporter.onTestRunStart([{ moduleId: file }] as never);
+    reporter.onTestRunStart();
     reporter.onTestModuleStart({ moduleId: file, relativeModuleId: 'src/a.test.ts' } as never);
     reporter.onTestModuleEnd({ moduleId: file, relativeModuleId: 'src/a.test.ts' } as never);
     reporter.onTestRunEnd([], [], 'passed');
@@ -38,8 +38,8 @@ describe('WorkerCrashReporter', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
 
-    reporter.onTestRunStart([{ moduleId: file }] as never);
-    reporter.onTestRunEnd([], [], 'passed');
+    reporter.onTestRunStart();
+    reporter.onTestRunEnd([{ moduleId: file }] as never, [], 'passed');
 
     expect(write).toHaveBeenCalledWith('vitest-worker-diagnostic: not-started: src/a.test.ts\n');
   });
@@ -48,7 +48,7 @@ describe('WorkerCrashReporter', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
 
-    reporter.onTestRunStart([{ moduleId: file }] as never);
+    reporter.onTestRunStart();
     reporter.onTestModuleStart({ moduleId: file, relativeModuleId: 'src/a.test.ts' } as never);
     reporter.onTestModuleEnd({ moduleId: file, relativeModuleId: 'src/a.test.ts' } as never);
     reporter.onTestRunEnd([], [], 'passed');
@@ -62,7 +62,7 @@ describe('WorkerCrashReporter', () => {
     const reporter = new WorkerCrashReporter();
     const testModule = { moduleId: '/repo/frontend/src/a.test.ts', relativeModuleId: 'src/a.test.ts' };
 
-    reporter.onTestRunStart([{ moduleId: testModule.moduleId }] as never);
+    reporter.onTestRunStart();
     reporter.onTestModuleStart(testModule as never);
     reporter.onTestModuleEnd(testModule as never);
     reporter.onTestRunEnd([], [], 'passed');
@@ -74,8 +74,8 @@ describe('WorkerCrashReporter', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
 
-    reporter.onTestRunStart([{ moduleId: file }] as never);
-    reporter.onTestRunEnd([], [], 'interrupted');
+    reporter.onTestRunStart();
+    reporter.onTestRunEnd([{ moduleId: file }] as never, [], 'interrupted');
 
     expect(write).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe('WorkerCrashReporter', () => {
     const reporter = new WorkerCrashReporter();
     const child = Object.assign(new EventEmitter(), { pid: 4321, killed });
 
-    reporter.onTestRunStart([] as never);
+    reporter.onTestRunStart();
     channel('child_process').publish({ process: child });
     child.emit('exit', code, signal);
 
@@ -106,7 +106,7 @@ describe('WorkerCrashReporter', () => {
   it('does not report a child published after the run ends', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
-    reporter.onTestRunStart([] as never);
+    reporter.onTestRunStart();
     reporter.onTestRunEnd([], [], 'passed');
 
     const child = Object.assign(new EventEmitter(), { pid: 4321, killed: false });
@@ -119,8 +119,8 @@ describe('WorkerCrashReporter', () => {
   it('does not duplicate subscriptions when a run starts twice', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const reporter = new WorkerCrashReporter();
-    reporter.onTestRunStart([] as never);
-    reporter.onTestRunStart([] as never);
+    reporter.onTestRunStart();
+    reporter.onTestRunStart();
 
     const child = Object.assign(new EventEmitter(), { pid: 4321, killed: false });
     channel('child_process').publish({ process: child });

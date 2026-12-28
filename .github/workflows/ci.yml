@@ -287,7 +287,11 @@ jobs:
       - name: Show kernel OOM kills
         if: failure()
         run: |
-          sudo dmesg | grep -iE 'out of memory|killed process' || echo 'no kernel OOM kills'
+          if log=$(sudo dmesg); then
+            grep -iE 'out of memory|killed process' <<< "$log" || echo 'no kernel OOM kills'
+          else
+            echo 'dmesg is unavailable'
+          fi
           free -m
 
       - name: Upload frontend coverage to Codecov
