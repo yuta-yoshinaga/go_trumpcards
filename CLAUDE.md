@@ -7,7 +7,7 @@ Go implementations of 383 trump card game algorithms (blackjack, poker, hearts, 
 | Tool | Version |
 |------|---------|
 | [Go](https://go.dev/) | 1.27.x (`go.mod` declares `go 1.27.0`; Workers build with Go 1.27 and `GOEXPERIMENT=nojsonv2` (ADR-0043); `toolchain go1.27.5`) |
-| [Node.js](https://nodejs.org/) | 24.x |
+| [Node.js](https://nodejs.org/) | 26.x |
 | [Bun](https://bun.sh/) | 1.4.4 |
 | [jq](https://jqlang.github.io/jq/) | any (required by the `.claude/settings.json` commit-gate hooks — they silently no-op without it) |
 | [Python](https://www.python.org/) | 3.x (required by the `.claude/settings.json` command guards — they silently no-op without it, except `git-restore-guard`, which then denies restore/checkout) |

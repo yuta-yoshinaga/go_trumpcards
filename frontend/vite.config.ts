@@ -49,7 +49,10 @@ export default defineConfig({
     // カタログ検査が全ルートを描くので、**上限は件数に比例して効かなくなる** ──
     // runner は 16 GB あるので 12 GB へ上げる。次に当たったらシャード数を増やす
     // ほうが筋が良い (上限の引き上げは 3 度目)。
-    execArgv: ['--max-old-space-size=12288'],
+    // Node 26 exposes localStorage as undefined without --localstorage-file.
+    // Vitest preserves existing global keys, so happy-dom cannot replace it.
+    // Disable Node's built-in Web Storage to keep #12240 tests working.
+    execArgv: ['--max-old-space-size=12288', '--no-experimental-webstorage'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],

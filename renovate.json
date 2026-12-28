@@ -34,7 +34,6 @@
       "description": "No check on a Renovate pull request tries these: they run on a release, a deploy or after a merge, or skip bots. A person reads the changes before merging",
       "matchDepNames": [
         "actions/deploy-pages",
-        "actions/setup-node",
         "actions/upload-pages-artifact",
         "anthropics/claude-code-action",
         "github/codeql-action",
