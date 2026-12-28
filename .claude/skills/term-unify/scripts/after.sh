@@ -19,7 +19,7 @@ done < <(git diff HEAD --numstat -- "${files[@]}")
 # Repetition check on Japanese locale files in the selected scope.
 for file in "${files[@]}"; do
   [[ "$file" == */ja/*.json ]] || continue
-  if ! python3 - "$file" <<'PY'
+  if ! python3 -I - "$file" <<'PY'
 import re, sys
 pattern = re.compile(r'(\S+)（\1）')
 found = False

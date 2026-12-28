@@ -40,7 +40,7 @@ Flatten nested JSON objects to leaf key paths joined with dots. For every key pr
 Run this Python 3 scanner, adapting `FILES` to the selected scope. It prints the required finding format and validates actual locale JSON values:
 
 ```bash
-python3 - "${FILES[@]}" <<'PY'
+python3 -I - "${FILES[@]}" <<'PY'
 import json, pathlib, re, sys
 roots = [pathlib.Path('frontend/src/i18n/locales'), pathlib.Path('internal/i18n/locales')]
 files = sys.argv[1:]

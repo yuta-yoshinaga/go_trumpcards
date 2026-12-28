@@ -7,7 +7,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'proc-kill-guard: cannot inspect command because python3 is unavailable' >&2
   echo '{}'; exit 0
 fi
-blocked=$(python3 - "$cmd" <<'PY'
+blocked=$(python3 -I - "$cmd" <<'PY'
 import re, shlex, sys
 
 def strip_heredocs(source):

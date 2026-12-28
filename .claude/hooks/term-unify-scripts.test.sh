@@ -62,7 +62,8 @@ mkdir -p frontend/src/i18n/locales/ja frontend/src/i18n/locales/en internal/i18n
 printf '{"key":"日本語"}\n' > frontend/src/i18n/locales/ja/only.json
 printf '{"key":"English"}\n' > frontend/src/i18n/locales/en/only.json
 printf '{"key":"日本語"}\n' > internal/i18n/locales/ja/half.json
-sed -n '/^python3 - "${FILES\[@\]}" <<'"'"'PY'"'"'$/,/^PY$/p' auditor.md | sed '1d;$d' > scanner.py
+sed -n '/^python3 -I - "${FILES\[@\]}" <<'"'"'PY'"'"'$/,/^PY$/p' auditor.md | sed '1d;$d' > scanner.py
+[[ -s scanner.py ]]
 output=$(python3 scanner.py only.json half.json)
 [[ "$output" != *'internal/i18n/locales/only.json::missing-twin:'* ]]
 [[ "$output" == *'internal/i18n/locales/half.json::missing-twin:en'* ]]

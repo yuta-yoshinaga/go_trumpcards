@@ -7,7 +7,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'NOTE IDENT_GONE python3 unavailable'
   exit 0
 fi
-python3 - "$wt" "${ALLOW_IDENT_GONE:-}" <<'PY'
+python3 -I - "$wt" "${ALLOW_IDENT_GONE:-}" <<'PY'
 import os, re, subprocess, sys
 from collections import Counter
 

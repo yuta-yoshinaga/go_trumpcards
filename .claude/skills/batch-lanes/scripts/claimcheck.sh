@@ -3,7 +3,7 @@ set -euo pipefail
 if (($# != 2)); then echo "usage: claimcheck.sh <worktree> <text>" >&2; exit 2; fi
 worktree=$1 text=$2
 if [[ "$text" == *"claim-check: skip"* ]]; then exit 0; fi
-python3 - "$worktree" "$text" <<'PY'
+python3 -I - "$worktree" "$text" <<'PY'
 import os, re, subprocess, sys
 root, text = sys.argv[1:]
 bad = []
