@@ -44,7 +44,7 @@ while IFS= read -r src; do
     continue
   fi
   git diff -U0 "$BASE" -- "$src" > "$TMP/diff"
-  python3 - "$out/coverage-final.json" "$src" "$TMP/diff" >"$TMP/row" <<'PY'
+  python3 -I - "$out/coverage-final.json" "$src" "$TMP/diff" >"$TMP/row" <<'PY'
 import json, re, sys
 coverage_path, source_path, diff_path = sys.argv[1:]
 changed = set()

@@ -22,7 +22,7 @@ cleanup() {
   if [[ -n "${server_pid:-}" ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi
 }
 trap cleanup EXIT INT TERM
-if [[ "${E2E_SKIP_BUILD:-0}" != 1 ]] && ! python3 - "$port" <<'PY'
+if [[ "${E2E_SKIP_BUILD:-0}" != 1 ]] && ! python3 -I - "$port" <<'PY'
 import socket, sys
 s = socket.socket()
 try: s.bind(("127.0.0.1", int(sys.argv[1])))

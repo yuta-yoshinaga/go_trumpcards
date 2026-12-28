@@ -52,7 +52,11 @@ jobs:
         run: |
           set -eo pipefail
           found=0
-          for t in .claude/hooks/*.test.sh .github/scripts/*.test.sh; do
+          if ! compgen -G '.agents/hooks/*.test.sh' >/dev/null; then
+            echo "no agent hook tests were found" >&2
+            exit 1
+          fi
+          for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh .github/scripts/*.test.sh; do
             [ -e "$t" ] || continue
             found=$((found + 1))
             echo "== $t"

@@ -7,7 +7,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'worktree-branch-guard: cannot inspect command because python3 is unavailable' >&2
   echo '{}'; exit 0
 fi
-matches=$(python3 - "$cmd" <<'PY'
+matches=$(python3 -I - "$cmd" <<'PY'
 import shlex, sys
 source = sys.argv[1]
 try:

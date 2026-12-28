@@ -46,7 +46,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   fi
   exit 0
 fi
-python3 -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
+python3 -I -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
 import importlib.util, json, os, re, subprocess, sys
 source, parser_path = sys.argv[1:]
 def deny(reason):

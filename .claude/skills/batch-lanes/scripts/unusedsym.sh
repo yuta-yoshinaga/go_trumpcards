@@ -2,7 +2,7 @@
 set -uo pipefail
 worktree="${1:?usage: unusedsym.sh <worktree>}"
 cd "$worktree" || exit 2
-python3 - "$worktree" <<'PY'
+python3 -I - "$worktree" <<'PY'
 import os, re, subprocess, sys
 root = sys.argv[1]
 allowed = set(os.environ.get("ALLOW_UNUSED", "").split())

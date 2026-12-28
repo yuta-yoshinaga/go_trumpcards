@@ -90,7 +90,7 @@ page_repeat="${E2E_PAGE_REPEAT:-3}"
 [[ "$page_repeat" =~ ^[0-9]+$ ]] || { echo "E2E_PAGE_REPEAT must be numeric" >&2; exit 2; }
 repeat_arg=()
 if (( page_change && ! full_sweep && repeat > 1 )); then repeat_arg+=("--repeat-each=$repeat"); fi
-mapfile -t deleted_routes < <(python3 - "$wt" <<'PYROUTES'
+mapfile -t deleted_routes < <(python3 -I - "$wt" <<'PYROUTES'
 import re, subprocess, sys
 root = sys.argv[1]
 diffs = []
@@ -134,7 +134,7 @@ if (( frontend )); then
   if (( page_change )); then
     for page in "${pages[@]}"; do
       page="${page%Page.tsx}"
-      route="$(python3 - "$wt/frontend/src/constants/gameRoutes.ts" "$page" <<'PY'
+      route="$(python3 -I - "$wt/frontend/src/constants/gameRoutes.ts" "$page" <<'PY'
 import re, sys
 text = open(sys.argv[1]).read()
 for path, name in re.findall(r"\{[^}]*?path:\s*['\"]([^'\"]+)['\"][^}]*?page:\s*['\"]([^'\"]+)['\"]", text, re.S):

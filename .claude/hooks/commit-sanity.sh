@@ -39,7 +39,7 @@ cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 # and by path-limited commits. Inspect every parsed command segment.
 unsafe_commit_args=0
 if command -v python3 >/dev/null 2>&1; then
-  parsed=$(python3 -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
+  parsed=$(python3 -I -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
 import importlib.util, os, subprocess, sys
 
 command = sys.argv[1]

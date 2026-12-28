@@ -46,7 +46,7 @@ go run ./cmd/server                # Start REST API + web GUI server (direct)
 # Test
 go test -tags test ./...                                              # Run all Go tests
 go test -tags test -coverprofile=coverage.out -covermode=set ./...    # Coverage report
-for t in .claude/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Hook/guard self-tests (CI-gating; run after editing .claude/)
+for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh; do bash "$t" || echo "FAIL $t"; done  # Hook/guard self-tests (CI-gating; run after editing hooks)
 
 # Format
 goimports -w .               # Format and organize imports (use goimports, not gofmt; `./...` is a go tool pattern goimports does not accept)
