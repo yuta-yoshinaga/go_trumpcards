@@ -10,6 +10,7 @@ _SHELLS = {"bash", "sh", "dash", "zsh", "ksh", "su"}
 _SHELL = r"(?:\S*/)?(?:bash|sh|dash|zsh|ksh)(?:\s+-\S+)*\s*"
 _READS_HEREDOC = re.compile(rf"(?:^|[;&|(\s]){_SHELL}$")
 _PIPES_TO_SHELL = re.compile(rf"\|\s*{_SHELL}(?:$|[;&|)])")
+_OPEN_CASE = re.compile(r"(?:^|[;&|(\s])case\s+\S+\s+in\s(?!.*\besac\b)", re.DOTALL)
 # Operators inside quotes are text. They get these stand-ins until the words are split.
 _HIDDEN = {ord(c): 0xE010 + i for i, c in enumerate(_DELIMS + "<>")}
 _SHOWN = {stand_in: c for c, stand_in in _HIDDEN.items()}
@@ -34,6 +35,17 @@ def _heredocs(source, scripts):
             if end is not None:
                 if _READS_HEREDOC.search(before) or _PIPES_TO_SHELL.search(line[m.end():]):
                     scripts.append("".join(lines[i:end]))
+                if m.group(4) and "\\" not in m.group(4):
+                    # The marker is not quoted, so the shell runs the substitutions in the text.
+                    body = "".join(lines[i:end])
+                    j = 0
+                    while j < len(body):
+                        if body[j] == "\\" and j + 1 < len(body) and body[j + 1] in "$`\\":
+                            j += 2
+                        elif body[j] == "`" or (body.startswith("$(", j) and not body.startswith("$((", j)):
+                            j, _ = _substitution(body, j, scripts)
+                        else:
+                            j += 1
                 out.extend("\n" if lines[j].endswith("\n") else "" for j in range(i, end))
                 out.append("\n" if lines[end].endswith("\n") else "")
                 i = end + 1
@@ -45,6 +57,7 @@ def _closing(source, start):
     depth = 1
     quote = None
     i = start
+    word = False
     while i < len(source):
         c = source[i]
         if c == "\\" and quote != "'":
@@ -52,16 +65,52 @@ def _closing(source, start):
         elif quote:
             if c == quote:
                 quote = None
+        elif c == "#" and not word:
+            while i < len(source) and source[i] != "\n":
+                i += 1
+            word = False
+            continue
         elif c in "'\"":
             quote = c
         elif c == "(":
             depth += 1
         elif c == ")":
+            if depth == 1 and _OPEN_CASE.search(source[start:i]) and re.search(r"\besac\b", source[i:]):
+                i += 1
+                word = False
+                continue  # the end of a case pattern
             depth -= 1
             if not depth:
                 return i
+        if not quote:
+            word = c not in " \t\r\n;&|()"
         i += 1
     raise ValueError("unclosed substitution")
+
+
+def _substitution(source, index, texts):
+    """Collect the command text of the substitution at index.
+
+    Return the position after it, and the substitution as text for a double quoted word.
+    """
+    backtick = source[index] == "`"
+    start = index + (1 if backtick else 2)
+    if backtick:
+        end = start
+        inner = []
+        while end < len(source) and source[end] != "`":
+            if source[end] == "\\" and end + 1 < len(source) and source[end + 1] in "`$\\":
+                end += 1
+            inner.append(source[end])
+            end += 1
+        if end == len(source):
+            raise ValueError("unclosed substitution")
+        texts.append("".join(inner))
+    else:
+        end = _closing(source, start)
+        texts.append(source[start:end])
+    text = source[index:end + 1].translate(_HIDDEN).replace("\\", "\\\\").replace('"', '\\"')
+    return end + 1, text
 
 
 def _prepare(source, texts):
@@ -90,13 +139,8 @@ def _prepare(source, texts):
                 i += 2
                 continue
             if c == "`" or (source.startswith("$(", i) and not source.startswith("$((", i)):
-                start = i + (1 if c == "`" else 2)
-                end = source.find("`", start) if c == "`" else _closing(source, start)
-                if end < 0:
-                    raise ValueError("unclosed substitution")
-                texts.append(source[start:end])
-                out.append(source[i:end + 1].translate(_HIDDEN).replace("\\", "\\\\").replace('"', '\\"'))
-                i = end + 1
+                i, text = _substitution(source, i, texts)
+                out.append(text)
                 continue
             out.append(c.translate(_HIDDEN))
             if c == '"':
@@ -133,11 +177,11 @@ def _prepare(source, texts):
             word = True
             number = False
             continue
-        if c == "`":
-            # What stands between the backticks is a command of its own.
-            out.append("\n")
-            word = False
-            i += 1
+        if c == "`" or (source.startswith("$(", i) and not source.startswith("$((", i)):
+            i, text = _substitution(source, i, texts)
+            out.append('"' + text + '"')
+            word = True
+            number = False
             continue
         if c in "<>" and word and not number and source[i - 1] not in "<>":
             # A redirection ends the word before it: `push>log` is `push >log`.

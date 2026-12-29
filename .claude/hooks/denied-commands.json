@@ -478,5 +478,21 @@
   {
     "guard": ".claude/hooks/bulk-add-guard.sh",
     "command": "git add . -- -nfile"
+  },
+  {
+    "guard": ".agents/hooks/git-safety-guard.py",
+    "command": "git -C $(pwd) push"
+  },
+  {
+    "guard": ".agents/hooks/git-safety-guard.py",
+    "command": "git -C `pwd` push"
+  },
+  {
+    "guard": ".claude/hooks/git-restore-guard.sh",
+    "command": "git -C $(pwd) restore README.md"
+  },
+  {
+    "guard": ".claude/hooks/git-restore-guard.sh",
+    "command": "cat <<EOF\n$(git restore README.md)\nEOF"
   }
 ]
