@@ -17,9 +17,6 @@ for command in 'git add ./*' 'git add **' 'git add ..' 'git add ../*' 'git add "
 for command in 'git add ../other/file' 'git add src/*' "git add '*.go'"; do run pass "$command"; done
 reason=$(jq -nc '{tool_input:{command:"git add -A"}}' | bash "$hook")
 if [[ "$reason" != *'git add <path>'* || "$reason" != *'deletions'* ]]; then echo 'FAIL staging guidance'; fail=1; fi
-inline=$(jq -r '.. | objects | .command? // empty | select(contains("local-only files"))' "$(dirname "$hook")/../settings.json")
-reason=$(jq -nc '{tool_input:{command:"git checkout HEAD -- ."}}' | bash -c "$inline")
-if [[ "$reason" != *'local-only files'* || "$reason" != *'particular paths'* ]]; then echo 'FAIL checkout guidance'; fail=1; fi
 mkdir -p "$tmp/lib"
 cp "$hook" "$tmp/bulk-add-guard.sh"
 hook="$tmp/bulk-add-guard.sh"

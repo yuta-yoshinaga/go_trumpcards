@@ -9,6 +9,7 @@
 | Add/remove a Web API endpoint | [`docs/architecture.md`](architecture.md) (Web API in Key patterns), [`api/openapi.yaml`](../api/openapi.yaml) |
 | Change request/response schema of a Web API endpoint | [`api/openapi.yaml`](../api/openapi.yaml) |
 | Change architecture or layer structure | [`README.md`](../README.md) (Architecture), [`CLAUDE.md`](../CLAUDE.md) (Architecture), [`docs/architecture.md`](architecture.md) |
+| Change distributed safety hooks or their distribution | [`docs/shared-hooks.md`](shared-hooks.md), the manifest and denied-command cases as applicable |
 | Change Git workflow or CI/CD | [`CLAUDE.md`](../CLAUDE.md) (Git Workflow) |
 | Modify anything under `frontend/` | Run `cd frontend && bun run build`, `cd frontend && bun run check`, and `cd frontend && bun run test` and ensure all three pass before committing |
 | Add/remove frontend source files or change testing approach | Update Testing section in [`frontend/CLAUDE.md`](../frontend/CLAUDE.md) |

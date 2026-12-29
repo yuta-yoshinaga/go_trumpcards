@@ -193,6 +193,7 @@ Always read [`DESIGN.md`](DESIGN.md) before making any visual or UI decisions. A
 | Topic | File |
 |-------|------|
 | Architecture & key patterns | [`docs/architecture.md`](docs/architecture.md) |
+| Shared safety hook distribution | [`docs/shared-hooks.md`](docs/shared-hooks.md) |
 | Architecture Decision Records | [`docs/adr/`](docs/adr/) |
 | Documentation maintenance map (change type → docs to update) | [`docs/documentation-maintenance.md`](docs/documentation-maintenance.md) |
 | Cloudflare Workers (per-worker game list, build) | [`docs/cloudflare-workers.md`](docs/cloudflare-workers.md) |

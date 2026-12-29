@@ -42,6 +42,18 @@ payloads = [
 ]
 
 fail = 0
+guidance = [cmd for _, cmd in inline if 'local-only files' in cmd]
+if len(guidance) != 1:
+    print('FAIL  checkout guidance hook not found uniquely')
+    fail = 1
+else:
+    result = subprocess.run(['bash', '-c', guidance[0]], input=json.dumps({'tool_input': {'command': 'git ' + CO + ' HEAD -- .'}}), capture_output=True, text=True)
+    try:
+        reason = json.loads(result.stdout)['hookSpecificOutput']['permissionDecisionReason']
+        assert result.returncode == 0 and all(x in reason for x in ('node_modules', '.claude/skills', 'TinyGo build', 'public/sounds', 'particular paths'))
+    except (ValueError, KeyError, AssertionError):
+        print('FAIL  checkout guidance')
+        fail = 1
 for i, (ev, cmd) in enumerate(inline):
     for p in payloads:
         blob = json.dumps({"tool_input": {"command": p, "file_path": "/tmp/probe.go"},

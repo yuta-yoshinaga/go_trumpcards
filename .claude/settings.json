@@ -51,7 +51,7 @@
           },
           {
             "type": "command",
-            "command": "cmd=$(jq -r '.tool_input.command'); if printf '%s' \"$cmd\" | grep -qE '(^|[^[:alnum:]_-])git[[:space:]]+(checkout[[:space:]]+[^[:space:]]+[[:space:]]+--[[:space:]]+\\.([[:space:]]|$))'; then printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Blocked: this repository has local-only files that may be lost. Specify particular paths instead of git checkout <ref> -- . to avoid discarding their changes.\"}}'; else echo '{}'; fi",
+            "command": "cmd=$(jq -r '.tool_input.command'); if printf '%s' \"$cmd\" | grep -qE '(^|[^[:alnum:]_-])git[[:space:]]+(checkout[[:space:]]+[^[:space:]]+[[:space:]]+--[[:space:]]+\\.([[:space:]]|$))'; then printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Blocked: this repository has local-only files such as node_modules, vendored .claude/skills, TinyGo build folders, and public/sounds that may be lost. Specify particular paths instead of git checkout <ref> -- . to avoid discarding their changes.\"}}'; else echo '{}'; fi",
             "timeout": 5,
             "statusMessage": "Guarding against discarding changes with git checkout..."
           },
