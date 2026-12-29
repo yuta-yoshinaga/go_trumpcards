@@ -119,7 +119,7 @@ for name, args, cwd in commands:
                 positional.append(x); j+=1
             if positional:
                 resolves=subprocess.run(['git','-C',root,'rev-parse','--verify',f'{positional[0]}^{{commit}}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
-                if not resolves and len(positional)==1 and not os.path.lexists(os.path.join(root,positional[0])):
+                if not resolves and len(positional)==1 and not set(positional[0])&set('*?[:\\') and not os.path.lexists(os.path.join(root,positional[0])):
                     # git makes a local branch when only a remote has one of this name.
                     remote=subprocess.run(['git','-C',root,'for-each-ref','refs/remotes/*/'+positional[0]],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
                     resolves=bool(remote.stdout.strip())

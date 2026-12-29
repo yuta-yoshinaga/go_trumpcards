@@ -309,6 +309,24 @@ def _inner_text(name, args, piped):
     return None
 
 
+def _find_runs(args):
+    """Return the words of each command that find runs."""
+    runs = []
+    for i, arg in enumerate(args):
+        if arg in {"-exec", "-execdir", "-ok", "-okdir"}:
+            words = args[i + 1:]
+            words = _without_prefix(words[:words.index(";")] if ";" in words else words)
+            if words:
+                runs.append(words)
+    return runs
+
+
+def _run_by_find(words, directory, depth):
+    name, args = os.path.basename(words[0]), words[1:]
+    text = _inner_text(name, args, None)
+    return [(name, args, directory)] if text is None else commands(text, directory, depth + 1)
+
+
 def commands(source, cwd, depth=0):
     """Return (name, arguments, directory) of each command, in the order of the source.
 
@@ -337,11 +355,9 @@ def commands(source, cwd, depth=0):
         if words:
             name, args = os.path.basename(words[0]), words[1:]
             last = (name, args)
-            runs = next((i for i, arg in enumerate(args) if arg in {"-exec", "-execdir", "-ok"}), None)
-            if name == "find" and runs is not None:
-                name, args = os.path.basename((args[runs + 1:] or [""])[0]), args[runs + 2:]
-                if args and args[-1] == ";":
-                    args = args[:-1]
+            for run in _find_runs(args) if name == "find" else []:
+                for directory in here:
+                    found += _run_by_find(run, directory, depth)
             text = _inner_text(name, args, piped)
             if name == "cd":
                 targets = [_cd(args, directory) for directory in here]
