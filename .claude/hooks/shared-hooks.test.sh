@@ -42,6 +42,14 @@ for expr in 'module.tokens()' 'module.segments()' 'other.tokens()' 'from shell_s
   printf 'import shell_segments as module\nimport shell_segments as other\n%s\n' "$expr" > "$dst/.agents/hooks/extra.py"
   named_failure .agents/hooks/extra.py
 done
+# An import list may span lines.
+printf 'from shell_segments import (\n    commands,  # still there\n    tokens as t,\n)\n' > "$dst/.agents/hooks/extra.py"
+named_failure 'extra.py:3 tokens'
+printf 'from shell_segments import (\n    commands,\n)\nimport shell_segments\nPATH = "lib/shell_segments.py"\n' > "$dst/.agents/hooks/extra.py"
+bash "$script" check
+# A hook that cannot be read cannot be inspected.
+printf 'import shell_segments \377\n' > "$dst/.agents/hooks/extra.py"
+named_failure 'extra.py: cannot read'
 printf 'import shell_segments as module\nmodule.commands()\n' > "$dst/.agents/hooks/extra.py"
 bash "$script" check
 printf '# path: .claude/hooks/lib/shell_segments.py\n' > "$dst/.agents/hooks/extra.py"
@@ -59,6 +67,14 @@ for bad in '../source/same' 'scripts/../same' "$src/same" $'same\nsame' '' '# on
 done
 rm "$src/same"
 cp "$base/manifest" "$src/.claude/hooks/shared-hooks.manifest"
+# A file that cannot be written must leave every other file as it was.
+printf 'scripts/example.sh\nblocked/file\n.claude/hooks/shared-hooks.manifest\n' > "$src/.claude/hooks/shared-hooks.manifest"
+printf 'new\n' >> "$src/scripts/example.sh"
+mkdir "$src/blocked"; printf x > "$src/blocked/file"; printf 'not a folder\n' > "$dst/blocked"
+cp -a "$dst" "$base/before-write"
+fail bash "$script" sync "$sha"
+diff -r "$dst" "$base/before-write"
+rm -r "$src/blocked" "$dst/blocked"
 # Replacing the running script must not interrupt installation.
 mkdir -p "$src/scripts" "$dst/scripts"
 cp "$script" "$dst/scripts/shared-hooks.sh"

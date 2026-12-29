@@ -33,11 +33,15 @@ CI では checkout の後に、固定した版との差を検査し、配られ�
 ```yaml
 - name: Check shared hooks
   run: bash scripts/shared-hooks.sh check
+- name: Run hook tests
+  run: |
+    set -e
+    for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh; do bash "$t"; done
 ```
 
 同じ名前の hook が既にあるリポジトリでは、`sync` が中身を置き換える。言語固有の検査が入っていれば、先に別の hook へ移す。置き換えたあとに `git diff` で、消えた検査が無いかを読む。
 
-`check` は GitHub から固定 SHA の内容を取得するため、GitHub に届かないと失敗する。ローカルでは `SHARED_HOOKS_SOURCE` に配布元の作業ツリーパスを指定すると、その内容を参照できる。
+`check` は GitHub から固定 SHA の内容を取得するため、GitHub に届かないと失敗する。`SHARED_HOOKS_SOURCE` に配布元の作業ツリーのパスを指定すると、取得の代わりにそこを読む。配布元の変更を試すためのもので、CI では設定しない。
 
 ## 更新と変更
 

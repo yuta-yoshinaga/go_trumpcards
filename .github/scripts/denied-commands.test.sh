@@ -23,6 +23,10 @@ for ref in ('HEAD', 'refs/heads/other'):
     subprocess.run(['git', '-C', str(repo), 'update-ref', ref, commit], check=True)
 for name in ('README.md', 'frontend/a.txt'):
     (repo / name).write_text('modified\n')
+# With an empty index every commit is denied for being empty, which would hide a
+# guard that no longer looks at the options.
+(repo / 'staged.txt').write_text('staged\n')
+subprocess.run(['git', '-C', str(repo), 'add', 'staged.txt'], check=True)
 path = root / '.claude/hooks/denied-commands.json'
 guards = {
     '.claude/hooks/git-restore-guard.sh',

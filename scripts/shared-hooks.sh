@@ -77,17 +77,19 @@ def inspect_functions():
         for file in directory.rglob('*'):
             if not file.is_file() or file.name.endswith('.test.sh') or file == library or file == root / MANIFEST: continue
             try: text = file.read_text(encoding='utf-8')
-            except (OSError, UnicodeError): continue
+            except (OSError, UnicodeError) as e:
+                print(f'{file.relative_to(root)}: cannot read: {e}', file=sys.stderr); ok = False; continue
             lines = text.splitlines()
             relevant = [line for line in lines if 'shell_segments' in line and not re.match(r'^\s*#.*shell_segments(?:\.py)?', line)]
             if not relevant: continue
             modules = set(re.findall(r'\b([A-Za-z_]\w*)\s*=\s*(?:importlib\.util\.)?module_from_spec\s*\(', text))
             modules.update(alias or 'shell_segments' for alias in re.findall(r'\bimport\s+shell_segments(?:\s+as\s+([A-Za-z_]\w*))?', text))
             imports = []
-            for m in re.finditer(r'\bfrom\s+shell_segments\s+import\s+([^\n;#]+)', text):
-                for part in m.group(1).strip(' ()').split(','):
-                    name = part.strip().split(' as ')[0].strip()
-                    if name: imports.append((name, text.count('\n', 0, m.start()) + 1))
+            for m in re.finditer(r'\bfrom\s+shell_segments\s+import\s*(?:\(([^)]*)\)|([^\n;#(]+))', text):
+                group = 1 if m.group(1) is not None else 2
+                listed = re.sub(r'#[^\n]*', lambda c: ' ' * len(c.group()), m.group(group))
+                for part in re.finditer(r'(?:^|,)\s*([A-Za-z_]\w*)', listed):
+                    imports.append((part.group(1), text.count('\n', 0, m.start(group) + part.start(1)) + 1))
             references = imports[:]
             for module in modules:
                 references.extend((m.group(1), text.count('\n', 0, m.start()) + 1) for m in re.finditer(r'\b' + re.escape(module) + r'\.([A-Za-z_]\w*)', text))
@@ -95,6 +97,7 @@ def inspect_functions():
             if not modules and not imports:
                 print(f'{rel}: cannot inspect shell_segments', file=sys.stderr); ok = False
             for name, line in references:
+                if name == 'py': continue  # the file name in a path, not an attribute
                 if name not in names:
                     print(f'{rel}:{line} {name}', file=sys.stderr); ok = False
     return ok
@@ -129,19 +132,22 @@ try:
         if previous.is_file():
             for p in parse(previous.read_bytes()):
                 if p not in paths: print('obsolete: ' + p, file=sys.stderr)
-        def write(path, content, executable=False):
-            dest = root / path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if not safe(path): raise ValueError(path + ': symlink')
-            fd, tmp = tempfile.mkstemp(prefix='.shared-hooks-', dir=dest.parent)
-            try:
+        # Write every file next to its destination first, so that a full disk or a
+        # missing permission is found before anything is replaced.
+        staged = []
+        try:
+            for p, content in [(p, data[p]) for p in paths] + [(CONF, ('commit=' + sha + '\n').encode())]:
+                dest = root / p
+                if dest.is_dir(): raise ValueError(p + ': is a directory')
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                fd, tmp = tempfile.mkstemp(prefix='.shared-hooks-', dir=dest.parent)
+                staged.append((tmp, dest))
                 with os.fdopen(fd, 'wb') as out: out.write(content)
-                os.chmod(tmp, 0o755 if executable else (stat.S_IMODE(dest.stat().st_mode) if dest.exists() else 0o644))
-                os.replace(tmp, dest)
-            finally:
+                os.chmod(tmp, 0o755 if p.endswith('.sh') else (stat.S_IMODE(dest.stat().st_mode) if dest.exists() else 0o644))
+            for tmp, dest in staged: os.replace(tmp, dest)
+        finally:
+            for tmp, _ in staged:
                 if os.path.exists(tmp): os.unlink(tmp)
-        for p in paths: write(p, data[p], p.endswith('.sh'))
-        write(CONF, ('commit=' + sha + '\n').encode())
     else:
         ok = True
         for p in paths:
