@@ -114,6 +114,7 @@ See [`docs/new-game-checklist.md`](docs/new-game-checklist.md) for the full chec
 
 - **`develop`**: Default branch; target for all PRs. `golangci-lint` and the CI suite run on push/PR; CodeQL runs on push to `develop` (i.e. after the merge) and weekly — see [ADR-0034](docs/adr/0034-codeql-post-merge.md).
 - **`master`**: Triggers automatic version bump, git tag, and GitHub Release.
+- **Render**: The production service (`go_trumpcards`) deploys `master`, and only when a changed file matches its build filters. [`.github/render-build-filters.txt`](.github/render-build-filters.txt) records them. When the Docker build needs a new path, add it there **and** in Render: `render services update <service id> --confirm --build-filter-path <path> ... --build-filter-ignored-path <path>`, always with the whole list. CI compares the file with the `COPY` lines of the `Dockerfile`, but cannot see the setting in Render.
 - **PR Summary**: When creating a PR, if there is an associated issue, the PR description must explicitly close the issue (e.g., `Closes #123`).
 
 ## Autonomous Merge Policy
