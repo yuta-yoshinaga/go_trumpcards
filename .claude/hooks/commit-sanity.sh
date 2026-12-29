@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash) gate: refuse a `git commit` that would record nonsense.
-# Inspect every shell command for bypassing commit options; commands inside
-# bash -c, eval, and $(...) are intentionally not inspected, and commits in
-# unrelated repositories are left alone.
+# Inspect commands reported by lib/shell_segments.py. Its commands() scanner
+# follows common shell wrappers and command substitutions within its documented
+# limits; commits in unrelated repositories are left alone.
 #
 # Two failure modes this catches, both of which have reached a branch before:
 #
@@ -39,15 +39,15 @@ cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 # and by path-limited commits. Inspect every parsed command segment.
 unsafe_commit_args=0
 if command -v python3 >/dev/null 2>&1; then
-  parsed=$(python3 -I -B - "$cmd" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" <<'PY'
+  parsed=$(python3 -I -B - "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" 3< <(printf '%s' "$cmd") <<'PY'
 import importlib.util, os, subprocess, sys
 
-command = sys.argv[1]
-spec = importlib.util.spec_from_file_location('shell_segments', sys.argv[2])
+with open(3, encoding='utf-8', errors='replace') as text: command = text.read()
+spec = importlib.util.spec_from_file_location('shell_segments', sys.argv[1])
 module = importlib.util.module_from_spec(spec)
 try:
     spec.loader.exec_module(module)
-    tokens = module.tokens(command)
+    commands = module.commands(command, os.getcwd())
 except Exception: sys.exit(0)
 
 global_values = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
@@ -58,8 +58,6 @@ value_options = {'-m', '-F', '-C', '-c', '-t', '--message', '--file', '--author'
                  '--date', '--reuse-message', '--reedit-message', '--template',
                  '--fixup', '--squash', '--trailer', '--cleanup'}
 unsafe = False
-prefixes = {'if', 'then', 'else', 'elif', 'while', 'until', 'do', '{', '!', 'time', 'command', 'exec', 'env', 'sudo', 'nohup'}
-cwd = os.getcwd()
 
 def repository(directory, options=()):
     # Worktrees share a common directory, so they count as the same repository.
@@ -74,46 +72,28 @@ def repository(directory, options=()):
         return os.path.realpath(os.path.join(base, result.stdout.strip()))
     except OSError: return None
 
-here = repository(cwd)
-commands, current = [], []
-for token in tokens + [';']:
-    if token and all(c in ';|&()\n' for c in token):
-        if current: commands.append(current); current = []
-        commands.extend(c for c in token if c in '()')
-    else: current.append(token)
-cwd_stack = []
-for words in commands:
-    # A cd inside a subshell ends with it.
-    if words == '(': cwd_stack.append(cwd); continue
-    if words == ')':
-        if cwd_stack: cwd = cwd_stack.pop()
-        continue
+here = repository(os.getcwd())
+for name, args, cwd in commands:
+    if name != 'git': continue
     i = 0
-    while i < len(words) and (words[i] in prefixes or '=' in words[i] and not words[i].startswith('-')): i += 1
-    if i < len(words) and words[i] == 'cd' and i + 1 < len(words):
-        candidate = os.path.abspath(os.path.join(cwd, words[i + 1]))
-        if os.path.isdir(candidate): cwd = candidate
-        continue
-    if i >= len(words) or words[i] != 'git': continue
-    i += 1
     git_options = []
-    while i < len(words) and words[i].startswith('-'):
-        arg = words[i]
+    while i < len(args) and args[i].startswith('-'):
+        arg = args[i]
         if arg in global_values:
-            if i + 1 >= len(words): break
-            if arg in location_options: git_options.extend((arg, words[i + 1]))
+            if i + 1 >= len(args): break
+            if arg in location_options: git_options.extend((arg, args[i + 1]))
             i += 2
         else:
             if arg.startswith(('--git-dir=', '--work-tree=')): git_options.append(arg)
             i += 1
-    if i >= len(words) or words[i] != 'commit': continue
+    if i >= len(args) or args[i] != 'commit': continue
     target = repository(cwd, git_options)
     if target and here and target != here: continue
-    args, paths = words[i + 1:], []
+    commit_args, paths = args[i + 1:], []
     after_separator = False
     i = 0
-    while i < len(args):
-        arg = args[i]
+    while i < len(commit_args):
+        arg = commit_args[i]
         if after_separator:
             unsafe = True; i += 1; continue
         if arg == '--': after_separator = True; i += 1; continue

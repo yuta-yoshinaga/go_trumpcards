@@ -50,6 +50,12 @@ echo 'commit-sanity:'
 run pass 'non-commit command is ignored' 'git status'
 printf 'tracked fixture\n' > README.md
 git add README.md
+run block 'redirection attached to commit is denied' 'git commit>/dev/null -am x'
+run block 'commit inside bash -c is denied' "bash -c 'git commit -am x'"
+run block 'commit after timeout is denied' 'timeout 60 git commit -a -m x'
+run block 'commit in command substitution is denied' 'out="$(git commit -am x 2>&1)"'
+run pass 'commit message only inside bash -c is allowed' "bash -c 'git commit -m x'"
+run pass 'commit text in echo is allowed' "echo 'git commit -am x'"
 run pass 'message containing -a is allowed' 'git commit -m "add all files"'
 run pass 'message containing -a flag is allowed' 'git commit -m "fix -a flag"'
 run pass 'attached message with a is allowed' 'git commit -mmessage'
