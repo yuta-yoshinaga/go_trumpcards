@@ -11,8 +11,8 @@ run() {
     printf 'FAIL %s: %s\n' "$command" "$result"; fail=1
   else printf 'ok %s\n' "$command"; fi
 }
-for command in 'git add -A' 'git add --all path/' 'git add -u' 'git add --update' 'git add -Av' 'git add -uv' 'git add -u .' 'git add -u -- .' 'git add -u -- src ..' 'git add .' 'git add ./' 'git add :/' 'git add :/*' 'git add *' "git add '*'" 'git add -- .' "bash -c 'git add .'" 'cd x && git add -A' 'git -C x add .' 'git add .>/dev/null'; do run deny "$command"; done
-for command in 'git add -u -- src' 'git add -u src/a.ts' 'git add -- -A' 'git add path/to/file' 'git add -p file' 'git add .github/x' 'git add ./frontend/a.ts' "echo 'git add .'" 'git commit -m "git add ."' 'git add -n .' 'git add --dry-run .' $'cat <<EOF\ngit add .\nEOF'; do run pass "$command"; done
+for command in 'git add -A' 'git add --all path/' 'git add -u' 'git add --update' 'git add -Av' 'git add -uv' 'git add -u .' 'git add -u -- .' 'git add -A -- -n' 'git add . -- -nfile' "git add '.*'" 'git add -u -- src ..' 'git add .' 'git add ./' 'git add :/' 'git add :/*' 'git add *' "git add '*'" 'git add -- .' "bash -c 'git add .'" 'cd x && git add -A' 'git -C x add .' 'git add .>/dev/null'; do run deny "$command"; done
+for command in 'git add -u -- src' 'git add -nA' 'git add -u src/a.ts' 'git add -- -A' 'git add path/to/file' 'git add -p file' 'git add .github/x' 'git add ./frontend/a.ts' "echo 'git add .'" 'git commit -m "git add ."' 'git add -n .' 'git add --dry-run .' $'cat <<EOF\ngit add .\nEOF'; do run pass "$command"; done
 for command in 'git add ./*' 'git add **' 'git add ..' 'git add ../*' 'git add ":(top)"'; do run deny "$command"; done
 for command in 'git add ../other/file' 'git add src/*' "git add '*.go'"; do run pass "$command"; done
 reason=$(jq -nc '{tool_input:{command:"git add -A"}}' | bash "$hook")

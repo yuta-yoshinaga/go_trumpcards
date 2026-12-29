@@ -18,23 +18,22 @@ try:
         if name != 'git': continue
         _, subcommand, args = module.git_call(args, cwd)
         if subcommand != 'add': continue
-        if '--dry-run' in args or any(a.startswith('-') and not a.startswith('--') and 'n' in a[1:] for a in args): continue
-        options, update, paths = True, False, 0
+        options, everything, update, dry_run, broad, paths = True, False, False, False, False, 0
         for arg in args:
             if arg == '--' and options: options = False; continue
             if options and arg.startswith('-'):
                 short = '' if arg.startswith('--') else arg[1:]
-                if arg == '--all' or 'A' in short: print('deny'); sys.exit(0)
+                if arg == '--all' or 'A' in short: everything = True
                 if arg == '--update' or 'u' in short: update = True
+                if arg == '--dry-run' or 'n' in short: dry_run = True
                 continue
             paths += 1
             path = arg.removeprefix(':/').removeprefix(':(top)')
             path = path.rstrip('*/') if path != '/' else path
             normalized = os.path.normpath(path)
-            if normalized == '/' or all(part == '..' for part in normalized.split('/') if part != '.'):
-                print('deny'); sys.exit(0)
+            if normalized == '/' or all(part == '..' for part in normalized.split('/') if part != '.'): broad = True
         # With a path, -u is narrower than a plain add: it leaves untracked files alone.
-        if update and not paths: print('deny'); sys.exit(0)
+        if not dry_run and (everything or broad or (update and not paths)): print('deny'); sys.exit(0)
 except ValueError:
     print('fallback'); sys.exit(0)
 except Exception:

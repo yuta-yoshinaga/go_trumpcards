@@ -6,37 +6,38 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 
+# Print a denial and stop the hook if the index of the repository at $1 must not be
+# committed. $2 is 1 when a commit with nothing staged is certainly a mistake.
 check_index() {
-if [ -z "$(git -C "$1" -c core.fsmonitor=false diff --cached --name-only)" ] && [ "$2" = 1 ]; then
-  jq -nc '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: nothing is staged, so this commit would record zero changes. " +
-                 "Check `git status` -- a `git add` that matched no paths is silent. " +
-                 "Pass --allow-empty if an empty commit really is what you want.")
-    }
-  }'
-  exit 0
-fi
+  local dir=$1 check_empty=$2 conflicted
+  if [ "$check_empty" = 1 ] && [ -z "$(git -C "$dir" -c core.fsmonitor=false diff --cached --name-only)" ]; then
+    jq -nc '{
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: ("Blocked: nothing is staged, so this commit would record zero changes. " +
+                   "Check `git status` -- a `git add` that matched no paths is silent. " +
+                   "Pass --allow-empty if an empty commit really is what you want.")
+      }
+    }'
+    exit 0
+  fi
 
-# Walk the staged diff, tracking the current +++ header so a hit can be named.
-conflicted=$(git -C "$1" -c core.fsmonitor=false -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
-  /^\+\+\+ b\// { file = substr($0, 7); next }
-  /^\+(<<<<<<<|>>>>>>>)[ \t]/ { if (!(file in seen)) { seen[file] = 1; print file } }
-')
-
-if [ -n "$conflicted" ]; then
-  jq -nc --arg files "$conflicted" '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: staged content contains merge conflict markers. Resolve them in:\n" + $files)
-    }
-  }'
-  exit 0
-fi
-
+  # Walk the staged diff, tracking the current +++ header so a hit can be named.
+  conflicted=$(git -C "$dir" -c core.fsmonitor=false -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
+    /^\+\+\+ b\// { file = substr($0, 7); next }
+    /^\+(<<<<<<<|>>>>>>>)[ \t]/ { if (!(file in seen)) { seen[file] = 1; print file } }
+  ')
+  if [ -n "$conflicted" ]; then
+    jq -nc --arg files "$conflicted" '{
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: ("Blocked: staged content contains merge conflict markers. Resolve them in:\n" + $files)
+      }
+    }'
+    exit 0
+  fi
 }
 
 # Index-based checks are bypassed by commit options that add files implicitly,
@@ -88,6 +89,8 @@ try:
     checks = []
     prior_safe = True
     unordered = any(marker in command for marker in ('$(' , '`', '<('))
+    # Commands taken not to stage anything. An unknown one, or a wrong guess here, only
+    # affects the empty-commit check; options and conflict markers are always checked.
     safe_commands = {'cd', 'echo', 'printf', 'true', 'test', '[', 'ls', 'pwd', 'cat', 'sleep', 'export', 'set'}
     safe_git = {'status', 'diff', 'log', 'show', 'rev-parse', 'branch', 'fetch', 'config', 'remote', 'ls-files'}
     # Nothing runs before a leading commit except what is inside its own arguments.
