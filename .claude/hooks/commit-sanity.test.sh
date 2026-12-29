@@ -186,6 +186,15 @@ git read-tree --empty
 printf 'staged there\n' > "$TMP-wt/there.txt"
 git -C "$TMP-wt" add there.txt
 run pass 'nonempty linked worktree index' "git -C $TMP-wt commit -m x"
+# --git-dir and --work-tree select an index too, wherever git runs.
+elsewhere=$(mktemp -d)
+run block 'empty index named by --git-dir' "git --git-dir=$TMP/.git --work-tree=$TMP commit -m x"
+run block 'empty index named by --git-dir from another folder' "git -C $elsewhere --git-dir $TMP/.git --work-tree $TMP commit -m x"
+run block 'empty index with only --work-tree' "git --work-tree=$TMP commit -m x"
+run pass 'nonempty index named by --git-dir' "git --git-dir=$(git -C "$TMP-wt" rev-parse --absolute-git-dir) --work-tree=$TMP-wt commit -m x"
+git -C "$elsewhere" init -q
+run pass 'empty index of an unrelated --git-dir' "git --git-dir=$elsewhere/.git --work-tree=$elsewhere commit -m x"
+rm -rf "$elsewhere"
 git worktree remove -f "$TMP-wt"
 git read-tree --empty
 # Broken and incomplete parser copies must fail closed only for relevant input.
@@ -231,6 +240,7 @@ printf '<<<<<<< HEAD\nconst a = 1;\n=======\nconst a = 2;\n>>>>>>> feature\n' > 
 git add conflicted.txt
 run block 'staged conflict markers' 'git commit -m "x"'
 run block 'staged conflict after status' 'git status; git commit -m x'
+run block 'staged conflict named by --git-dir' "git --git-dir=$TMP/.git --work-tree=$TMP commit -m x"
 
 # Prefix settings and quoted non-ASCII paths must not hide staged markers.
 # Each case stages only its own file: a leftover conflict would hide a miss.

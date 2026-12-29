@@ -6,11 +6,11 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 
-# Print a denial and stop the hook if the index of the repository at $1 must not be
+# Print a denial and stop the hook if the index of the git directory $1 must not be
 # committed. $2 is 1 when a commit with nothing staged is certainly a mistake.
 check_index() {
-  local dir=$1 check_empty=$2 conflicted
-  if [ "$check_empty" = 1 ] && [ -z "$(git -C "$dir" -c core.fsmonitor=false diff --cached --name-only)" ]; then
+  local git_dir=$1 check_empty=$2 conflicted
+  if [ "$check_empty" = 1 ] && [ -z "$(git --git-dir="$git_dir" -c core.fsmonitor=false diff --cached --name-only)" ]; then
     jq -nc '{
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -24,7 +24,7 @@ check_index() {
   fi
 
   # Walk the staged diff, tracking the current +++ header so a hit can be named.
-  conflicted=$(git -C "$dir" -c core.fsmonitor=false -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
+  conflicted=$(git --git-dir="$git_dir" -c core.fsmonitor=false -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
     /^\+\+\+ b\// { file = substr($0, 7); next }
     /^\+(<<<<<<<|>>>>>>>)[ \t]/ { if (!(file in seen)) { seen[file] = 1; print file } }
   ')
@@ -72,10 +72,11 @@ try:
                      '--fixup', '--squash', '--trailer', '--cleanup'}
     unsafe = False
 
-    def repository(directory, options=()):
+    def repository(directory, options=(), query='--git-common-dir'):
         # Worktrees share a common directory, so they count as the same repository.
+        # Each has its own index, in the directory that --absolute-git-dir names.
         try:
-            result = subprocess.run(['git', '-c', 'core.fsmonitor=false', *options, 'rev-parse', '--git-common-dir'], cwd=directory,
+            result = subprocess.run(['git', '-c', 'core.fsmonitor=false', *options, 'rev-parse', query], cwd=directory,
                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             if result.returncode != 0: return None
             # The answer is relative to the directory git ran in, after any -C.
@@ -117,8 +118,6 @@ try:
         target = repository(cwd, git_options)
         if target and here and target != here: continue
         commit_args, paths = args[i + 1:], []
-        skip_index = any(arg in ('--git-dir', '--work-tree') or arg.startswith(('--git-dir=', '--work-tree=')) for arg in args[:i])
-        commit_cwd, _, _ = module.git_call(args, cwd)
         old_unsafe = unsafe
         skip_empty = False
         nonwriting = False
@@ -150,8 +149,8 @@ try:
         if nonwriting:
             unsafe = old_unsafe
             continue
-        if target and not skip_index:
-            checks.append((commit_cwd, (leading and not checks or (all_safe if unordered else prior_safe)) and not skip_empty))
+        if target:
+            checks.append((repository(cwd, git_options, '--absolute-git-dir'), (leading and not checks or (all_safe if unordered else prior_safe)) and not skip_empty))
         if target is None: continue
         for path in paths:
             result = subprocess.run(['git', '-c', 'core.fsmonitor=false', *git_options, 'ls-files', '--error-unmatch', '--', path],
@@ -175,8 +174,8 @@ PY
     checks)
       exec 3< "$parsed_file"
       IFS= read -r -d '' _ <&3
-      while IFS= read -r -d '' directory <&3 && IFS= read -r -d '' check_empty <&3; do
-        check_index "$directory" "$check_empty"
+      while IFS= read -r -d '' git_dir <&3 && IFS= read -r -d '' check_empty <&3; do
+        check_index "$git_dir" "$check_empty"
       done
       echo '{}'; exit 0 ;;
     ignore) echo '{}'; exit 0 ;;
@@ -202,6 +201,6 @@ case "$cmd" in
   *--amend*|*--allow-empty*) allows_empty=1 ;;
 esac
 
-check_index "$PWD" "$((1 - allows_empty))"
+check_index "$(git rev-parse --absolute-git-dir)" "$((1 - allows_empty))"
 
 echo '{}'
