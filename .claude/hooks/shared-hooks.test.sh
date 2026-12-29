@@ -51,6 +51,14 @@ bash "$script" check
 printf 'import shell_segments \377\n' > "$dst/.agents/hooks/extra.py"
 named_failure 'extra.py: cannot read'
 printf 'import shell_segments as module\nmodule.commands()\n' > "$dst/.agents/hooks/extra.py"
+mkdir -p "$dst/.claude/hooks/lib/__pycache__" "$dst/.agents/hooks/__pycache__"
+printf '\313' > "$dst/.claude/hooks/lib/__pycache__/cached.pyc"
+printf '\313' > "$dst/.agents/hooks/__pycache__/cached.pyc"
+bash "$script" check
+printf '\313' > "$dst/.claude/hooks/other.sh"
+named_failure 'other.sh: cannot read'
+rm "$dst/.claude/hooks/other.sh"
+printf 'import shell_segments as module\nmodule.commands()\n' > "$dst/.agents/hooks/extra.py"
 bash "$script" check
 printf '# path: .claude/hooks/lib/shell_segments.py\n' > "$dst/.agents/hooks/extra.py"
 bash "$script" check
