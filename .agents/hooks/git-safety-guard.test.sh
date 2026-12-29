@@ -49,6 +49,10 @@ run_raw_case() {
   fi
 }
 
+run_case "deny" 'git -C $(pwd) push' "deny unquoted substitution in -C"
+run_case "deny" 'git -C `pwd` push' "deny backticks in -C"
+run_case "allow" 'git -C $(pwd) status' "allow status with substitution in -C"
+
 # Denied commands
 run_case "deny" 'git commit -m "test"' "deny git commit"
 run_case "deny" 'git reset --hard HEAD' "deny git reset"

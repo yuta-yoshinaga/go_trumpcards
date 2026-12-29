@@ -60,6 +60,12 @@ run() {
 
 echo 'git-restore-guard:'
 
+run block 'unquoted substitution in -C' 'git -C $(pwd) restore README.md'
+run block 'backticks in -C' 'git -C `pwd` restore README.md'
+run block 'substitution in heredoc' $'cat <<EOF\n$(git restore README.md)\nEOF'
+run pass 'clean file with substitution in -C' 'git -C $(pwd) restore clean.txt'
+run pass 'quoted heredoc substitution' $'cat <<\'EOF\'\n$(git restore README.md)\nEOF'
+
 # --- not our business ----------------------------------------------------
 run pass 'unrelated command'                'git status'
 run pass 'branch-switching checkout'        'git checkout -b feature/x'
