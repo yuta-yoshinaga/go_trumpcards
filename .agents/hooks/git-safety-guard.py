@@ -23,73 +23,14 @@ except Exception:
     PARSER = None
 
 
-def check_command_tokens(tokens, depth=0):
-    """Inspects tokens of a single command.
+def check_git(args, cwd):
+    """Inspects the arguments of one git command that runs in cwd.
 
     Returns (is_blocked, reason).
     """
-    if not tokens:
-        return False, None
-
-    # Skip variable assignments (e.g., VAR=val) and wrapper commands
-    idx = 0
-    wrapper_commands = {
-        "sudo", "nohup", "time", "env", "exec", "command",
-        "!", "{", "if", "then", "else", "elif", "while", "until", "do",
-    }
-    while idx < len(tokens):
-        tok = tokens[idx]
-        if "=" in tok and not tok.startswith("-"):
-            idx += 1
-            continue
-        if tok in wrapper_commands:
-            idx += 1
-            continue
-        break
-
-    if idx >= len(tokens):
-        return False, None
-
-    cmd = os.path.basename(tokens[idx])
-    if cmd in {"bash", "sh"} and depth < 4:
-        c_index = next((i for i, value in enumerate(tokens[idx + 1 :], idx + 1) if value in {"-c", "-lc"}), None)
-        if c_index is not None and c_index + 1 < len(tokens):
-            return parse_and_check(tokens[c_index + 1], depth + 1)
-    if cmd != "git":
-        return False, None
-
-    # Skip git global options (flags and flags with arguments)
-    idx += 1
-    flags_with_args = {
-        "-C",
-        "-c",
-        "--git-dir",
-        "--work-tree",
-        "--namespace",
-        "--super-prefix",
-        "--exec-path",
-    }
-    subcmd = None
-    subcmd_idx = None
-    while idx < len(tokens):
-        tok = tokens[idx]
-        if tok in flags_with_args:
-            idx += 2
-            continue
-        if any(tok.startswith(f"{f}=") for f in flags_with_args):
-            idx += 1
-            continue
-        if tok.startswith("-"):
-            idx += 1
-            continue
-        subcmd = tok
-        subcmd_idx = idx
-        break
-
+    root, subcmd, subcmd_args = PARSER.git_call(args, cwd)
     if not subcmd:
         return False, None
-
-    subcmd_args = tokens[subcmd_idx + 1 :]
 
     # 1. git commit
     if subcmd == "commit":
@@ -152,7 +93,7 @@ def check_command_tokens(tokens, depth=0):
             if skip_next:
                 skip_next = False
                 continue
-            if arg in {"-b", "-B", "--orphan"}:
+            if PARSER.takes_new_branch(arg):
                 skip_next = True
                 continue
             if arg.startswith("-"):
@@ -162,9 +103,8 @@ def check_command_tokens(tokens, depth=0):
             return True, "git checkout による作業ツリーの復元・変更破棄は禁止されています。変更は破棄せず作業ツリーに残したまま報告してください。"
         if positional:
             path = positional[0]
-            top = subprocess.run(["git", "rev-parse", "--show-toplevel"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-            exists = os.path.exists(path) or (top.returncode == 0 and os.path.exists(os.path.join(top.stdout.strip(), path)))
-            resolves = subprocess.run(["git", "rev-parse", "--verify", f"{path}^{{commit}}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+            exists = os.path.exists(os.path.join(root, path))
+            resolves = subprocess.run(["git", "-C", root, "rev-parse", "--verify", f"{path}^{{commit}}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
             if exists and not resolves:
                 return True, "git checkout による作業ツリーの復元・変更破棄は禁止されています。変更は破棄せず作業ツリーに残したまま報告してください。"
         if len(subcmd_args) >= 2 and subcmd_args[0] == "HEAD":
@@ -176,40 +116,33 @@ def check_command_tokens(tokens, depth=0):
     return False, None
 
 
-def parse_and_check(command_line, depth=0):
-    """Splits command line across pipeline/chains and checks each command."""
-    if not command_line or not command_line.strip():
+def parse_and_check(command_line):
+    """Checks each git command of a command line."""
+    if not command_line.strip():
         return False, None
+    if PARSER is None:
+        if "git" not in command_line:
+            return False, None
+        return True, "git の操作を検査できません (.claude/hooks/lib/shell_segments.py が読めません)。"
 
+    cwd = os.getcwd()
     try:
-        if PARSER is None:
-            raise ValueError("parser unavailable")
-        tokens = PARSER.tokens(command_line)
+        commands = PARSER.commands(command_line, cwd)
     except ValueError:
         # Unbalanced quotes, often just an apostrophe in a comment. Fall back to a
         # crude split that still sees every line, so nothing hides behind it.
-        tokens = []
+        commands = []
         for part in re.split(r"[;&|()\n]+", command_line):
-            tokens.extend(part.split())
-            tokens.append(";")
+            words = part.split()
+            names = [os.path.basename(word) for word in words]
+            if "git" in names:
+                commands.append(("git", words[names.index("git") + 1 :], cwd))
 
-    current_cmd_tokens = []
-    for tok in tokens:
-        # Adjacent delimiters arrive as one token (a blank line is "\n\n").
-        if tok and set(tok) <= set(";&|()\n"):
-            if current_cmd_tokens:
-                blocked, reason = check_command_tokens(current_cmd_tokens, depth)
-                if blocked:
-                    return True, reason
-                current_cmd_tokens = []
-        else:
-            current_cmd_tokens.append(tok)
-
-    if current_cmd_tokens:
-        blocked, reason = check_command_tokens(current_cmd_tokens, depth)
-        if blocked:
-            return True, reason
-
+    for name, args, directory in commands:
+        if name == "git":
+            blocked, reason = check_git(args, directory)
+            if blocked:
+                return True, reason
     return False, None
 
 
