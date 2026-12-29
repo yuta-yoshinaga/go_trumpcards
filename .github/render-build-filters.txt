@@ -1,0 +1,15 @@
+# Build filters of the Render production service (go_trumpcards).
+# Render deploys only when a changed file matches a line. `!` marks an ignored path.
+# This file is a record: after changing it, update Render too (see CLAUDE.md).
+Dockerfile
+.dockerignore
+go.mod
+go.sum
+cmd/server/**
+internal/**
+api/**
+public/**
+frontend/**
+docs/manual/web/**
+docs/manual/cui/**
+!frontend/e2e/**
