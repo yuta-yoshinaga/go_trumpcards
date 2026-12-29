@@ -136,6 +136,23 @@ for c in 'git checkout develop &>> log' 'git checkout -qb new develop' $'echo $\
   run_case "allow" "$c" "allow: $c"
 done
 
+for c in 'find . -exec git push \;' 'find . -exec echo {} \; -exec git push \;' 'xargs -n 1 git push' 'echo x | xargs git stash'; do
+  run_case "deny" "$c" "deny: $c"
+done
+run_case "allow" 'find . -exec echo git push \;' "allow find that prints git push"
+run_case "allow" 'find . -name git -newer push' "allow find that names git"
+
+# A redirection may follow any word without a space.
+for command in 'git push origin develop' 'git stash' 'git checkout .' 'git reset --hard HEAD' 'git commit -m x'; do
+  read -ra words <<< "$command"
+  for ((at = 0; at < ${#words[@]}; at++)); do
+    for redirection in '>/dev/null' '>>log' '<README.md' '&>/dev/null' '>log 2>&1'; do
+      shape=("${words[@]}"); shape[at]+=$redirection
+      run_case "deny" "${shape[*]}" "deny: ${shape[*]}"
+    done
+  done
+done
+
 # Without the shared lexer, only commands that name git are refused.
 mkdir -p alone/.agents/hooks
 cp "$SCRIPT_DIR"/git-safety-guard.{sh,py} alone/.agents/hooks/
