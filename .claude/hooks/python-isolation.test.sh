@@ -6,6 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 hooks=(
   "$root/.claude/hooks/commit-sanity.sh"
+  "$root/.claude/hooks/bulk-add-guard.sh"
   "$root/.claude/hooks/git-restore-guard.sh"
   "$root/.claude/hooks/proc-kill-guard.sh"
   "$root/.claude/hooks/unquoted-heredoc-backtick-guard.sh"
@@ -37,8 +38,8 @@ for hook in "${hooks[@]}"; do
   fi
   count=$((count + 1))
 done
-if ((count < 6)); then
-  echo "FAIL - checked only $count hooks (expected at least 6)"
+if ((count < 7)); then
+  echo "FAIL - checked only $count hooks (expected at least 7)"
   failures=$((failures + 1))
 fi
 

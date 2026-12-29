@@ -1,127 +1,183 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) gate: refuse a `git commit` that would record nonsense.
-# Inspect commands reported by lib/shell_segments.py. Its commands() scanner
-# follows common shell wrappers and command substitutions within its documented
-# limits; commits in unrelated repositories are left alone.
-#
-# Two failure modes this catches, both of which have reached a branch before:
-#
-#   1. Conflict markers in staged content. `<<<<<<< HEAD` fails neither tsc nor
-#      vitest -- tsc keeps going and vitest never loads the affected module, so
-#      both stay green. The only gate that fails is the E2E production build,
-#      minutes into CI.
-#   2. A commit that stages nothing. `git commit` on an empty index (or after a
-#      `git add` that silently matched no paths) produces a commit whose
-#      `git show --stat` is zero lines, which then gets pushed and reported as
-#      shipped work.
-#
-# Only `<<<<<<<` and `>>>>>>>` are matched, never `=======`: a row of equals signs
-# is a legitimate Markdown heading underline and this repo has many. Both markers
-# matched here must be followed by whitespace (git writes `<<<<<<< HEAD`), so a
-# line of angle brackets in prose or a shell heredoc does not trip it either.
-#
-# Reads the hook payload on stdin, writes a hook decision object on stdout.
-#
-# Decision shape: this guard denies ONE tool call, so it emits
-# hookSpecificOutput.permissionDecision = "deny". It must never emit
-# {"continue": false}, which is the kill switch: that ends the whole turn, and
-# its stopReason is documented as "Not shown to Claude" -- so the agent is
-# stopped without ever learning why, and the Stop hook does not run either.
-# Every guard in this repo used the kill switch until 2026-08-16; that is what
-# was behind the recurring "a hook block ended my turn" failures.
+# Inspect commit options and staged content in this repository and its worktrees.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 
+check_index() {
+if [ -z "$(git -C "$1" -c core.fsmonitor=false diff --cached --name-only)" ] && [ "$2" = 1 ]; then
+  jq -nc '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: ("Blocked: nothing is staged, so this commit would record zero changes. " +
+                 "Check `git status` -- a `git add` that matched no paths is silent. " +
+                 "Pass --allow-empty if an empty commit really is what you want.")
+    }
+  }'
+  exit 0
+fi
+
+# Walk the staged diff, tracking the current +++ header so a hit can be named.
+conflicted=$(git -C "$1" -c core.fsmonitor=false -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
+  /^\+\+\+ b\// { file = substr($0, 7); next }
+  /^\+(<<<<<<<|>>>>>>>)[ \t]/ { if (!(file in seen)) { seen[file] = 1; print file } }
+')
+
+if [ -n "$conflicted" ]; then
+  jq -nc --arg files "$conflicted" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: ("Blocked: staged content contains merge conflict markers. Resolve them in:\n" + $files)
+    }
+  }'
+  exit 0
+fi
+
+}
+
 # Index-based checks are bypassed by commit options that add files implicitly,
 # and by path-limited commits. Inspect every parsed command segment.
 unsafe_commit_args=0
 if command -v python3 >/dev/null 2>&1; then
-  parsed=$(python3 -I -B - "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" 3< <(printf '%s' "$cmd") <<'PY'
+  parsed_file=$(mktemp)
+  trap 'rm -f "$parsed_file"' EXIT
+  python3 -I -B - "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/shell_segments.py" 3< <(printf '%s' "$cmd") > "$parsed_file" <<'PY'
 import importlib.util, os, subprocess, sys
 
 with open(3, encoding='utf-8', errors='replace') as text: command = text.read()
-spec = importlib.util.spec_from_file_location('shell_segments', sys.argv[1])
-module = importlib.util.module_from_spec(spec)
 try:
+    spec = importlib.util.spec_from_file_location('shell_segments', sys.argv[1])
+    module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     commands = module.commands(command, os.getcwd())
-except Exception: sys.exit(0)
+except ValueError:
+    print('fallback'); sys.exit(0)
+except Exception:
+    import re
+    print('error' if re.search(r'\bgit\b', command) and re.search(r'\bcommit\b', command) else 'ignore')
+    sys.exit(0)
 
-global_values = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
-# Only these are passed on to git below. This guard runs before the command is
-# approved, and options such as -c core.fsmonitor=... make git run a program.
-location_options = {'-C', '--git-dir', '--work-tree'}
-value_options = {'-m', '-F', '-C', '-c', '-t', '--message', '--file', '--author',
-                 '--date', '--reuse-message', '--reedit-message', '--template',
-                 '--fixup', '--squash', '--trailer', '--cleanup'}
-unsafe = False
+try:
+    global_values = {'-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
+    # Only these are passed on to git below. This guard runs before the command is
+    # approved, and options such as -c core.fsmonitor=... make git run a program.
+    location_options = {'-C', '--git-dir', '--work-tree'}
+    value_options = {'-m', '-F', '-C', '-c', '-t', '--message', '--file', '--author',
+                     '--date', '--reuse-message', '--reedit-message', '--template',
+                     '--fixup', '--squash', '--trailer', '--cleanup'}
+    unsafe = False
 
-def repository(directory, options=()):
-    # Worktrees share a common directory, so they count as the same repository.
-    try:
-        result = subprocess.run(['git', *options, 'rev-parse', '--git-common-dir'], cwd=directory,
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-        if result.returncode != 0: return None
-        # The answer is relative to the directory git ran in, after any -C.
-        base = directory
-        for option, value in zip(options, options[1:]):
-            if option == '-C': base = os.path.join(base, value)
-        return os.path.realpath(os.path.join(base, result.stdout.strip()))
-    except OSError: return None
+    def repository(directory, options=()):
+        # Worktrees share a common directory, so they count as the same repository.
+        try:
+            result = subprocess.run(['git', '-c', 'core.fsmonitor=false', *options, 'rev-parse', '--git-common-dir'], cwd=directory,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            if result.returncode != 0: return None
+            # The answer is relative to the directory git ran in, after any -C.
+            base = directory
+            for option, value in zip(options, options[1:]):
+                if option == '-C': base = os.path.join(base, value)
+            return os.path.realpath(os.path.join(base, result.stdout.strip()))
+        except OSError: return None
 
-here = repository(os.getcwd())
-for name, args, cwd in commands:
-    if name != 'git': continue
-    i = 0
-    git_options = []
-    while i < len(args) and args[i].startswith('-'):
-        arg = args[i]
-        if arg in global_values:
-            if i + 1 >= len(args): break
-            if arg in location_options: git_options.extend((arg, args[i + 1]))
-            i += 2
-        else:
-            if arg.startswith(('--git-dir=', '--work-tree=')): git_options.append(arg)
-            i += 1
-    if i >= len(args) or args[i] != 'commit': continue
-    target = repository(cwd, git_options)
-    if target and here and target != here: continue
-    commit_args, paths = args[i + 1:], []
-    after_separator = False
-    i = 0
-    while i < len(commit_args):
-        arg = commit_args[i]
-        if after_separator:
-            unsafe = True; i += 1; continue
-        if arg == '--': after_separator = True; i += 1; continue
-        if arg in value_options: i += 2; continue
-        if any(arg.startswith(opt + '=') for opt in value_options if opt.startswith('--')):
-            i += 1; continue
-        if arg.startswith('-') and arg != '-':
-            if arg.startswith('--'):
-                if arg in ('--all', '--include', '--only', '--patch'): unsafe = True
+    here = repository(os.getcwd())
+    checks = []
+    prior_safe = True
+    unordered = any(marker in command for marker in ('$(' , '`', '<('))
+    safe_commands = {'cd', 'echo', 'printf', 'true', 'test', '[', 'ls', 'pwd', 'cat', 'sleep', 'export', 'set'}
+    safe_git = {'status', 'diff', 'log', 'show', 'rev-parse', 'branch', 'fetch', 'config', 'remote', 'ls-files'}
+    # Nothing runs before a leading commit except what is inside its own arguments.
+    leading = command.startswith('git commit')
+    all_safe = all(name in safe_commands if name != 'git' else module.git_call(args, cwd)[1] in safe_git | {'commit'} for name, args, cwd in commands)
+    for name, args, cwd in commands:
+        if name != 'git':
+            if name not in safe_commands: prior_safe = False
+            continue
+        i = 0
+        git_options = []
+        while i < len(args) and args[i].startswith('-'):
+            arg = args[i]
+            if arg in global_values:
+                if i + 1 >= len(args): break
+                if arg in location_options: git_options.extend((arg, os.path.expanduser(args[i + 1]) if arg == '-C' else args[i + 1]))
+                i += 2
             else:
-                flags = arg[1:]
-                # The first value-taking flag consumes the rest of its token, so
-                # only the letters before it are flags. -u and -S never take the
-                # next argument as their value.
-                position = next((n for n, flag in enumerate(flags) if flag in 'mFCctuS'), len(flags))
-                if any(flag in flags[:position] for flag in 'aip'): unsafe = True
-                if position == len(flags) - 1 and flags[position] not in 'uS': i += 1
-            i += 1; continue
-        paths.append(arg); i += 1
-    if target is None: continue
-    for path in paths:
-        result = subprocess.run(['git', *git_options, '-c', 'core.fsmonitor=false', 'ls-files', '--error-unmatch', '--', path],
-                                cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if result.returncode == 0: unsafe = True
-if unsafe: print('deny')
+                if arg.startswith(('--git-dir=', '--work-tree=')): git_options.append(arg)
+                i += 1
+        if i >= len(args) or args[i] != 'commit':
+            if i >= len(args) or args[i] not in safe_git: prior_safe = False
+            continue
+        target = repository(cwd, git_options)
+        if target and here and target != here: continue
+        commit_args, paths = args[i + 1:], []
+        skip_index = any(arg in ('--git-dir', '--work-tree') or arg.startswith(('--git-dir=', '--work-tree=')) for arg in args[:i])
+        commit_cwd, _, _ = module.git_call(args, cwd)
+        old_unsafe = unsafe
+        skip_empty = False
+        nonwriting = False
+        after_separator = False
+        i = 0
+        while i < len(commit_args):
+            arg = commit_args[i]
+            if after_separator:
+                unsafe = True; i += 1; continue
+            if arg == '--': after_separator = True; i += 1; continue
+            if arg in ('--help', '-h', '--dry-run'): nonwriting = True; i += 1; continue
+            if arg in ('--amend', '--allow-empty'): skip_empty = True; i += 1; continue
+            if arg in value_options: i += 2; continue
+            if any(arg.startswith(opt + '=') for opt in value_options if opt.startswith('--')):
+                i += 1; continue
+            if arg.startswith('-') and arg != '-':
+                if arg.startswith('--'):
+                    if arg in ('--all', '--include', '--only', '--patch', '--interactive'): unsafe = True
+                else:
+                    flags = arg[1:]
+                    # The first value-taking flag consumes the rest of its token, so
+                    # only the letters before it are flags. -u and -S never take the
+                    # next argument as their value.
+                    position = next((n for n, flag in enumerate(flags) if flag in 'mFCctuS'), len(flags))
+                    if any(flag in flags[:position] for flag in 'aip'): unsafe = True
+                    if position == len(flags) - 1 and flags[position] not in 'uS': i += 1
+                i += 1; continue
+            paths.append(arg); i += 1
+        if nonwriting:
+            unsafe = old_unsafe
+            continue
+        if target and not skip_index:
+            checks.append((commit_cwd, (leading and not checks or (all_safe if unordered else prior_safe)) and not skip_empty))
+        if target is None: continue
+        for path in paths:
+            result = subprocess.run(['git', '-c', 'core.fsmonitor=false', *git_options, 'ls-files', '--error-unmatch', '--', path],
+                                    cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if result.returncode == 0: unsafe = True
+    if unsafe:
+        print('deny'); sys.exit(0)
+    sys.stdout.buffer.write(b'checks\0')
+    for directory, check_empty in checks:
+        sys.stdout.buffer.write(os.fsencode(directory) + b'\0' + (b'1' if check_empty else b'0') + b'\0')
+except ValueError:
+    print('fallback')
+except Exception:
+    import re
+    print('error' if re.search(r'\bgit\b', command) and re.search(r'\bcommit\b', command) else 'ignore')
 PY
-)
-  [ "$parsed" = deny ] && unsafe_commit_args=1
+  IFS= read -r -d '' parsed < "$parsed_file" || parsed=$(cat "$parsed_file")
+  case "$parsed" in
+    deny) unsafe_commit_args=1 ;;
+    error) jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: unable to inspect the commit command; lib/shell_segments.py could not be read. Please restore that file and try again."}}'; exit 0 ;;
+    checks)
+      exec 3< "$parsed_file"
+      IFS= read -r -d '' _ <&3
+      while IFS= read -r -d '' directory <&3 && IFS= read -r -d '' check_empty <&3; do
+        check_index "$directory" "$check_empty"
+      done
+      echo '{}'; exit 0 ;;
+    ignore) echo '{}'; exit 0 ;;
+  esac
 fi
 
 if [ "$unsafe_commit_args" -eq 1 ]; then
@@ -143,76 +199,6 @@ case "$cmd" in
   *--amend*|*--allow-empty*) allows_empty=1 ;;
 esac
 
-if [ -z "$(git diff --cached --name-only)" ] && [ "$allows_empty" -eq 0 ]; then
-  jq -nc '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: nothing is staged, so this commit would record zero changes. " +
-                 "Check `git status` -- a `git add` that matched no paths is silent. " +
-                 "Pass --allow-empty if an empty commit really is what you want.")
-    }
-  }'
-  exit 0
-fi
-
-# Walk the staged diff, tracking the current +++ header so a hit can be named.
-conflicted=$(git -c core.quotePath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --cached --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ -U0 | awk '
-  /^\+\+\+ b\// { file = substr($0, 7); next }
-  /^\+(<<<<<<<|>>>>>>>)[ \t]/ { if (!(file in seen)) { seen[file] = 1; print file } }
-')
-
-if [ -n "$conflicted" ]; then
-  jq -nc --arg files "$conflicted" '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: staged content contains merge conflict markers. Neither tsc nor " +
-                 "vitest fails on these -- only the E2E production build does, minutes into CI. " +
-                 "Resolve them in:\n" + $files)
-    }
-  }'
-  exit 0
-fi
-
-# Check the indexed Go blobs, not working-tree files: Bash edits and delegated
-# edits may bypass PostToolUse formatting, while unstaged edits must not affect
-# what this commit records.
-unformatted=''
-unverifiable=''
-go_files=$(git diff --cached --name-only -- '*.go')
-if [ -n "$go_files" ] && ! command -v goimports >/dev/null 2>&1; then
-  jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: staged Go files cannot be checked because goimports is not installed. Install it with `go install golang.org/x/tools/cmd/goimports@latest`."}}'
-  exit 0
-fi
-tmp=$(mktemp --suffix=.go)
-while IFS= read -r -d '' file; do
-  [ -n "$file" ] || continue
-  if ! git show ":$file" >"$tmp"; then
-    continue
-  fi
-  if diff=$(goimports -local github.com/yuta-yoshinaga/go_trumpcards -srcdir "$(dirname "$file")" -d "$tmp" 2>&1); then
-    :
-  else
-    unverifiable+="${file}"$'\n'
-    continue
-  fi
-  if [ -n "$diff" ]; then
-    unformatted+="${file}"$'\n'
-  fi
-done < <(git diff --cached --name-only -z -- '*.go')
-rm -f "$tmp"
-
-if [ -n "$unformatted" ] || [ -n "$unverifiable" ]; then
-  files=${unformatted}${unverifiable}
-  jq -nc --arg files "${files%$'\n'}" '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: staged Go files are not formatted or could not be verified by goimports with the repository local prefix:\n" + $files)
-    }
-  }'
-  exit 0
-fi
+check_index "$PWD" "$((1 - allows_empty))"
 
 echo '{}'
