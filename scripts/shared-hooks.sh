@@ -76,6 +76,7 @@ def inspect_functions():
         if not directory.exists(): continue
         for file in directory.rglob('*'):
             if not file.is_file() or file.name.endswith('.test.sh') or file == library or file == root / MANIFEST: continue
+            if '__pycache__' in file.relative_to(root).parts: continue
             try: text = file.read_text(encoding='utf-8')
             except (OSError, UnicodeError) as e:
                 print(f'{file.relative_to(root)}: cannot read: {e}', file=sys.stderr); ok = False; continue

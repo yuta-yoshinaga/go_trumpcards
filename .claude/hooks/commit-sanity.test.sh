@@ -129,6 +129,35 @@ other="$(mktemp -d)"
 git -C "$other" init -q
 printf 'x\n' > "$other/o.txt"
 git -C "$other" add o.txt
+fsmonitor_marker="$other/fsmonitor-ran"
+cat > "$other/fsmonitor.sh" <<EOF
+#!/bin/sh
+touch "$fsmonitor_marker"
+printf '0\n'
+EOF
+chmod +x "$other/fsmonitor.sh"
+git -C "$other" config core.fsmonitor "$other/fsmonitor.sh"
+for command in "git -C $other commit -m x" "cd $other && git commit -m x" "git -C $other commit -m x o.txt"; do
+  out=$(printf '{"tool_input":{"command":%s}}' "$(printf '%s' "$command" | jq -Rs .)" | bash "$HOOK")
+  if ! printf '%s' "$out" | jq -e . >/dev/null; then
+    printf '  FAIL  guard returned invalid JSON for unrelated fsmonitor case: %s\n' "$command"
+    fail=1
+  elif [ -e "$fsmonitor_marker" ]; then
+    printf '  FAIL  guard ran unrelated repository core.fsmonitor for: %s\n' "$command"
+    fail=1
+    rm -f "$fsmonitor_marker"
+  else
+    printf '  ok    guard did not run unrelated repository core.fsmonitor (%s)\n' "$command"
+  fi
+done
+git -C "$other" status >/dev/null 2>&1 || true
+if [ ! -e "$fsmonitor_marker" ]; then
+  printf '  FAIL  direct status did not run unrelated repository core.fsmonitor\n'
+  fail=1
+else
+  printf '  ok    direct status ran unrelated repository core.fsmonitor\n'
+fi
+git -C "$other" config --unset core.fsmonitor
 run pass 'git -C into an unrelated repository' "git -C $other commit -am x"
 run pass 'cd into an unrelated repository' "cd $other && git commit -am x"
 run pass 'path commit in an unrelated repository' "cd $other && git commit -m x o.txt"
