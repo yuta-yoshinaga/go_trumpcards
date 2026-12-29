@@ -7,7 +7,7 @@
   ],
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommitTypeAll(ci)"],
   "baseBranchPatterns": ["develop"],
-  "enabledManagers": ["github-actions"],
+  "enabledManagers": ["github-actions", "dockerfile"],
   "timezone": "Asia/Tokyo",
   "schedule": ["* 0-8 * * 1"],
   "minimumReleaseAge": "7 days",
@@ -20,9 +20,19 @@
   "vulnerabilityAlerts": { "enabled": false },
   "packageRules": [
     {
-      "description": "Only actions for now: tool versions such as Go are written in several places and must move together",
+      "description": "Only actions and the final image for now: tool versions such as Go are written in several places and must move together",
       "matchDepTypes": ["!action"],
       "enabled": false
+    },
+    {
+      "description": "The final image, which moves alone. Its registry gives no release dates, so waiting for an age would hold its updates forever. No check builds the image: build and run it before merging",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["gcr.io/distroless/static-debian13"],
+      "enabled": true,
+      "minimumReleaseAge": null,
+      "groupName": "final Docker image",
+      "groupSlug": "final-image",
+      "semanticCommitType": "chore"
     },
     {
       "description": "Actions that the checks on a pull request exercise",
