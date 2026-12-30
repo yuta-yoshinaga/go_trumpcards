@@ -24,7 +24,7 @@ fi
 
 staged_paths=$(printf '%s\n' "$name_status" | awk 'NF { if ($1 ~ /^R/) { print $3 } else { print $2 } }')
 reason=''
-has_path() { printf '%s\n' "$staged_paths" | grep -Fxq -- "$1"; }
+has_path() { grep -Fxq -- "$1" <<<"$staged_paths"; }
 
 # R1: only a newly added ADR file requires a README index entry.
 if printf '%s\n' "$name_status" | awk '$1 == "A" && $2 ~ /^docs\/adr\/[0-9][0-9][0-9][0-9]-.+\.md$/ { found=1 } END { exit !found }'; then
@@ -42,13 +42,14 @@ fi
 # entries are intentionally out of scope. Adding a registry literal changes the canonical game list. Existing
 # entry edits do not match this added-line-only check.
 new_game=0
+registry=$(git show "$base_ref:internal/infrastructure/games/registry.go" 2>/dev/null || true)
 while IFS= read -r line; do
   case "$line" in *'internal/infrastructure/games/registry.go'*'{Name:'*'Category:'*) ;;
     *) continue ;;
   esac
   game=$(printf '%s\n' "$line" | sed -nE 's/.*Name:[[:space:]]*"([^"]+)".*/\1/p')
   [ -n "$game" ] || continue
-  if ! git show "$base_ref:internal/infrastructure/games/registry.go" 2>/dev/null | grep -Fq "Name: \"$game\""; then
+  if ! grep -Fq "Name: \"$game\"" <<<"$registry"; then
     new_game=1
     break
   fi
@@ -56,7 +57,7 @@ done <<< "$added_lines"
 if [ "$new_game" -eq 1 ]; then
   has_path README.md || reason+=$'\n- README.md (the canonical game table must be updated)'
   has_path docs/games.md || reason+=$'\n- docs/games.md (the game catalog must be updated)'
-  printf '%s\n' "$staged_paths" | grep -Eq '^docs/manual/' || reason+=$'\n- docs/manual/ (a manual page must be staged)'
+  grep -Eq '^docs/manual/' <<<"$staged_paths" || reason+=$'\n- docs/manual/ (a manual page must be staged)'
 fi
 
 if [ -n "$reason" ]; then

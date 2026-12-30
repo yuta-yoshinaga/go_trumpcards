@@ -13,6 +13,12 @@ run() {
   printf '%s' "$out" | grep -q '"permissionDecision":"deny"' && denied=deny
   if [ "$denied" = "$expect" ]; then echo "  ok    $desc ($expect)"; else echo "  FAIL  $desc expected $expect: $out"; fail=1; fi
 }
+run_long() {
+  local expect=$1 desc=$2 command=$3 out denied=pass
+  out=$(printf '%s' "$command" | jq -Rs '{tool_input:{command:.}}' | bash "$HOOK")
+  printf '%s' "$out" | grep -q '"permissionDecision":"deny"' && denied=deny
+  if [ "$denied" = "$expect" ]; then echo "  ok    $desc ($expect)"; else echo "  FAIL  $desc expected $expect: $out"; fail=1; fi
+}
 echo 'pr-claim-check:'
 run pass 'existing quote' 'gh pr comment 1 --body "`このトリック`"'
 run pass 'digit split existing quote' 'gh pr create --body "`このトリック: 5.5点`"'
@@ -27,6 +33,11 @@ run pass 'heredoc body file existing quote' "gh pr create --body-file - <<'EOF'
 EOF"
 run deny 'heredoc body file missing quote' "gh pr create --body-file - <<'EOF'
 \`存在しない引用\`
+EOF"
+long_body=$(head -c 300000 /dev/zero | tr '\0' x)
+run_long deny 'long body with missing quote at start' "gh pr create --body-file - <<'EOF'
+\`これは存在しない引用です\`
+$long_body
 EOF"
 run deny 'body command heredoc missing quote' "gh pr create --body \"$(cat <<'EOF'
 \`存在しない引用\`

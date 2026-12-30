@@ -43,7 +43,8 @@ PY
 else
   result=fallback
 fi
-if [ "$result" = fallback ] && printf '%s\n' "$cmd" | grep -Eq "$pattern"; then result=deny; fi
+# Keep grep from closing a pipe early and making the writer fail under pipefail.
+if [ "$result" = fallback ] && grep -Eq "$pattern" <<<"$cmd"; then result=deny; fi
 if [ "$result" = deny ]; then
   jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: stage specific paths instead of adding files in bulk. Use git add <path>, or git add -u -- <path> to leave untracked files out; both also stage deletions under that path."}}'
 else

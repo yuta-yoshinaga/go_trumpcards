@@ -38,7 +38,7 @@ set -uo pipefail
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 if ! command -v python3 >/dev/null 2>&1; then
-  if printf '%s\n' "$cmd" | grep -Eq '(^|[;&|()[:space:]])git([[:space:]]+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path)(=[^[:space:]]+)?([[:space:]]+[^[:space:];&|()]+)?|[[:space:]]+--no-pager)*[[:space:]]+(restore|checkout)([[:space:];&|()]|$)'; then
+  if grep -Eq '(^|[;&|()[:space:]])git([[:space:]]+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path)(=[^[:space:]]+)?([[:space:]]+[^[:space:];&|()]+)?|[[:space:]]+--no-pager)*[[:space:]]+(restore|checkout)([[:space:];&|()]|$)' <<<"$cmd"; then
     jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:"Blocked: cannot safely inspect restore or checkout because python3 is required; install python3 to check whether tracked changes would be overwritten."}}'
   else
     echo '{}'

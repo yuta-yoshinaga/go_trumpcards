@@ -5,7 +5,7 @@ command -v jq >/dev/null 2>&1 || { echo '{}'; exit 0; }
 payload=$(cat)
 printf '%s' "$payload" | jq -e . >/dev/null 2>&1 || { echo '{}'; exit 0; }
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""' 2>/dev/null) || { echo '{}'; exit 0; }
-if ! printf '%s' "$cmd" | grep -Eq '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(create|edit|comment)([[:space:]]|$)'; then echo '{}'; exit 0; fi
+if ! grep -Eq '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(create|edit|comment)([[:space:]]|$)' <<<"$cmd"; then echo '{}'; exit 0; fi
 body=''
 extract_heredoc() {
   local text=$1 delimiter strip line found=0 i start=0
@@ -42,16 +42,19 @@ fi
 [[ "$body" == *'claim-check: skip'* ]] && { echo '{}'; exit 0; }
 unverified=()
 while IFS= read -r fragment; do
-  printf '%s' "$fragment" | grep -Pq '[\p{Hiragana}\p{Katakana}\p{Han}]' || continue
+  grep -Pq '[\p{Hiragana}\p{Katakana}\p{Han}]' <<<"$fragment" || continue
   # Split (newline) on placeholders, digits and ellipses: each piece must exist verbatim.
   fragment=$(printf '%s' "$fragment" | sed -E 's/\{\{[^}]*\}\}/\n/g; s/(^|[^[:alpha:]])[NMX]([^[:alpha:]]|$)/\1\n\2/g; s/[0-9]+([.][0-9]+)?/\n/g; s/…|\.\.\./\n/g')
   while IFS= read -r segment; do
     segment=$(printf '%s' "$segment" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
-    printf '%s' "$segment" | grep -Pq '[\p{Hiragana}\p{Katakana}\p{Han}]' || continue
+    grep -Pq '[\p{Hiragana}\p{Katakana}\p{Han}]' <<<"$segment" || continue
     count=$(printf '%s' "$segment" | perl -CSD -ne '$n = () = /[\p{Hiragana}\p{Katakana}\p{Han}]/g; print $n')
     [ "$count" -ge 3 ] || continue
     base=$(git merge-base origin/develop HEAD 2>/dev/null) || base=''
-    if ! git grep --untracked -F -q -- "$segment" 2>/dev/null && { [ -z "$base" ] || ! git diff "$base" --unified=0 2>/dev/null | grep '^+' | grep -F -q -- "$segment"; }; then unverified+=("$segment"); fi
+    git grep --untracked -F -q -- "$segment" 2>/dev/null && continue
+    added=''
+    [ -z "$base" ] || added=$(git diff "$base" --unified=0 2>/dev/null | grep '^+')
+    grep -F -q -- "$segment" <<<"$added" || unverified+=("$segment")
   done <<< "$fragment"
 done < <(printf '%s\n' "$body" | grep -oE '`[^`]+`|「[^」]+」' | sed -E 's/^`|`$|^「|」$//g')
 if [ ${#unverified[@]} -gt 0 ]; then
