@@ -372,6 +372,17 @@ run_no_python() {
     printf '  ok    %s (%s)\n' "$desc" "$expect"
   fi
 }
+run_no_python_long() {
+  local expect=$1 desc=$2 cmd=$3 out blocked=pass
+  out=$(printf '%s' "$cmd" | "$MINBIN/jq" -Rs '{tool_input:{command:.}}' | PATH="$MINBIN" "$MINBIN/bash" "$HOOK")
+  printf '%s' "$out" | "$MINBIN/grep" -q '"permissionDecision": *"deny"' && blocked=block
+  if [ "$blocked" != "$expect" ]; then
+    printf '  FAIL  %s: expected %s, got %s -- %s\n' "$desc" "$expect" "$blocked" "$out"
+    fail=1
+  else
+    printf '  ok    %s (%s)\n' "$desc" "$expect"
+  fi
+}
 run_no_python block 'pythonless restore is denied' 'git restore f'
 run_no_python block 'pythonless checkout after git -C is denied' 'git -C sub checkout -- f'
 run_no_python block 'pythonless git -C dot restore with unclosed quote is denied' 'git -C . restore "x'
@@ -379,6 +390,9 @@ run_no_python block 'pythonless git global options are denied' 'git -c core.fsmo
 run_no_python block 'pythonless equals-form git global options are denied' 'git --git-dir=/tmp/repo restore "x'
 run_no_python pass 'pythonless git status passes' 'git status'
 run_no_python pass 'pythonless ls passes' 'ls'
+long_line=$(head -c 300000 /dev/zero | tr '\0' x)
+run_no_python_long block 'pythonless long command with checkout is denied' $'git checkout -- a\n'"$long_line"
+run_no_python_long pass 'pythonless long harmless command passes' "$long_line"
 
 if [ "$fail" -ne 0 ]; then
   echo 'git-restore-guard: FAILED'
