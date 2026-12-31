@@ -181,7 +181,7 @@ func spanish21Player21BeatsDealer21(bj interfaces.BlackJackGame) bool {
 		return false
 	}
 	for _, hand := range bj.GetPlayerHands() {
-		if hand.GetScore() == 21 {
+		if hand.GetScore() == 21 && !hand.IsSurrendered() {
 			return true
 		}
 	}

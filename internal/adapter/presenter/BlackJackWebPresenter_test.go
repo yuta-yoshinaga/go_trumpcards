@@ -9,6 +9,7 @@ import (
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/adapter/presenter"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain"
 	"github.com/yuta-yoshinaga/go_trumpcards/internal/domain/interfaces"
+	"github.com/yuta-yoshinaga/go_trumpcards/internal/i18n"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -757,4 +758,28 @@ func TestBlackJackWebPresenter_ActionLogOutput(t *testing.T) {
 		assert.Contains(t, result, `"entries":[]`)
 		mockGame.AssertExpectations(t)
 	})
+}
+
+// A surrendered 21 has lost, so neither the Web GUI nor the CUI may show the Spanish 21 "21 beats 21" win.
+func TestBlackJackPresentersSpanish21SurrenderedPlayer21(t *testing.T) {
+	bj := domain.NewSpanish21BlackJack()
+	bj.Reset()
+	hand := bj.GetPlayerHands()[0]
+	hand.SetBet(100)
+	hand.AddCard(domain.NewCard(domain.CardDesignSpade, 1, false))
+	hand.AddCard(domain.NewCard(domain.CardDesignSpade, 11, false))
+	dealer := bj.GetDealer()
+	dealer.AddCard(domain.NewCard(domain.CardDesignClover, 1, false))
+	dealer.AddCard(domain.NewCard(domain.CardDesignClover, 11, false))
+	bj.SetPhase(domain.BJPhaseEarlySurrender)
+	assert.NoError(t, bj.PlayerEarlySurrender())
+	assert.True(t, bj.GetGameEndFlag())
+
+	var result controller.BlackJackWebOutput
+	assert.NoError(t, json.Unmarshal([]byte(new(presenter.BlackJackWebPresenter).Output(bj, nil)), &result))
+	assert.Equal(t, "blackjack.result.lose", result.MessageCode)
+
+	cui := new(presenter.BlackJackCuiPresenter).Output(bj, nil)
+	assert.Contains(t, cui, i18n.T("blackjack.resultLose"))
+	assert.NotContains(t, cui, i18n.T("blackjack.spanish21Player21BeatsDealer21"))
 }

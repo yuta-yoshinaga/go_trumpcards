@@ -3283,3 +3283,88 @@ func TestBlackJack_ActionLog_Reset(t *testing.T) {
 	bj.Reset()
 	assert.Nil(t, bj.GetActionLog())
 }
+
+func TestBlackJack_PlayerSplit_AcesMoveToNextHand(t *testing.T) {
+	aces := func() []*domain.Card {
+		return []*domain.Card{
+			domain.NewCard(domain.CardDesignSpade, 1, false),
+			domain.NewCard(domain.CardDesignHeart, 1, false),
+		}
+	}
+	dealer := func() []*domain.Card {
+		return []*domain.Card{
+			domain.NewCard(domain.CardDesignClover, 10, false),
+			domain.NewCard(domain.CardDesignDiamond, 7, false),
+		}
+	}
+
+	t.Run("an unfinished hand becomes the current hand", func(t *testing.T) {
+		bj, _ := setupDeterministicBJ(1000, aces(), dealer())
+		second := domain.NewBlackJackHand()
+		second.SetBet(100)
+		second.AddCard(domain.NewCard(domain.CardDesignSpade, 13, false))
+		second.AddCard(domain.NewCard(domain.CardDesignHeart, 7, false))
+		bj.SetPlayerHands([]*domain.BlackJackHand{bj.GetPlayerHands()[0], second})
+		bj.SetPhase(domain.BJPhaseAction)
+
+		require.NoError(t, bj.PlayerSplit())
+		assert.False(t, bj.GetGameEndFlag())
+		require.Len(t, bj.GetPlayerHands(), 3)
+		assert.Equal(t, 2, bj.GetCurrentHandIdx())
+		assert.Same(t, second, bj.GetPlayerHands()[2])
+
+		require.NoError(t, bj.PlayerStand())
+		assert.True(t, bj.GetGameEndFlag())
+	})
+
+	t.Run("the round ends when no hand is left", func(t *testing.T) {
+		bj, _ := setupDeterministicBJ(1000, aces(), dealer())
+		bj.SetPhase(domain.BJPhaseAction)
+
+		require.NoError(t, bj.PlayerSplit())
+		assert.True(t, bj.GetGameEndFlag())
+	})
+}
+
+// A surrendered hand loses whatever the scores say: the dealer does not draw when every
+// hand is done, so the dealer can end below the player.
+func TestBlackJack_SurrenderedHandLoses(t *testing.T) {
+	surrenders := []struct {
+		name  string
+		phase int
+		act   func(*domain.BlackJack) error
+	}{
+		{"late", domain.BJPhaseAction, (*domain.BlackJack).PlayerSurrender},
+		{"early", domain.BJPhaseEarlySurrender, (*domain.BlackJack).PlayerEarlySurrender},
+	}
+	dealers := []struct {
+		name string
+		card int // second dealer card, next to a 10
+	}{
+		{"dealer below the player", 5},
+		{"dealer level with the player", 6},
+	}
+	for _, s := range surrenders {
+		for _, d := range dealers {
+			t.Run(s.name+", "+d.name, func(t *testing.T) {
+				bj, _ := setupDeterministicBJ(1000,
+					[]*domain.Card{
+						domain.NewCard(domain.CardDesignSpade, 10, false),
+						domain.NewCard(domain.CardDesignHeart, 6, false),
+					},
+					[]*domain.Card{
+						domain.NewCard(domain.CardDesignClover, 10, false),
+						domain.NewCard(domain.CardDesignDiamond, d.card, false),
+					})
+				bj.SetPhase(s.phase)
+
+				require.NoError(t, s.act(bj))
+				require.True(t, bj.GetGameEndFlag())
+				assert.Equal(t, domain.GameResultLose, bj.GameJudgment())
+				assert.Equal(t, domain.GameResultLose, bj.GameJudgmentForHand(0))
+				log := bj.GetActionLog()
+				assert.Equal(t, "blackjack.log.resultLose", log[len(log)-1].DetailCode)
+			})
+		}
+	}
+}
