@@ -7,8 +7,11 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'proc-kill-guard: cannot inspect command because python3 is unavailable' >&2
   echo '{}'; exit 0
 fi
-blocked=$(python3 -I - "$cmd" <<'PY'
-import re, shlex, sys
+blocked=$(python3 -I - 3< <(printf '%s' "$cmd") <<'PY'
+import re, shlex
+
+with open(3, encoding='utf-8', errors='replace') as f:
+    command = f.read()
 
 def strip_heredocs(source):
     lines = source.splitlines(keepends=True)
@@ -93,7 +96,7 @@ def dangerous(source, depth=0):
     if bad: return 'kill'
     return 'wait' if wait_loop else ''
 
-print(dangerous(sys.argv[1]))
+print(dangerous(command))
 PY
 )
 if [ "$blocked" = wait ]; then

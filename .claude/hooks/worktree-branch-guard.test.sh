@@ -26,6 +26,19 @@ run() {
     ! printf '%s' "$out" | grep -q '"continue" *: *false' || { echo "  FAIL $desc used continue false"; fail=1; }
   fi
 }
+run_long() {
+  local expect=$1 desc=$2 head=$3 long cmd payload out blocked=pass
+  long=$(printf '%*s' 300000 '' | tr ' ' x)
+  cmd=$(printf '%s\n: %s' "$head" "$long")
+  payload=$(printf '%s' "$cmd" | jq -Rs '{tool_input:{command:.}}')
+  out=$(printf '%s' "$payload" | bash "$HOOK" 2>"$TMP/stderr")
+  printf '%s' "$out" | grep -q '"permissionDecision": *"deny"' && blocked=block
+  if [ "$blocked" = "$expect" ]; then echo "  ok $desc ($expect)"; else echo "  FAIL $desc expected=$expect got=$blocked $out"; fail=1; fi
+  if [ "$expect" = pass ] && [ -s "$TMP/stderr" ]; then echo "  FAIL $desc wrote stderr"; fail=1; fi
+  if [ "$expect" = block ]; then
+    printf '%s' "$out" | grep -Fq "$TMP/other" || { echo "  FAIL $desc missing owning worktree"; fail=1; }
+  fi
+}
 echo 'worktree-branch-guard:'
 run block 'checkout force other worktree branch' 'git checkout -B shared origin/shared'
 run block 'switch force other worktree branch' 'git switch -C shared'
@@ -46,5 +59,7 @@ ln -s "$TMP/main" "$TMP/main-link"
 run pass 'current worktree symlink path' "git -C '$TMP/main-link' checkout -B main"
 run pass 'detach checkout' 'git checkout shared --detach'
 run pass 'fetch without destination' 'git fetch origin develop'
+run_long block 'long command after occupied branch operation' 'git checkout -B shared'
+run_long pass 'long harmless command' ':'
 [ "$fail" -eq 0 ] || exit 1
 echo 'worktree-branch-guard: all cases passed'

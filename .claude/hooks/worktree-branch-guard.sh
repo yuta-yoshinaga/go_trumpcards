@@ -7,9 +7,11 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'worktree-branch-guard: cannot inspect command because python3 is unavailable' >&2
   echo '{}'; exit 0
 fi
-matches=$(python3 -I - "$cmd" <<'PY'
-import shlex, sys
-source = sys.argv[1]
+matches=$(python3 -I - 3< <(printf '%s' "$cmd") <<'PY'
+import shlex
+
+with open(3, encoding='utf-8', errors='replace') as f:
+    source = f.read()
 try:
     lexer = shlex.shlex(source, posix=True, punctuation_chars='|;&\n')
     lexer.whitespace = ' \t\r'

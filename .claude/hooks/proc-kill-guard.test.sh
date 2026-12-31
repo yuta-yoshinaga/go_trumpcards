@@ -17,6 +17,16 @@ run() {
     ! printf '%s' "$out" | grep -q '"continue" *: *false' || { echo "  FAIL $desc used continue false"; fail=1; }
   fi
 }
+run_long() {
+  local expect=$1 desc=$2 head=$3 long cmd payload out blocked=pass
+  long=$(printf '%*s' 300000 '' | tr ' ' x)
+  cmd=$(printf '%s\n: %s' "$head" "$long")
+  payload=$(printf '%s' "$cmd" | jq -Rs '{tool_input:{command:.}}')
+  out=$(printf '%s' "$payload" | bash "$HOOK" 2>"$TMP/stderr")
+  printf '%s' "$out" | grep -q '"permissionDecision": *"deny"' && blocked=block
+  if [ "$blocked" = "$expect" ]; then echo "  ok $desc ($expect)"; else echo "  FAIL $desc expected=$expect got=$blocked $out"; fail=1; fi
+  if [ "$expect" = pass ] && [ -s "$TMP/stderr" ]; then echo "  FAIL $desc wrote stderr"; fail=1; fi
+}
 echo 'proc-kill-guard:'
 run block 'pkill full flag' 'pkill -f worker'
 run block 'pkill long flag with options reordered' 'pkill -i --full worker'
@@ -48,5 +58,7 @@ run pass 'quoted heredoc phrase' $"git commit -F - <<'EOF'\npkill -f worker\nEOF
 run pass 'tab stripped heredoc' $'cat <<-EOF\n\tpkill -f worker\n\tEOF'
 run pass 'ssh command is out of scope' "ssh host 'pkill -f x'"
 run pass 'xargs command string is out of scope' "printf '%s' 'pkill -f x' | xargs sh -c"
+run_long block 'long command after dangerous operation' 'pkill -f worker'
+run_long pass 'long harmless command' ':'
 [ "$fail" -eq 0 ] || exit 1
 echo 'proc-kill-guard: all cases passed'
