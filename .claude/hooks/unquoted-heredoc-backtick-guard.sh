@@ -5,11 +5,11 @@ command -v jq >/dev/null 2>&1 || { echo '{}'; exit 0; }
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 command -v python3 >/dev/null 2>&1 || { echo '{}'; exit 0; }
-blocked=$(python3 -I - "$cmd" <<'PY'
+blocked=$(python3 -I - 3< <(printf '%s' "$cmd") <<'PY'
 import re
-import sys
 
-source = sys.argv[1]
+with open(3, encoding='utf-8', errors='replace') as f:
+    source = f.read()
 # A delimiter is quoted when its word uses single quotes, double quotes, or
 # a backslash escape. The negative lookbehind excludes here-strings (<<<).
 decl = re.compile(r"(?<!<)<<(-?)\s*(?:'([^']+)'|\"([^\"]+)\"|\\([^\s;|&]+)|([^\s;|&]+))")
