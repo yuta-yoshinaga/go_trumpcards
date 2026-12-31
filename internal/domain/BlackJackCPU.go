@@ -136,6 +136,8 @@ func (b *BlackJack) cpuPlaySeat(cpu *BlackJackCpuSeat, dealerUpcard *Card) {
 					halfBet := hand.GetBet() / 2
 					cpu.GetPlayer().AddChips(halfBet)
 					hand.SetSurrendered(true)
+				} else if noSurrenderAction(hand, dealerUpcard, nil, BJVariantStandard) == BJSuggestStand {
+					hand.SetStood(true)
 				} else {
 					b.cpuHit(hand)
 				}
@@ -218,7 +220,7 @@ func (b *BlackJack) cpuSplit(cpu *BlackJackCpuSeat, hand *BlackJackHand, handIdx
 		cpu.GetPlayer().AddChips(bet)
 		if card1 != nil {
 			// card1のランニングカウント更新を元に戻す
-			b.runningCount -= countingValue(card1, b.config.CountingSystem)
+			b.undoRunningCount(card1)
 		}
 		hand.SetStood(true)
 		return

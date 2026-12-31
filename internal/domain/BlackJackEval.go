@@ -423,6 +423,14 @@ func (b *BlackJack) updateRunningCount(card *Card) {
 	b.runningCount += countingValue(card, b.config.CountingSystem)
 }
 
+// undoRunningCount はカウント有効時だけカードのカウント更新を取り消す。
+func (b *BlackJack) undoRunningCount(card *Card) {
+	if !b.config.CountingEnabled {
+		return
+	}
+	b.runningCount -= countingValue(card, b.config.CountingSystem)
+}
+
 // GetRunningCount ランニングカウント取得
 func (b *BlackJack) GetRunningCount() int {
 	return b.runningCount
@@ -481,5 +489,9 @@ func (b *BlackJack) GetBasicStrategySuggestion() BJSuggestedAction {
 		}
 		return BJSuggestStand // "continue" = decline early surrender
 	}
-	return GetVariantStrategyAction(hand, dealerUpcard, dealerHole, b.config.DealerHitsSoft17, b.config.Variant)
+	action := GetVariantStrategyAction(hand, dealerUpcard, dealerHole, b.config.DealerHitsSoft17, b.config.Variant)
+	if action == BJSuggestSurrender && !b.CanSurrenderHand(b.currentHandIdx) {
+		return noSurrenderAction(hand, dealerUpcard, dealerHole, b.config.Variant)
+	}
+	return action
 }
