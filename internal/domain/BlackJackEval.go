@@ -195,7 +195,12 @@ func (b *BlackJack) GameJudgmentForHand(handIdx int) GameResult {
 	if handIdx < 0 || handIdx >= len(b.playerHands) {
 		return GameResultLose
 	}
-	return b.judgeHand(b.playerHands[handIdx])
+	hand := b.playerHands[handIdx]
+	// サレンダーしたハンドは点数に関係なく負け（全員が降りるとディーラーは引かない）
+	if hand.IsSurrendered() {
+		return GameResultLose
+	}
+	return b.judgeHand(hand)
 }
 
 // resolvePayouts 全ハンドの精算

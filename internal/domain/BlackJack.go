@@ -515,15 +515,8 @@ func (b *BlackJack) PlayerSplit() error {
 		newHand.SetStood(true)
 	}
 
-	// 全ハンドが完了している場合（エーススプリットまたは山札枯渇）、次へ進む
-	allFinished := true
-	for _, h := range b.playerHands {
-		if !h.IsFinished() {
-			allFinished = false
-			break
-		}
-	}
-	if allFinished {
+	// 今のハンドが完了した場合（エーススプリット）、次の未完了ハンドか精算へ進む
+	if hand.IsFinished() {
 		b.advanceHand()
 	}
 
