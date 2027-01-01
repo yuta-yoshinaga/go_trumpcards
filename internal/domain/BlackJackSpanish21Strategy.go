@@ -36,8 +36,8 @@ func spanish21HardStrategy(hardTotal, di int) BJSuggestedAction {
 	D := BJSuggestDouble
 	Rh := BJSuggestSurrender
 	type row [10]BJSuggestedAction
-	// Rows: hard total clamped to [5, 17] (index = clamp-5)
-	table := [13]row{
+	// Rows: hard total clamped to [5, 18] (index = clamp-5)
+	table := [14]row{
 		// dealer: 2  3  4  5  6  7  8  9  10  A
 		{H, H, H, H, H, H, H, H, H, H},  // hard 5
 		{H, H, H, H, H, H, H, H, H, H},  // hard 6
@@ -51,14 +51,15 @@ func spanish21HardStrategy(hardTotal, di int) BJSuggestedAction {
 		{H, H, S, S, S, H, H, H, H, H},  // hard 14
 		{S, S, S, S, S, H, H, H, H, H},  // hard 15
 		{S, S, S, S, S, H, H, H, H, H},  // hard 16
-		{S, S, S, S, S, S, S, S, S, Rh}, // hard 17+
+		{S, S, S, S, S, S, S, S, S, Rh}, // hard 17
+		{S, S, S, S, S, S, S, S, S, S},  // hard 18+
 	}
 	clamped := hardTotal
 	if clamped < 5 {
 		clamped = 5
 	}
-	if clamped > 17 {
-		clamped = 17
+	if clamped > 18 {
+		clamped = 18
 	}
 	return table[clamped-5][di]
 }
@@ -149,4 +150,42 @@ func GetVariantStrategyAction(
 		return GetDoubleExposureStrategyAction(hand, dealerHand.GetScore(), dealerHand.IsSoft())
 	}
 	return GetBasicStrategyAction(hand, dealerUpcard, dealerHitsSoft17)
+}
+
+// noSurrenderAction はサレンダーできないときの代替手を返す。
+// ソルバーで解いた値と TestNoSurrenderSuggestion_MatchesSolver が照合する。
+func noSurrenderAction(hand *BlackJackHand, dealerUpcard, dealerHole *Card, variant BlackJackVariantName) BJSuggestedAction {
+	if variant == BJVariantSpanish21 {
+		return BJSuggestHit
+	}
+	if variant == BJVariantDoubleExposure && dealerHole != nil {
+		dealerHand := NewBlackJackHand()
+		dealerHand.AddCard(dealerUpcard)
+		dealerHand.AddCard(dealerHole)
+		dealerTotal := dealerHand.GetScore()
+		playerTotal := hand.GetScore()
+		if !dealerHand.IsSoft() {
+			switch dealerTotal {
+			case 8, 9:
+				if playerTotal >= 16 {
+					return BJSuggestStand
+				}
+			case 10:
+				if playerTotal >= 15 {
+					return BJSuggestStand
+				}
+			case 11:
+				if playerTotal >= 14 {
+					return BJSuggestStand
+				}
+			}
+		} else if dealerTotal == 12 && playerTotal >= 15 {
+			return BJSuggestStand
+		}
+		return BJSuggestHit
+	}
+	if hand.GetScore() >= 17 {
+		return BJSuggestStand
+	}
+	return BJSuggestHit
 }

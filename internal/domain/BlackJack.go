@@ -499,7 +499,7 @@ func (b *BlackJack) PlayerSplit() error {
 		hand.AddCard(secondCard)
 		b.player.AddChips(bet)
 		// card1のランニングカウント更新を元に戻す
-		b.runningCount -= countingValue(card1, b.config.CountingSystem)
+		b.undoRunningCount(card1)
 		return ErrDeckExhausted
 	}
 	newHand.AddCard(card2)
