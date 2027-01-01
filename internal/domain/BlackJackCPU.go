@@ -192,6 +192,7 @@ func (b *BlackJack) cpuSplit(cpu *BlackJackCpuSeat, hand *BlackJackHand, handIdx
 
 	firstCard := hand.GetCard(0)
 	secondCard := hand.GetCard(1)
+	wasFromSplit := hand.IsFromSplit()
 	hand.Reset()
 	hand.SetBet(bet)
 	hand.SetFromSplit(true)
@@ -215,6 +216,7 @@ func (b *BlackJack) cpuSplit(cpu *BlackJackCpuSeat, hand *BlackJackHand, handIdx
 		// デッキ枯渇: 元のハンドを復元してベットを返却
 		hand.Reset()
 		hand.SetBet(bet)
+		hand.SetFromSplit(wasFromSplit)
 		hand.AddCard(firstCard)
 		hand.AddCard(secondCard)
 		cpu.GetPlayer().AddChips(bet)
