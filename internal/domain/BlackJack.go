@@ -465,6 +465,7 @@ func (b *BlackJack) PlayerSplit() error {
 	secondCard := hand.GetCard(1)
 	// 元のハンドを1枚目だけにする
 	firstCard := hand.GetCard(0)
+	wasFromSplit := hand.IsFromSplit()
 	hand.Reset()
 	hand.SetBet(bet)
 	hand.SetFromSplit(true)
@@ -482,6 +483,7 @@ func (b *BlackJack) PlayerSplit() error {
 		// デッキ枯渇: 元のハンドを復元してベットを返却
 		hand.Reset()
 		hand.SetBet(bet)
+		hand.SetFromSplit(wasFromSplit)
 		hand.AddCard(firstCard)
 		hand.AddCard(secondCard)
 		b.player.AddChips(bet)
@@ -495,6 +497,7 @@ func (b *BlackJack) PlayerSplit() error {
 		// デッキ枯渇: 部分的なドローを元に戻し、元のハンドを復元してベットを返却
 		hand.Reset()
 		hand.SetBet(bet)
+		hand.SetFromSplit(wasFromSplit)
 		hand.AddCard(firstCard)
 		hand.AddCard(secondCard)
 		b.player.AddChips(bet)

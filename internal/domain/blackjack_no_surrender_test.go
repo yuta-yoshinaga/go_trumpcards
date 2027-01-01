@@ -242,3 +242,41 @@ func TestSplitRollback_RunningCount(t *testing.T) {
 		})
 	}
 }
+
+// TestSplitRollback_FromSplitMarker splits a hand with no card or one card left. The hand that is
+// put back must keep the marker it had, which decides whether it may double down.
+func TestSplitRollback_FromSplitMarker(t *testing.T) {
+	for _, deck := range [][]int{{}, {5}} {
+		for _, fromSplit := range []bool{true, false} {
+			name := fmt.Sprintf("%d cards left, from split %t", len(deck), fromSplit)
+			t.Run("player, "+name, func(t *testing.T) {
+				bj := nsGame(NewDefaultBlackJack, []int{8, 8}, []int{10, 7}, false, BJSurrenderLate)
+				bj.config.DoubleAfterSplit = false
+				bj.player.SetChips(1000)
+				bj.playerHands[0].SetFromSplit(fromSplit)
+				nsSetDeck(bj, deck...)
+
+				require.ErrorIs(t, bj.PlayerSplit(), ErrDeckExhausted)
+				assert.Equal(t, fromSplit, bj.playerHands[0].IsFromSplit())
+				nsSetDeck(bj, 2)
+				assert.Equal(t, fromSplit, bj.PlayerDoubleDown() != nil, "double down refused")
+			})
+			t.Run("CPU, "+name, func(t *testing.T) {
+				bj := NewDefaultBlackJack()
+				nsSetDeck(bj, deck...)
+				cpu := NewBlackJackCpuSeat()
+				cpu.GetPlayer().SetChips(1000)
+				hand := cpu.GetHands()[0]
+				hand.SetBet(100)
+				hand.AddCard(nsCard(8))
+				hand.AddCard(nsCard(8))
+				hand.SetFromSplit(fromSplit)
+
+				bj.cpuSplit(cpu, hand, 0)
+
+				assert.Len(t, cpu.GetHands(), 1)
+				assert.Equal(t, fromSplit, hand.IsFromSplit())
+			})
+		}
+	}
+}
