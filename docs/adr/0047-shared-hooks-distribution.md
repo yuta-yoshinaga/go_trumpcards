@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR-0048](0048-repo-standards-source.md)
 
 ## Date
 
@@ -14,7 +14,7 @@ Accepted
 
 ## Decision
 
-go_trumpcards を配布元とし、コミット SHA で固定して manifest に記された必要なファイルだけを取得する。取り込み先の差は CI の失敗にする。手順は [安全 hook の配布](../shared-hooks.md) に記す。
+go_trumpcards を配布元とし、コミット SHA で固定して manifest に記された必要なファイルだけを取得する。取り込み先の差は CI の失敗にする。手順は [安全 hook の配布](https://github.com/yuta-yoshinaga/repo-standards/blob/main/docs/shared-hooks.md) に記していた。
 
 ## Consequences
 

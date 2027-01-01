@@ -115,6 +115,7 @@ See [`docs/new-game-checklist.md`](docs/new-game-checklist.md) for the full chec
 - **`develop`**: Default branch; target for all PRs. `golangci-lint` and the CI suite run on push/PR; CodeQL runs on push to `develop` (i.e. after the merge) and weekly — see [ADR-0034](docs/adr/0034-codeql-post-merge.md).
 - **`master`**: Triggers automatic version bump, git tag, and GitHub Release.
 - **Render**: The production service (`go_trumpcards`) deploys `master`, and only when a changed file matches its build filters. [`.github/render-build-filters.txt`](.github/render-build-filters.txt) records them. When the Docker build needs a new path, add it there **and** in Render: `render services update <service id> --confirm --build-filter-path <path> ... --build-filter-ignored-path <path>`, always with the whole list. CI compares the file with the `COPY` lines of the `Dockerfile`, but cannot see the setting in Render.
+- **Required checks**: The `develop&master` ruleset requires the 12 jobs of `ci.yml` by name. When you rename a job or change a shard count, change the ruleset too; a name that no longer runs blocks every PR.
 - **PR Summary**: When creating a PR, if there is an associated issue, the PR description must explicitly close the issue (e.g., `Closes #123`).
 
 ## Autonomous Merge Policy
@@ -194,7 +195,7 @@ Always read [`DESIGN.md`](DESIGN.md) before making any visual or UI decisions. A
 | Topic | File |
 |-------|------|
 | Architecture & key patterns | [`docs/architecture.md`](docs/architecture.md) |
-| Shared safety hook distribution | [`docs/shared-hooks.md`](docs/shared-hooks.md) |
+| Shared safety hook distribution | Fix shared hooks in [repo-standards](https://github.com/yuta-yoshinaga/repo-standards), then import with `bash scripts/shared-hooks.sh sync <SHA>` (a commit on its `main`) |
 | Architecture Decision Records | [`docs/adr/`](docs/adr/) |
 | Documentation maintenance map (change type → docs to update) | [`docs/documentation-maintenance.md`](docs/documentation-maintenance.md) |
 | Cloudflare Workers (per-worker game list, build) | [`docs/cloudflare-workers.md`](docs/cloudflare-workers.md) |
