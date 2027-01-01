@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the shared agent safety hooks from go_trumpcards at a pinned commit, or check
+# Copy the shared agent safety hooks from repo-standards at a pinned commit, or check
 # that the local copies still match it. See docs/shared-hooks.md in that repository.
 #
 #   shared-hooks.sh sync <40-digit commit SHA>
@@ -42,7 +42,7 @@ def safe(path):
 def fetch(path):
     if source is not None:
         return (Path(source) / path).read_bytes()
-    url = 'https://raw.githubusercontent.com/yuta-yoshinaga/go_trumpcards/' + sha + '/' + path
+    url = 'https://raw.githubusercontent.com/yuta-yoshinaga/repo-standards/' + sha + '/' + path
     return subprocess.run(['curl', '-fsSL', '--retry', '5', '--retry-all-errors', '--max-time', '60', url], check=True, stdout=subprocess.PIPE).stdout
 
 def parse(data):

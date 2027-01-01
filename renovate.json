@@ -5,19 +5,14 @@
     "The seven days match minimumReleaseAge in frontend/bunfig.toml",
     "Dependabot still opens security fixes (a repository setting), but it cannot fix bun.lock: watch the alerts and `bun audit`, and fix those by hand"
   ],
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommitTypeAll(ci)"],
+  "extends": ["github>yuta-yoshinaga/repo-standards", ":semanticCommitTypeAll(ci)"],
   "baseBranchPatterns": ["develop"],
   "enabledManagers": ["github-actions", "dockerfile"],
-  "timezone": "Asia/Tokyo",
-  "schedule": ["* 0-8 * * 1"],
-  "minimumReleaseAge": "7 days",
-  "internalChecksFilter": "strict",
   "semanticCommits": "enabled",
   "semanticCommitScope": null,
   "labels": ["dependencies"],
   "automerge": false,
   "platformAutomerge": false,
-  "vulnerabilityAlerts": { "enabled": false },
   "packageRules": [
     {
       "description": "Only actions and the final image for now: tool versions such as Go are written in several places and must move together",

@@ -64,4 +64,5 @@ ADR番号は連番ではない — 欠番はリトマステスト導入時に非
 | [ADR-0044](0044-game-page-definition.md) | ゲームページを GameDefinition から組み立てる (createGamePage) | Accepted | 2026-10-19 |
 | [ADR-0045](0045-legal-moves-as-server-data.md) | 合法手をサーバデータとして返す | Accepted | 2026-10-19 |
 | [ADR-0046](0046-fixed-limit-and-default-betting-limits.md) | Fixed Limit の額を固定し、既定のリミットをゲームごとに決める | Accepted | 2026-12-27 |
-| [ADR-0047](0047-shared-hooks-distribution.md) | 安全 hook を SHA 固定で配布する | Accepted | 2026-12-29 |
+| [ADR-0047](0047-shared-hooks-distribution.md) | 安全 hook を SHA 固定で配布する | Superseded by [ADR-0048](0048-repo-standards-source.md) | 2026-12-29 |
+| [ADR-0048](0048-repo-standards-source.md) | 共有設定の配布元を repo-standards に移す | Accepted | 2027-01-01 |
