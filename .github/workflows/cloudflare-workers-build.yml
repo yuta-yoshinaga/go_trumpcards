@@ -54,9 +54,6 @@ jobs:
         with:
           tinygo-version: '0.42.0'
 
-      - name: Install wasm-opt
-        run: sudo apt-get install -y binaryen
-
       - name: Download Go modules
         env:
           GOTOOLCHAIN: local
