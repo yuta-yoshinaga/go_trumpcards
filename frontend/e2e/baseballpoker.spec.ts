@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitForLoaded } from './helpers';
+import {
+  firstVisible,
+  isVisibleWithin,
+  navigateTo,
+  TIMEOUT_ACTION,
+  TIMEOUT_TRANSITION,
+  waitForLoaded,
+} from './helpers';
 
 /**
  * Plays the human seat until the hand settles.
@@ -12,18 +19,20 @@ async function playOutHand(page: Parameters<typeof navigateTo>[0]) {
   const check = page.getByTestId('bb-check');
   const call = page.getByTestId('bb-call');
   const pay = page.getByTestId('bb-pay');
+  const next = page.getByRole('button', { name: '次のハンドへ' });
   for (let i = 0; i < 40; i++) {
-    if (await isVisibleWithin(pay, TIMEOUT_ACTION)) {
+    const action = await firstVisible({ pay, check, call, next }, TIMEOUT_ACTION);
+    if (action === 'pay') {
       await pay.click();
       await waitForLoaded(page);
       continue;
     }
-    if (await isVisibleWithin(check, TIMEOUT_ACTION)) {
+    if (action === 'check') {
       await check.click();
       await waitForLoaded(page);
       continue;
     }
-    if (await isVisibleWithin(call, TIMEOUT_ACTION)) {
+    if (action === 'call') {
       await call.click();
       await waitForLoaded(page);
       continue;
@@ -80,8 +89,12 @@ test.describe('Baseball Poker E2E', () => {
     await expect(page.getByTestId('bb-hand')).toBeVisible({ timeout: TIMEOUT_TRANSITION });
 
     const pay = page.getByTestId('bb-pay');
+    const check = page.getByTestId('bb-check');
+    const call = page.getByTestId('bb-call');
+    const next = page.getByRole('button', { name: '次のハンドへ' });
     for (let i = 0; i < 40; i++) {
-      if (await isVisibleWithin(pay, TIMEOUT_ACTION)) {
+      const action = await firstVisible({ pay, check, call, next }, TIMEOUT_ACTION);
+      if (action === 'pay') {
         // 買い増しの場面では、ベットの手が出ていない。
         await expect(page.getByTestId('bb-check')).toHaveCount(0);
         await expect(page.getByTestId('bb-call')).toHaveCount(0);
@@ -90,16 +103,14 @@ test.describe('Baseball Poker E2E', () => {
         await waitForLoaded(page);
         continue;
       }
-      const check = page.getByTestId('bb-check');
-      const call = page.getByTestId('bb-call');
-      if (await isVisibleWithin(check, TIMEOUT_ACTION)) {
+      if (action === 'check') {
         // ベット中は買い増しのボタンが出ていない。
         await expect(pay).toHaveCount(0);
         await check.click();
         await waitForLoaded(page);
         continue;
       }
-      if (await isVisibleWithin(call, TIMEOUT_ACTION)) {
+      if (action === 'call') {
         await expect(pay).toHaveCount(0);
         await call.click();
         await waitForLoaded(page);

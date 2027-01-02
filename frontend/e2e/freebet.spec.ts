@@ -1,13 +1,23 @@
 import { expect, test } from '@playwright/test';
-import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitForLoaded } from './helpers';
+import {
+  firstVisible,
+  isVisibleWithin,
+  navigateTo,
+  TIMEOUT_ACTION,
+  TIMEOUT_TRANSITION,
+  waitForLoaded,
+} from './helpers';
 
 /** Stands until the round settles, so the assertions below do not depend on the deal. */
 async function standOut(page: Parameters<typeof navigateTo>[0]) {
   const stand = page.getByRole('button', { name: 'スタンド' });
+  const next = page.getByRole('button', { name: '次のラウンド' });
+  const result = page.getByTestId('fb-result');
   // Splitting produces more hands, each needing its own stand; the bound is a
   // safety net, not an expected count.
   for (let i = 0; i < 8; i++) {
-    if (!(await isVisibleWithin(stand, TIMEOUT_ACTION))) return;
+    const action = await firstVisible({ stand, next, result }, TIMEOUT_ACTION);
+    if (action !== 'stand') return;
     await stand.click();
     await waitForLoaded(page);
   }
@@ -62,7 +72,10 @@ test.describe('Free Bet Blackjack E2E', () => {
       await waitForLoaded(page);
 
       const free = page.getByTestId('fb-freedouble').or(page.getByTestId('fb-freesplit')).first();
-      if (await isVisibleWithin(free, TIMEOUT_ACTION)) {
+      const stand = page.getByRole('button', { name: 'スタンド' });
+      const next = page.getByRole('button', { name: '次のラウンド' });
+      const action = await firstVisible({ free, stand, next }, TIMEOUT_ACTION);
+      if (action === 'free') {
         const before = await chipsOf();
         await free.click();
         await waitForLoaded(page);
@@ -81,9 +94,9 @@ test.describe('Free Bet Blackjack E2E', () => {
         return;
       }
 
-      await standOut(page);
-      const next = page.getByRole('button', { name: '次のラウンド' });
-      if (!(await isVisibleWithin(next, TIMEOUT_ACTION))) break; // out of chips
+      if (action === null) break; // out of chips
+      if (action === 'stand') await standOut(page);
+      if (action !== 'next' && !(await isVisibleWithin(next, TIMEOUT_ACTION))) break;
       await next.click();
       await waitForLoaded(page);
     }

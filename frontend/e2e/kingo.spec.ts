@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitForLoaded } from './helpers';
+import {
+  firstVisible,
+  isVisibleWithin,
+  navigateTo,
+  TIMEOUT_ACTION,
+  TIMEOUT_TRANSITION,
+  waitForLoaded,
+} from './helpers';
 
 /**
  * Advances one round, whichever action the human owes.
@@ -10,12 +17,13 @@ import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitFo
 async function playRound(page: Parameters<typeof navigateTo>[0]) {
   const bet = page.getByTestId('kingo-bet');
   const deal = page.getByTestId('kingo-deal');
-  if (await isVisibleWithin(deal, TIMEOUT_ACTION)) {
+  const action = await firstVisible({ deal, bet }, TIMEOUT_ACTION);
+  if (action === 'deal') {
     await deal.click();
     await waitForLoaded(page);
     return;
   }
-  if (await isVisibleWithin(bet, TIMEOUT_ACTION)) {
+  if (action === 'bet') {
     await bet.click();
     await waitForLoaded(page);
   }
@@ -46,10 +54,14 @@ test.describe('Kingo E2E', () => {
     await expect(page.getByTestId('kingo-round')).toBeVisible({ timeout: TIMEOUT_TRANSITION });
 
     for (let round = 0; round < 6; round++) {
-      const betVisible = await isVisibleWithin(page.getByTestId('kingo-bet'), TIMEOUT_ACTION);
-      const dealVisible = await isVisibleWithin(page.getByTestId('kingo-deal'), TIMEOUT_ACTION);
-      if (!betVisible && !dealVisible) break;
+      const action = await firstVisible(
+        { bet: page.getByTestId('kingo-bet'), deal: page.getByTestId('kingo-deal') },
+        TIMEOUT_ACTION,
+      );
+      if (action === null) break;
       // どちらか一方だけ。
+      const betVisible = await page.getByTestId('kingo-bet').isVisible();
+      const dealVisible = await page.getByTestId('kingo-deal').isVisible();
       expect(betVisible).not.toBe(dealVisible);
 
       await playRound(page);
