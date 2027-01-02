@@ -217,7 +217,7 @@ func (b *BlackJack) resolvePayouts() {
 		// ディーラーがBJでなければインシュランスは没収（何もしない）
 	}
 
-	for i, hand := range b.playerHands {
+	for _, hand := range b.playerHands {
 		hand.SetBonusKey("")
 		hand.SetBonusAmount(0)
 		if hand.IsSurrendered() {
@@ -236,7 +236,7 @@ func (b *BlackJack) resolvePayouts() {
 		if bonus != nil {
 			hand.SetBonusKey(bonus.NameKey)
 			hand.SetBonusAmount(hand.GetNetChange() - hand.GetBet())
-			b.appendLog(i, "bonus", bonus.NameKey, nil, nil)
+			b.appendLog(0, "bonus", bonus.NameKey, nil, nil)
 			b.bonusKeys = append(b.bonusKeys, bonus.NameKey)
 		}
 	}

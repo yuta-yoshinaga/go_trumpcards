@@ -4,6 +4,8 @@ package domain
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -358,4 +360,73 @@ func TestBlackJack_SetBonusKeys(t *testing.T) {
 	keys := []string{"spanish21.bonus.fivecard21", "spanish21.bonus.678.spade"}
 	bj.SetBonusKeys(keys)
 	assert.Equal(t, keys, bj.GetBonusKeys())
+}
+
+func TestSpanish21BonusNameKeysHaveCommonTranslations(t *testing.T) {
+	root := filepath.Join("..", "..")
+	localePaths := []string{
+		filepath.Join(root, "frontend", "src", "i18n", "locales", "ja", "common.json"),
+		filepath.Join(root, "frontend", "src", "i18n", "locales", "en", "common.json"),
+	}
+	hands := [][]*Card{
+		{NewCard(CardDesignSpade, 2, false), NewCard(CardDesignClover, 3, false), NewCard(CardDesignHeart, 4, false), NewCard(CardDesignDiamond, 5, false), NewCard(CardDesignSpade, 7, false)},
+		{NewCard(CardDesignSpade, 2, false), NewCard(CardDesignClover, 2, false), NewCard(CardDesignHeart, 3, false), NewCard(CardDesignDiamond, 4, false), NewCard(CardDesignSpade, 5, false), NewCard(CardDesignClover, 5, false)},
+		{NewCard(CardDesignSpade, 2, false), NewCard(CardDesignClover, 2, false), NewCard(CardDesignHeart, 3, false), NewCard(CardDesignDiamond, 3, false), NewCard(CardDesignSpade, 3, false), NewCard(CardDesignClover, 4, false), NewCard(CardDesignHeart, 4, false)},
+		{NewCard(CardDesignSpade, 6, false), NewCard(CardDesignClover, 7, false), NewCard(CardDesignHeart, 8, false)},
+		{NewCard(CardDesignSpade, 6, false), NewCard(CardDesignSpade, 7, false), NewCard(CardDesignSpade, 8, false)},
+		{NewCard(CardDesignClover, 6, false), NewCard(CardDesignClover, 7, false), NewCard(CardDesignClover, 8, false)},
+		{NewCard(CardDesignSpade, 6, false), NewCard(CardDesignSpade, 7, false), NewCard(CardDesignHeart, 8, false)},
+		{NewCard(CardDesignSpade, 7, false), NewCard(CardDesignClover, 7, false), NewCard(CardDesignHeart, 7, false)},
+		{NewCard(CardDesignClover, 7, false), NewCard(CardDesignClover, 7, false), NewCard(CardDesignClover, 7, false)},
+		{NewCard(CardDesignSpade, 7, false), NewCard(CardDesignSpade, 7, false), NewCard(CardDesignHeart, 7, false)},
+		{NewCard(CardDesignSpade, 7, false), NewCard(CardDesignSpade, 7, false), NewCard(CardDesignSpade, 7, false)},
+	}
+	keys := make(map[string]struct{}, len(hands))
+	for _, cards := range hands {
+		hand := NewBlackJackHand()
+		for _, card := range cards {
+			hand.AddCard(card)
+		}
+		bonus := ResolveBlackJackVariant(BJVariantSpanish21).BonusEval(hand, nil)
+		require.NotNil(t, bonus)
+		keys[bonus.NameKey] = struct{}{}
+	}
+	require.Len(t, keys, 9)
+	for _, path := range localePaths {
+		raw, err := os.ReadFile(path) //nolint:gosec // fixed repository-relative test fixture
+		require.NoError(t, err)
+		locale := map[string]json.RawMessage{}
+		require.NoError(t, json.Unmarshal(raw, &locale))
+		for key := range keys {
+			var translation string
+			require.NoError(t, json.Unmarshal(locale[key], &translation), "%s must have a string translation for %s", path, key)
+			assert.NotEmpty(t, translation, "%s must translate %s", path, key)
+		}
+	}
+}
+
+func TestSpanish21SplitHandBonusUsesHumanPlayerIndex(t *testing.T) {
+	bj := NewSpanish21BlackJack()
+	first := NewBlackJackHand()
+	first.AddCard(NewCard(CardDesignClover, 10, false))
+	first.AddCard(NewCard(CardDesignHeart, 9, false))
+	first.SetBet(100)
+	second := NewBlackJackHand()
+	second.AddCard(NewCard(CardDesignSpade, 6, false))
+	second.AddCard(NewCard(CardDesignClover, 7, false))
+	second.AddCard(NewCard(CardDesignHeart, 8, false))
+	second.SetBet(100)
+	bj.playerHands = []*BlackJackHand{first, second}
+	bj.dealer.AddCard(NewCard(CardDesignClover, 10, false))
+	bj.dealer.AddCard(NewCard(CardDesignDiamond, 7, false))
+	bj.resolvePayouts()
+
+	var bonusLog *ActionLogEntry
+	for _, entry := range bj.GetActionLog() {
+		if entry.ActionType == "bonus" {
+			bonusLog = entry
+		}
+	}
+	require.NotNil(t, bonusLog)
+	assert.Equal(t, 0, bonusLog.PlayerIdx)
 }

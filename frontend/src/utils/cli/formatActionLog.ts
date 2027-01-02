@@ -2,6 +2,18 @@ import type { ActionLogEntry } from '../../types/card';
 import { cardLabel } from '../cardUtils';
 import { hanafudaLabel } from '../hanafudaLabel';
 
+/** Resolves a log detail, falling back to its code and then an empty string. */
+export function resolveActionLogDetail(
+  detailCode: string | undefined,
+  detail: string | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  params?: Record<string, unknown>,
+): string {
+  if (!detailCode) return detail ?? '';
+  const translated = t(detailCode, params);
+  return translated === detailCode ? detail || detailCode : translated;
+}
+
 /** Formats action log entries using the same player and detail translations as the GUI panel. */
 export function formatActionLog(
   entries: ActionLogEntry[],
@@ -20,8 +32,7 @@ export function formatActionLog(
             ),
           )
         : undefined;
-      const translatedDetail = entry.detailCode ? t(entry.detailCode, detailParams) : entry.detail;
-      const detail = entry.detailCode && translatedDetail === entry.detailCode ? entry.detail : translatedDetail;
+      const detail = resolveActionLogDetail(entry.detailCode, entry.detail, t, detailParams);
       let line = `T${entry.turnNumber} [${player}] ${entry.actionType}: ${detail}`;
       if (entry.cards?.length) line += ` [${entry.cards.map(cardLabel).join(', ')}]`;
       return line;

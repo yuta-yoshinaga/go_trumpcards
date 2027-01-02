@@ -157,6 +157,21 @@ describe('ActionLogPanel', () => {
     expect(screen.queryByText(/missing\.actionLog\.detail/)).not.toBeInTheDocument();
   });
 
+  it('uses detailCode when neither a translation nor detail is available', () => {
+    render(
+      <ActionLogPanel
+        entries={[
+          { turnNumber: 7, playerIdx: 0, actionType: 'bonus', detail: '', detailCode: 'missing.bonus.key' },
+          { turnNumber: 8, playerIdx: 0, actionType: 'bonus', detail: '' },
+        ]}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/T7 \[Player 0\] bonus: missing\.bonus\.key/)).toBeInTheDocument();
+    expect(screen.getByText(/T8 \[Player 0\] bonus:$/)).toBeInTheDocument();
+    expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
+  });
+
   it('uses localized hanafuda card identity for card detail params only when available', async () => {
     i18n.addResourceBundle('en', 'common', { 'test.actionLogHanafuda': 'Captured {{card}}' }, true, true);
     i18n.addResourceBundle('ja', 'common', { 'test.actionLogHanafuda': '{{card}} を獲得' }, true, true);
