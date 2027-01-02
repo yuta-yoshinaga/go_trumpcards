@@ -61,7 +61,37 @@ else
   fail=1
 fi
 
-# 5. Review comments must be READ, not counted. Auto-review does not re-run on
+# 5. A red develop run blocks merges because PRs run only a subset of tests.
+#    Read the newest completed push CI run that was not cancelled or skipped.
+reason="ADR-0050: PRs run only a subset of tests, so the full test result is available only on develop"
+runs=$(gh run list --branch develop --workflow CI --event push --status completed --json conclusion,headSha,url 2>/dev/null)
+if [ $? -ne 0 ] || [ -z "$runs" ]; then
+  say FAIL "cannot read the latest completed develop CI run"
+  fail=1
+else
+  run=$(printf '%s' "$runs" | jq -c '[.[]|select(.conclusion != "cancelled" and .conclusion != "skipped")][0] // empty' 2>/dev/null)
+  if [ -z "$run" ]; then
+    say FAIL "no eligible completed develop CI run found"
+    fail=1
+  else
+    conclusion=$(printf '%s' "$run" | jq -r '.conclusion // ""')
+    sha=$(printf '%s' "$run" | jq -r '.headSha // "unknown"')
+    url=$(printf '%s' "$run" | jq -r '.url // "unknown"')
+    if [ "$conclusion" = success ]; then
+      say ok "latest develop CI passed ($sha $url)"
+    elif [ "${DEVELOP_RED_OK:-}" = 1 ]; then
+      say note "$reason; DEVELOP_RED_OK=1 allows this PR (latest: $conclusion $sha $url)"
+    elif [ "$conclusion" = failure ] || [ "$conclusion" = timed_out ]; then
+      say FAIL "$reason; latest develop CI is $conclusion ($sha $url)"
+      fail=1
+    else
+      say FAIL "latest develop CI has unexpected conclusion '$conclusion' ($sha $url)"
+      fail=1
+    fi
+  fi
+fi
+
+# 6. Review comments must be READ, not counted. Auto-review does not re-run on
 #    push, so a green tick after a fix-up commit does not mean the fix-up was
 #    reviewed. This cannot be automated; surface it and make the human look.
 reviews=$(gh pr view "$pr" --json comments --jq '[.comments[]|select(.author.login=="github-actions")]|length' 2>/dev/null || echo 0)

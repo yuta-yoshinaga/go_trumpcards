@@ -6,7 +6,9 @@ on:
   pull_request:
     branches: [ develop ]
 
-# **同じ ref の古い run を打ち切る。**1 回の CI は 10 ジョブに展開される
+# **PR は同じ ref の古い run を打ち切り、push は SHA ごとに保つ。**PR は一部の
+# 試験だけを走らせるので、全部走る develop の run を後続のマージで取り消すと
+# 選択漏れを拾えない。1 回の CI は 10 ジョブに展開される
 # (FE 4 シャード + E2E 3 シャード + backend test/lint + frontend static) ので、
 # PR を押し直すたびに 10 スロットが二重に埋まる。並行 PR が増えると新しい run が
 # start すらできず、待ち時間の大半がジョブの実行ではなくキュー待ちになっていた。
@@ -17,11 +19,9 @@ on:
 # `deploy-*.yml` も同じ group を持つが、あちらは `cancel-in-progress: false` ——
 # デプロイを途中で切ると危険なため。検証は切ってよいので true にする。
 #
-# **master だけ除外する。**master への push はバージョン上げとタグ打ちを起動する
-# ので、後続の push でその run を殺すと未タグのコミットが残る。
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test-hooks:
@@ -87,6 +87,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.4'
+
+      - name: Select tests
+        id: selection
+        run: bash .github/scripts/select-tests.sh
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -94,6 +105,7 @@ jobs:
           go-version: '1.27'
 
       - name: Run golangci-lint
+        if: ${{ steps.selection.outputs.go != 'false' }}
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           # バージョン未指定だと実行時の最新版が入り、ツール自体が固定されないため。
@@ -117,6 +129,7 @@ jobs:
       # このタグを渡さないため、ドメインの関数名が変わると誰にも気づかれずに
       # 壊れる。vet は数秒で、走らせはしない。
       - name: Vet offline-only test files (vpev)
+        if: ${{ steps.selection.outputs.go != 'false' }}
         run: go vet -tags "test vpev" ./internal/domain
 
   test-backend:
@@ -129,6 +142,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.4'
+
+      - name: Select tests
+        id: selection
+        run: bash .github/scripts/select-tests.sh
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -137,6 +161,9 @@ jobs:
 
       - name: Download dependencies
         run: go mod download
+
+      - name: Stamp repository content mtimes
+        run: python3 -I .github/scripts/content-mtimes.py
 
       # setup-go's own cache is keyed on go.sum alone, so it was saved once by a
       # job that compiles almost nothing and never refreshed: this job compiled
@@ -152,15 +179,22 @@ jobs:
             go-build-test-${{ runner.os }}-${{ hashFiles('go.sum') }}-
             go-build-test-${{ runner.os }}-
 
+      # Clear after restore: the cache also restores testexpire.txt, so clearing
+      # before restore would bring the cached test results straight back.
+      - name: Clear test cache on full-suite pushes
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') }}
+        run: go clean -testcache
+
       # covermode=set, not atomic. atomic updates every counter with an atomic
       # add, which costs ~2x wall clock here (measured at CI's -p 4: 124s ->
       # 62s) for identical numbers (82.3% either way). Go itself only defaults
       # to atomic under -race, which this job does not use; if -race is ever
       # added, this must go back to atomic.
+      # content-mtimes gives unchanged inputs stable mtimes and changed inputs new
+      # mtimes, so Go's test cache is safe to reuse on PRs. Full-suite pushes clear
+      # it after restore and then use normal cache behavior for this run.
       - name: Run backend tests with coverage
-        # -count=1: the restored cache may hold test results as well. Reuse the
-        # compiled packages, but run every test every time.
-        run: go test -count=1 -tags test -coverprofile=coverage.out -covermode=set ./...
+        run: go test -tags test -coverprofile="$RUNNER_TEMP/coverage.out" -covermode=set ./...
 
       # Go refreshes the mtime of an entry it uses when that is over an hour old,
       # so anything older than 90 minutes was not used by this run. Without the
@@ -183,7 +217,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          files: coverage.out
+          files: ${{ runner.temp }}/coverage.out
           # frontend 側と揃える。コンパイルエラーなどで coverage.out が
           # 生成されなかったとき、ここで job を落とすと 5 本目が届かず
           # ステータスが pending のまま張り付く (#4991)。
@@ -306,6 +340,8 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -316,6 +352,10 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.4'
+
+      - name: Select tests
+        id: selection
+        run: bash .github/scripts/select-tests.sh
 
       - name: Install dependencies
         working-directory: frontend
@@ -329,7 +369,14 @@ jobs:
         # forked test workers via NODE_OPTIONS.
         env:
           NODE_OPTIONS: --max-old-space-size=12288
-        run: bun run test:coverage -- --shard=${{ matrix.shard }}/4
+          UNIT: ${{ steps.selection.outputs.unit }}
+        run: |
+          if [[ "$UNIT" == some ]]; then
+            mapfile -t selected < selected-tests.txt
+            bunx vitest run --coverage --shard=${{ matrix.shard }}/4 "${selected[@]}"
+          else
+            bun run test:coverage -- --shard=${{ matrix.shard }}/4
+          fi
 
       # #12072: capture kernel OOM kills when a Vitest worker exits unexpectedly.
       - name: Show kernel OOM kills
@@ -387,24 +434,39 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27'
-          cache-dependency-path: go.sum
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26'
+          fetch-depth: 2
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.4'
 
+      - name: Select tests
+        id: selection
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: bash .github/scripts/select-tests.sh
+
+      - name: Skip E2E shard
+        if: ${{ steps.selection.outputs.skip-e2e == 'true' }}
+        run: echo 'No E2E tests were selected for this shard.'
+
+      - name: Set up Go
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          cache-dependency-path: go.sum
+
+      - name: Set up Node.js
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
       - name: Install frontend dependencies
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         working-directory: frontend
         run: bun install --frozen-lockfile
 
@@ -412,6 +474,7 @@ jobs:
       # the TypeScript 7 switch, ~48s before it), which the dedicated typecheck
       # job now covers once instead of once per shard.
       - name: Build frontend
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         working-directory: frontend
         run: bunx vite build
 
@@ -419,11 +482,13 @@ jobs:
       # Playwright itself does, so key the cache on the resolved version from
       # the lockfile. Cold: ~21s per shard; warm: a few seconds.
       - name: Resolve Playwright version
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         id: pw
         working-directory: frontend
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         id: pw-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -439,7 +504,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: bunx playwright install --with-deps chromium
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
 
       # --with-deps installs OS packages outside the cached directory, so a
       # cache hit still needs them.
@@ -456,9 +521,10 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: bunx playwright install-deps chromium
-        if: steps.pw-cache.outputs.cache-hit == 'true'
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
 
       - name: Restore Go build cache
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/go-build
@@ -468,29 +534,41 @@ jobs:
             go-build-server-${{ runner.os }}-
 
       - name: Build server binary
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         run: go build -o /tmp/trumpcards-server ./cmd/server
 
       # One shard saves for all three. See the trim note in test-backend.
       - name: Trim Go build cache
-        if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         run: find ~/.cache/go-build -type f -mmin +90 -delete
 
       - name: Save Go build cache
-        if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/go-build
           key: go-build-server-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
 
       - name: Run E2E tests
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         working-directory: frontend
         env:
           E2E_SERVER_BIN: /tmp/trumpcards-server
-        run: bunx playwright test --shard=${{ matrix.shard }}/3
+          E2E_SHARDS: ${{ steps.selection.outputs.e2e-shards }}
+          GREP: ${{ steps.selection.outputs.e2e-grep }}
+          E2E_SELECTION: ${{ steps.selection.outputs.e2e }}
+        run: |
+          if [[ "$E2E_SELECTION" == some ]]; then
+            count=$(bunx playwright test --list --grep "$GREP" | awk '/Total:/ {print $2}')
+            [[ "${count:-0}" -gt 0 ]] || { echo 'Selected E2E grep matched no tests.' >&2; exit 1; }
+            bunx playwright test --grep "$GREP" --shard=${{ matrix.shard }}/$E2E_SHARDS
+          else
+            bunx playwright test --shard=${{ matrix.shard }}/$E2E_SHARDS
+          fi
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
         with:
           name: playwright-report-${{ matrix.shard }}
           path: frontend/playwright-report/
