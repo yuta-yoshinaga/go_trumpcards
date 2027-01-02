@@ -1,3 +1,5 @@
+// @ts-expect-error Node typings are intentionally excluded from frontend app code.
+import { readdirSync, readFileSync } from 'node:fs';
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import i18n from 'i18next';
@@ -81,16 +83,17 @@ vi.mock('howler', () => {
 
 import { buildResources } from '../i18n/buildResources';
 
-// Eagerly import all locale JSON files via Vite glob
-const jaModules = import.meta.glob('../i18n/locales/ja/*.json', {
-  eager: true,
-  import: 'default',
-}) as Record<string, Record<string, string>>;
+// Read the locale JSON straight from disk. import.meta.glob turns each of the
+// ~800 files into its own module, and every test file paid for that again:
+// it was about 90% of the setup time.
+function readLocale(lang: 'ja' | 'en'): Record<string, Record<string, string>> {
+  const dir = `src/i18n/locales/${lang}`;
+  const files: string[] = readdirSync(dir).filter((file: string) => file.endsWith('.json'));
+  return Object.fromEntries(files.map((file) => [file, JSON.parse(readFileSync(`${dir}/${file}`, 'utf8'))]));
+}
 
-const enModules = import.meta.glob('../i18n/locales/en/*.json', {
-  eager: true,
-  import: 'default',
-}) as Record<string, Record<string, string>>;
+const jaModules = readLocale('ja');
+const enModules = readLocale('en');
 
 // Tests include the lazy namespaces eagerly so callers don't have to
 // orchestrate dynamic imports inside jsdom — the runtime path that
