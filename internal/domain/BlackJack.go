@@ -575,6 +575,33 @@ func (b *BlackJack) GetInsuranceBet() int {
 	return b.insuranceBet
 }
 
+// GetRoundNetChange returns the player's net chip change after the round settles.
+func (b *BlackJack) GetRoundNetChange() int {
+	if b.phase != BJPhaseEnd {
+		return 0
+	}
+
+	netChange := 0
+	for _, hand := range b.playerHands {
+		netChange += hand.GetNetChange()
+	}
+	for _, result := range b.sideBetResults {
+		if result.Payout > 0 {
+			netChange += result.Payout
+		} else {
+			netChange -= result.BetAmount
+		}
+	}
+	if b.insuranceBet > 0 {
+		if b.dealerHasNaturalBlackJack() {
+			netChange += b.insuranceBet * 2
+		} else {
+			netChange -= b.insuranceBet
+		}
+	}
+	return netChange
+}
+
 // IsInsuranceAvailable インシュランス可能か
 func (b *BlackJack) IsInsuranceAvailable() bool {
 	return b.insuranceAvailable

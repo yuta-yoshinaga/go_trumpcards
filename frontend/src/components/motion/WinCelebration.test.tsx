@@ -87,6 +87,12 @@ describe('WinCelebration', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
+  it('shows the Japanese win message from the common locale', () => {
+    vi.mocked(useReducedMotion).mockReturnValue(true);
+    render(<WinCelebration show={true} />);
+    expect(screen.getByRole('status')).toHaveTextContent('あなたの勝ちです！');
+  });
+
   it('cleans up timer on unmount', () => {
     vi.mocked(useReducedMotion).mockReturnValue(false);
     const { unmount } = render(<WinCelebration show={true} />);

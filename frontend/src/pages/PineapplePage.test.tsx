@@ -2098,3 +2098,35 @@ describe('PineapplePage', () => {
     localStorage.clear();
   });
 });
+
+describe('PineapplePage win celebration', () => {
+  it('celebrates when the human wins the round', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 6,
+      gameEndFlag: true,
+      roundResults: [
+        { playerIdx: 0, handRank: 2, handName: 'ツーペア', kickers: 'A', bestHand: [], wonAmount: 200, mucked: false },
+        { playerIdx: 1, handRank: 1, handName: 'ワンペア', kickers: '8', bestHand: [], wonAmount: 0, mucked: false },
+      ],
+    });
+    renderWithProviders(<PineapplePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins the round', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 6,
+      gameEndFlag: true,
+      roundResults: [
+        { playerIdx: 0, handRank: 1, handName: 'ワンペア', kickers: 'A', bestHand: [], wonAmount: 0, mucked: false },
+        { playerIdx: 1, handRank: 2, handName: 'ツーペア', kickers: '8', bestHand: [], wonAmount: 200, mucked: false },
+      ],
+    });
+    renderWithProviders(<PineapplePage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

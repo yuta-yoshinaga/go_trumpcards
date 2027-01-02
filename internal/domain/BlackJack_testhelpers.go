@@ -19,3 +19,8 @@ func (b *BlackJack) SetPhase(phase int) {
 func (b *BlackJack) SetPlayerHands(hands []*BlackJackHand) {
 	b.playerHands = hands
 }
+
+// SetInsuranceBet sets the insurance stake for cross-package tests.
+func (b *BlackJack) SetInsuranceBet(amount int) {
+	b.insuranceBet = amount
+}

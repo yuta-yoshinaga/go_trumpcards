@@ -110,7 +110,7 @@ export function WinCelebration({ show, delayMs = 400, onCelebrate }: WinCelebrat
         data-testid="win-celebration"
       >
         <div className="mt-4 px-4 py-2 rounded-md bg-ds-accent text-ds-text-on-accent text-sm font-medium">
-          {t('result.win', 'You won!')}
+          {t('result.win')}
         </div>
       </div>
     );
@@ -142,7 +142,7 @@ export function WinCelebration({ show, delayMs = 400, onCelebrate }: WinCelebrat
         ))}
       </div>
       <div role="status" aria-live="polite" className="sr-only">
-        {t('result.win', 'You won!')}
+        {t('result.win')}
       </div>
     </>
   );

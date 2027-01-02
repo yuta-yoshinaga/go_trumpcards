@@ -1261,3 +1261,35 @@ describe('IndianPokerPage meta-AI statistics', () => {
     expect(panel).toHaveTextContent('平均逡巡時間: 未計測');
   });
 });
+
+describe('IndianPokerPage win celebration', () => {
+  it('celebrates when the human wins the round', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 4,
+      gameEndFlag: true,
+      roundResults: [
+        { playerIdx: 0, card: { design: 'HEART', value: 7 }, cardRank: 10, wonAmount: 200 },
+        { playerIdx: 1, card: { design: 'SPADE', value: 10 }, cardRank: 7, wonAmount: 0 },
+      ],
+    });
+    renderWithProviders(<IndianPokerPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins the round', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 4,
+      gameEndFlag: true,
+      roundResults: [
+        { playerIdx: 0, card: { design: 'HEART', value: 7 }, cardRank: 7, wonAmount: 0 },
+        { playerIdx: 1, card: { design: 'SPADE', value: 10 }, cardRank: 10, wonAmount: 200 },
+      ],
+    });
+    renderWithProviders(<IndianPokerPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

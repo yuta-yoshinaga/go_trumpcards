@@ -206,8 +206,7 @@ func (b *BlackJack) GameJudgmentForHand(handIdx int) GameResult {
 // resolvePayouts 全ハンドの精算
 func (b *BlackJack) resolvePayouts() {
 	b.bonusKeys = nil // 当ラウンド分のボーナスを再集計
-	dealerScore := b.dealer.GetScore()
-	dealerBJ := b.dealer.GetCardsSize() == 2 && dealerScore == 21
+	dealerBJ := b.dealerHasNaturalBlackJack()
 
 	// インシュランスの精算
 	if b.insuranceBet > 0 {
@@ -243,9 +242,14 @@ func (b *BlackJack) resolvePayouts() {
 	}
 }
 
+// dealerHasNaturalBlackJack reports whether the dealer has a two-card 21.
+func (b *BlackJack) dealerHasNaturalBlackJack() bool {
+	return b.dealer.GetCardsSize() == 2 && b.dealer.GetScore() == 21
+}
+
 // checkNaturalBlackJack ナチュラルBJチェック（ディール直後）
 func (b *BlackJack) checkNaturalBlackJack() {
-	dealerBJ := b.dealer.GetCardsSize() == 2 && b.dealer.GetScore() == 21
+	dealerBJ := b.dealerHasNaturalBlackJack()
 
 	// ディーラーBJなら即終了
 	if dealerBJ {

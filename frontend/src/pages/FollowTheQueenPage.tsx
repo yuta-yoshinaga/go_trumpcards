@@ -361,7 +361,10 @@ export function FollowTheQueenPageContent({ gameKey }: { gameKey: StudPageGameKe
       isHumanTurn={canAct}
       gamePath={`/${gameKey}`}
       gameEndFlag={phase === FollowTheQueenPhase.SHOWDOWN || phase === FollowTheQueenPhase.END}
-      winShow={phase === FollowTheQueenPhase.END}
+      winShow={
+        phase === FollowTheQueenPhase.END &&
+        (state?.roundResults?.some((r) => r.playerIdx === humanIdx && r.wonAmount > 0) ?? false)
+      }
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}
