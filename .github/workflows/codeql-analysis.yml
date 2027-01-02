@@ -32,6 +32,12 @@ jobs:
       contents: read
       security-events: write
 
+    # The overlay databases only speed up PR analysis, and CodeQL does not run
+    # on PRs here (ADR-0034). They filled the repository's 10 GB cache quota
+    # and pushed out the caches CI does use (#12278).
+    env:
+      CODEQL_OVERLAY_DATABASE_MODE: none
+
     strategy:
       fail-fast: false
       matrix:
