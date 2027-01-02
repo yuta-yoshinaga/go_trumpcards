@@ -82,6 +82,11 @@ jobs:
           WORKER_NAME: ${{ matrix.worker }}
         run: bun scripts/check-worker-size.ts "workers/${WORKER_NAME}"
 
+      - name: Reset every game
+        env:
+          WORKER_NAME: ${{ matrix.worker }}
+        run: bun scripts/check-worker-games.ts "workers/${WORKER_NAME}"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-${{ matrix.worker }}

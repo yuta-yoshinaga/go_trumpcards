@@ -58,7 +58,10 @@ bun scripts/check-worker-size.ts workers/<w>
 bun scripts/check-wasm-imports.ts workers/<w>/build
 ```
 
-CI's "Check size limit" runs the same `check-worker-size.ts` command. For example, it reports
+CI's "Check size limit" runs the same `check-worker-size.ts` command. The next step,
+"Reset every game", starts each registered game in the worker's built WASM and sends one reset
+request per game. Each game runs in its own child process with a 20-second limit; failures include
+the game name and reason. For example, the size check reports
 `casino total upload 2.85 MiB (4.46% of 64.00 MiB), gzip 945.74 KiB (reference)`; an overage
 is reported as "EXCEEDS the Worker size limit".
 
