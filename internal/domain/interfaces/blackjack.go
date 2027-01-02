@@ -52,6 +52,8 @@ type BlackJackGame interface {
 	GetCurrentHandIdx() int
 	// GetInsuranceBet インシュランスベット額を取得する
 	GetInsuranceBet() int
+	// GetRoundNetChange 精算後のラウンド純増減チップ数を取得する
+	GetRoundNetChange() int
 	// IsInsuranceAvailable インシュランスが可能かを返す
 	IsInsuranceAvailable() bool
 	// GameJudgmentForHand 指定ハンドの勝敗を判定する

@@ -58,6 +58,8 @@ export interface BlackJackResponse extends BaseGameResponse {
   hands?: BlackJackHand[];
   currentHandIdx: number;
   phase: BlackJackPhase;
+  /** Total net chip change across player hands, insurance, and side bets at round end. */
+  roundNetChange?: number;
   /** Why double down is blocked (0 means it is available). */
   doubleDownBlock?: number;
   insuranceBet: number;

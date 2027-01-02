@@ -40028,6 +40028,9 @@ components:
             - `6` — Early Surrender phase (only when surrender rule = Early)
           enum: [1, 2, 3, 4, 5, 6]
           example: 4
+        roundNetChange:
+          type: integer
+          description: Total net chip change for all player hands, side bets, and insurance; present only in the end phase.
         doubleDownBlock:
           type: integer
           description: Double down block reason (0=available, 1=wrong phase, 2=not two cards, 3=split without DAS, 4=hand finished, 5=insufficient chips).

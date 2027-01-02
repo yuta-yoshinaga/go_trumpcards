@@ -142,6 +142,7 @@ const endPhaseState: BlackJackResponse = {
     },
   ],
   phase: 5,
+  roundNetChange: 150,
   currentHandIdx: 0,
   insuranceBet: 0,
   insuranceAvailable: false,
@@ -1555,6 +1556,7 @@ describe('BlackJackPage', () => {
         { betType: 1, resultType: 1, resultName: 'Perfect Pair', betAmount: 10, payout: 250 },
         { betType: 2, resultType: 0, resultName: '', betAmount: 20, payout: 0 },
       ],
+      roundNetChange: 310,
     });
     renderWithProviders(<BlackJackPage variant="spanish21" />);
     expect(await screen.findByTestId('round-net-change')).toHaveTextContent('ラウンド収支: +310 チップ');
@@ -1564,10 +1566,34 @@ describe('BlackJackPage', () => {
     mockSpanish21Exec.mockResolvedValue({
       ...endPhaseState,
       hands: [{ ...baseHand, result: 1 }],
+      roundNetChange: undefined,
     });
     renderWithProviders(<BlackJackPage variant="spanish21" />);
     await screen.findByTestId('hand-result-0');
     expect(screen.queryByTestId('round-net-change')).not.toBeInTheDocument();
+  });
+
+  it.each([150, -10, 0, undefined])('shows win celebration only for positive round net %s', async (roundNetChange) => {
+    mockExec.mockResolvedValue({ ...endPhaseState, roundNetChange });
+    renderWithProviders(<BlackJackPage />);
+    if (roundNetChange === 150) {
+      expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+    } else {
+      await screen.findByTestId('hand-result-0');
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    }
+  });
+
+  it('celebrates a positive round net even when the hand loses', async () => {
+    mockExec.mockResolvedValue({
+      ...endPhaseState,
+      hands: [{ ...baseHand, result: -1, netChange: -100 }],
+      insuranceBet: 10,
+      roundNetChange: 100,
+    });
+    renderWithProviders(<BlackJackPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
   });
 
   it('shows Spanish 21 losing side bet with no qualifying condition and zero return', async () => {

@@ -313,7 +313,10 @@ function IndianPokerPageContent() {
       isHumanTurn={canAct}
       gamePath="/indianpoker"
       gameEndFlag={!!state.gameEndFlag}
-      winShow={phase === IndianPokerPhase.END}
+      winShow={
+        phase === IndianPokerPhase.END &&
+        state.roundResults.some((r) => state.players[r.playerIdx].isHuman && r.wonAmount > 0)
+      }
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

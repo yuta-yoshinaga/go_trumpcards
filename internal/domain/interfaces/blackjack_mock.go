@@ -117,6 +117,12 @@ func (_m *MockBlackJackGame) GetInsuranceBet() int {
 	return ret.Int(0)
 }
 
+// GetRoundNetChange モック
+func (_m *MockBlackJackGame) GetRoundNetChange() int {
+	ret := _m.Called()
+	return ret.Int(0)
+}
+
 // IsInsuranceAvailable モック
 func (_m *MockBlackJackGame) IsInsuranceAvailable() bool {
 	ret := _m.Called()

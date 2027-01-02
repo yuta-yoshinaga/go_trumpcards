@@ -73,6 +73,7 @@ type BlackJackWebOutput struct {
 	Hands              []*BlackJackWebOutputHand          `json:"hands,omitempty"`
 	CurrentHandIdx     int                                `json:"currentHandIdx"`
 	Phase              int                                `json:"phase"`
+	RoundNetChange     *int                               `json:"roundNetChange,omitempty"`
 	DoubleDownBlock    int                                `json:"doubleDownBlock"`
 	InsuranceBet       int                                `json:"insuranceBet"`
 	InsuranceAvailable bool                               `json:"insuranceAvailable"`

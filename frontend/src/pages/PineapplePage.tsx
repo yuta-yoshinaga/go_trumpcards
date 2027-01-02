@@ -491,7 +491,9 @@ function PineapplePageContent({ variant }: { variant: PineappleVariant }) {
       isHumanTurn={canAct || canDiscard}
       gamePath={`/${variant}`}
       gameEndFlag={!!state?.gameEndFlag}
-      winShow={phase === PineapplePhase.END}
+      winShow={
+        phase === PineapplePhase.END && state.roundResults.some((r) => r.playerIdx === humanIdx && r.wonAmount > 0)
+      }
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -269,6 +269,38 @@ func TestBlackJackWebPresenter_IncludesZeroNetChangeForPush(t *testing.T) {
 	assert.Equal(t, 0, *result.Hands[0].NetChange)
 }
 
+func TestBlackJackWebPresenter_RoundNetChangeOnlyAtEnd(t *testing.T) {
+	bj := domain.NewDefaultBlackJack()
+	bj.Reset()
+	output := new(presenter.BlackJackWebPresenter).Output(bj, nil)
+	assert.NotContains(t, output, `"roundNetChange"`)
+
+	bj.SetPhase(domain.BJPhaseEnd)
+	output = new(presenter.BlackJackWebPresenter).Output(bj, nil)
+	assert.Contains(t, output, `"roundNetChange":0`)
+	var result controller.BlackJackWebOutput
+	require.NoError(t, json.Unmarshal([]byte(output), &result))
+	require.NotNil(t, result.RoundNetChange)
+	assert.Zero(t, *result.RoundNetChange)
+}
+
+func TestBlackJackWebPresenter_RoundNetChangeIncludesInsurance(t *testing.T) {
+	bj := domain.NewDefaultBlackJack()
+	bj.Reset()
+	hand := bj.GetPlayerHands()[0]
+	hand.SetNetChange(-100)
+	bj.SetInsuranceBet(50)
+	bj.GetDealer().AddCard(domain.NewCard(domain.CardDesignSpade, 1, false))
+	bj.GetDealer().AddCard(domain.NewCard(domain.CardDesignHeart, 13, false))
+	bj.SetPhase(domain.BJPhaseEnd)
+
+	output := new(presenter.BlackJackWebPresenter).Output(bj, nil)
+	var result controller.BlackJackWebOutput
+	require.NoError(t, json.Unmarshal([]byte(output), &result))
+	require.NotNil(t, result.RoundNetChange)
+	assert.Zero(t, *result.RoundNetChange)
+}
+
 func TestBlackJackWebPresenterSpanish21ExplainsPlayer21(t *testing.T) {
 	bj := domain.NewSpanish21BlackJack()
 	bj.Reset()

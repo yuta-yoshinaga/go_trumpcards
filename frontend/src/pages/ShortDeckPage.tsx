@@ -332,7 +332,7 @@ function ShortDeckPageContent() {
       isHumanTurn={canAct}
       gamePath="/shortdeck"
       gameEndFlag={phase === HoldemPhase.SHOWDOWN || phase === HoldemPhase.END}
-      winShow={phase === HoldemPhase.END}
+      winShow={phase === HoldemPhase.END && state.roundResults.some((r) => r.playerIdx === humanIdx && r.wonAmount > 0)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}
