@@ -182,7 +182,11 @@ func (bi *BlackJackInteractor) SetSurrenderRule(rule int) string {
 }
 
 // ResetWithConfig 設定付きリセット
+//
+// バリアントはゲームの種類そのもので、卓の設定ではない。入力には含まれないので、
+// 渡された値ではなく今のバリアントを引き継ぐ (#12277)。
 func (bi *BlackJackInteractor) ResetWithConfig(cfg domain.BlackJackConfig) string {
+	cfg.Variant = bi.Game.GetConfig().Variant
 	bi.Game.Reset()
 	err := bi.Game.SetConfig(cfg)
 	if err != nil {

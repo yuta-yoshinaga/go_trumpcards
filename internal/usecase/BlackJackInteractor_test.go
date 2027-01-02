@@ -143,6 +143,7 @@ func TestResetWithConfig(t *testing.T) {
 	bjpMock.On("Output", mock.Anything, mock.Anything).Return("reset done")
 
 	bjMock := new(interfaces.MockBlackJackGame)
+	bjMock.On("GetConfig").Return(domain.BlackJackConfig{})
 	bjMock.On("SetConfig", domain.BlackJackConfig{DealerHitsSoft17: true, CpuPlayerCount: 2, CountingEnabled: true, DoubleAfterSplit: true, CountingSystem: domain.BJCountingKO}).Return(nil)
 	bjMock.On("Reset").Return()
 
@@ -158,6 +159,7 @@ func TestResetWithConfig_Error(t *testing.T) {
 	bjpMock.On("Output", mock.Anything, mock.Anything).Return("config error output")
 
 	bjMock := new(interfaces.MockBlackJackGame)
+	bjMock.On("GetConfig").Return(domain.BlackJackConfig{})
 	bjMock.On("SetConfig", domain.BlackJackConfig{DealerHitsSoft17: true, CpuPlayerCount: 5, CountingEnabled: false, DoubleAfterSplit: false}).Return(errors.New("invalid cpu count"))
 	bjMock.On("Reset").Return()
 
@@ -280,6 +282,7 @@ func TestResetWithConfig_WithPenetration(t *testing.T) {
 	bjpMock.On("Output", mock.Anything, mock.Anything).Return("reset done")
 
 	bjMock := new(interfaces.MockBlackJackGame)
+	bjMock.On("GetConfig").Return(domain.BlackJackConfig{})
 	bjMock.On("SetConfig", domain.BlackJackConfig{DealerHitsSoft17: true, CpuPlayerCount: 1, CountingEnabled: true, DoubleAfterSplit: true, CountingSystem: domain.BJCountingHiLo, DeckPenetration: 50}).Return(nil)
 	bjMock.On("Reset").Return()
 
@@ -348,6 +351,7 @@ func TestResetWithConfig_WithSurrenderRule(t *testing.T) {
 	bjpMock.On("Output", mock.Anything, mock.Anything).Return("reset done")
 
 	bjMock := new(interfaces.MockBlackJackGame)
+	bjMock.On("GetConfig").Return(domain.BlackJackConfig{})
 	bjMock.On("SetConfig", domain.BlackJackConfig{DealerHitsSoft17: true, CpuPlayerCount: 1, CountingEnabled: true, DoubleAfterSplit: true, CountingSystem: domain.BJCountingHiLo, DeckPenetration: 50, SurrenderRule: domain.BJSurrenderEarly}).Return(nil)
 	bjMock.On("Reset").Return()
 
