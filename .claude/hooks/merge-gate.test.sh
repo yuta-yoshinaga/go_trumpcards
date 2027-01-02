@@ -15,6 +15,7 @@ elif [ "$1 $2" = 'pr checks' ]; then
     *fail*) echo '' ;;
   esac
 elif [ "$1 $2" = 'run list' ]; then
+  [[ " $* " == *' --limit 50 '* ]] || exit 90
   [ "${GH_FAIL:-0}" = 1 ] && exit 1
   printf '%s\n' "${GH_RUNS:-[{\"conclusion\":\"success\",\"headSha\":\"developsha\",\"url\":\"https://example/run/1\"}]}"
 elif [ "$1 $2" = 'api repos/{owner}/{repo}/pulls/1/comments' ]; then

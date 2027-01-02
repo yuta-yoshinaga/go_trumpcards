@@ -69,6 +69,26 @@ REPO_ROOT="$repo" python3 - <<'PY'
 import os
 from pathlib import Path
 workflow = (Path(os.environ['REPO_ROOT']) / '.github/workflows/ci.yml').read_text()
+e2e_job = workflow.split('  test-e2e:', 1)[1]
+def step_if(name):
+    marker = f'      - name: {name}\n'
+    assert marker in e2e_job, f'missing test-e2e workflow step: {name}'
+    step = e2e_job.split(marker, 1)[1].split('\n      - name:', 1)[0]
+    for line in step.splitlines():
+        if line.startswith('        if: '):
+            return line.removeprefix('        if: ')
+    raise AssertionError(f'{name} has no if condition')
+
+expected_conditions = {
+    'Upload Playwright report': "${{ !cancelled() && steps.selection.outputs.skip-e2e != 'true' }}",
+    'Install Playwright browsers': "${{ steps.selection.outputs.skip-e2e != 'true' && steps.pw-cache.outputs.cache-hit != 'true' }}",
+    'Install Playwright OS dependencies': "${{ steps.selection.outputs.skip-e2e != 'true' && steps.pw-cache.outputs.cache-hit == 'true' }}",
+    'Trim Go build cache': "${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}",
+    'Save Go build cache': "${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}",
+}
+for name, expected in expected_conditions.items():
+    assert step_if(name) == expected, f'{name} condition differs: {step_if(name)!r}'
+
 job = workflow.split('  test-backend:', 1)[1].split('\n  licenses-backend:', 1)[0]
 restore = job.index('- name: Restore Go build cache')
 clean = job.index('- name: Clear test cache on full-suite pushes')

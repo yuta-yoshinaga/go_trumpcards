@@ -64,7 +64,7 @@ fi
 # 5. A red develop run blocks merges because PRs run only a subset of tests.
 #    Read the newest completed push CI run that was not cancelled or skipped.
 reason="ADR-0050: PRs run only a subset of tests, so the full test result is available only on develop"
-runs=$(gh run list --branch develop --workflow CI --event push --status completed --json conclusion,headSha,url 2>/dev/null)
+runs=$(gh run list --limit 50 --branch develop --workflow CI --event push --status completed --json conclusion,headSha,url 2>/dev/null)
 if [ $? -ne 0 ] || [ -z "$runs" ]; then
   say FAIL "cannot read the latest completed develop CI run"
   fail=1

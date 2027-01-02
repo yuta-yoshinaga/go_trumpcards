@@ -17,6 +17,15 @@ echo one > dir/a.txt
 echo same > b.txt
 git add dir/a.txt b.txt
 git commit -qm first
+mkdir "$work/child"
+git -C "$work/child" init -q
+git -C "$work/child" config user.email test@example.com
+git -C "$work/child" config user.name test
+echo nested > "$work/child/nested.txt"
+git -C "$work/child" add nested.txt
+git -C "$work/child" commit -qm child
+git -c protocol.file.allow=always submodule add -q "$work/child" submodule
+git commit -qm 'add submodule gitlink'
 
 python3 -I "$script" > /dev/null
 file=$(stamp dir/a.txt); dir=$(stamp dir); other=$(stamp b.txt)

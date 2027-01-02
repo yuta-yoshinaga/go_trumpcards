@@ -39,6 +39,10 @@ def main() -> None:
         if not entry:
             continue
         meta, path = entry.split("\t", 1)
+        if meta.split()[1] == "commit":
+            # A gitlink records a submodule commit but does not create a path
+            # in this checkout for os.utime to stamp.
+            continue
         stamp = mtime_ns(meta.split()[2])
         os.utime(os.path.join(root, path), ns=(stamp, stamp), follow_symlinks=False)
         count += 1

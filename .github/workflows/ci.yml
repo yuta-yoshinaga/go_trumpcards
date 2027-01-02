@@ -18,7 +18,7 @@ on:
 #
 # `deploy-*.yml` も同じ group を持つが、あちらは `cancel-in-progress: false` ——
 # デプロイを途中で切ると危険なため。検証は切ってよいので true にする。
-#
+
 concurrency:
   group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -504,7 +504,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: bunx playwright install --with-deps chromium
-        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' && steps.pw-cache.outputs.cache-hit != 'true' }}
 
       # --with-deps installs OS packages outside the cached directory, so a
       # cache hit still needs them.
@@ -521,7 +521,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: bunx playwright install-deps chromium
-        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        if: ${{ steps.selection.outputs.skip-e2e != 'true' && steps.pw-cache.outputs.cache-hit == 'true' }}
 
       - name: Restore Go build cache
         if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
@@ -539,11 +539,11 @@ jobs:
 
       # One shard saves for all three. See the trim note in test-backend.
       - name: Trim Go build cache
-        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}
         run: find ~/.cache/go-build -type f -mmin +90 -delete
 
       - name: Save Go build cache
-        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        if: ${{ matrix.shard == 1 && github.ref == 'refs/heads/develop' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/go-build
@@ -563,12 +563,17 @@ jobs:
             [[ "${count:-0}" -gt 0 ]] || { echo 'Selected E2E grep matched no tests.' >&2; exit 1; }
             bunx playwright test --grep "$GREP" --shard=${{ matrix.shard }}/$E2E_SHARDS
           else
+            # Shards get equal test counts by default, but the first tests in
+            # file order are the slow ones: 738 s, 556 s and 201 s (#12290).
+            # These weights split the measured time evenly. They must have one
+            # number per shard. Only the balance depends on them, not what runs.
+            if [[ "$E2E_SHARDS" == 3 ]]; then export PWTEST_SHARD_WEIGHTS=24:30:46; fi
             bunx playwright test --shard=${{ matrix.shard }}/$E2E_SHARDS
           fi
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ steps.selection.outputs.skip-e2e != 'true' }}
+        if: ${{ !cancelled() && steps.selection.outputs.skip-e2e != 'true' }}
         with:
           name: playwright-report-${{ matrix.shard }}
           path: frontend/playwright-report/
