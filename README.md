@@ -413,7 +413,6 @@ Go + Clean Architecture で実装した383種類のトランプゲーム。CLI �
 ### Render (Docker)
 
 - [Live (production)](https://go-trumpcards.onrender.com/)
-- [Dev](https://go-trumpcards-dev.onrender.com/)
 - [Swagger UI](https://go-trumpcards.onrender.com/swagger/)
 
 ## Getting Started
