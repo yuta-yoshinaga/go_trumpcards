@@ -34,6 +34,10 @@ The gate that actually holds needs **both** halves, every time:
 The head-match alone passes while checks are queued. The pending check alone passes against a
 stale commit.
 
+**A red `develop` CI run blocks the gate.** PRs run only a subset of tests, so the full test
+result is available only on `develop` (ADR-0050). Set `DEVELOP_RED_OK=1` only when this PR fixes
+`develop` itself.
+
 **Auto-review does not re-run on push.** A green tick after a fix-up commit means CI re-ran; it
 does not mean anyone reviewed the fix-up. Read the review before merging, and know which commit
 it was written against.

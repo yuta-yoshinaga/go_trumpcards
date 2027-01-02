@@ -42,7 +42,7 @@ const gamesWithTutorial = [
 
 test.describe('Tutorial → Game Playability', () => {
   for (const { path, name } of gamesWithTutorial) {
-    test(`${name}: tutorial completes and game remains playable`, async ({ page }) => {
+    test(`${path} tutorial completes and game remains playable`, async ({ page }) => {
       // Ensure clean localStorage so the tutorial suggest dialog always appears
       await page.addInitScript(() => {
         localStorage.removeItem('tutorial_no_suggest');

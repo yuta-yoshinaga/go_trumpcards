@@ -177,7 +177,7 @@ for (const viewport of DESKTOP_VIEWPORTS) {
       });
     }
 
-    test('sixcardgolf keeps the draw and discard cards visible after a draw and placement', async ({ page }) => {
+    test('/sixcardgolf keeps the draw and discard cards visible after a draw and placement', async ({ page }) => {
       await navigateTo(page, '/sixcardgolf');
       const hand = page.getByTestId('scg-seat-0').locator('button');
       await hand.nth(0).click();

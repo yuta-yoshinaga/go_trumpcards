@@ -29,6 +29,8 @@ coverage:
     project:
       default:
         target: 80%
+        # PR uploads contain only selected tests, so project-wide coverage is informational.
+        informational: true
     patch:
       default:
         target: 80%

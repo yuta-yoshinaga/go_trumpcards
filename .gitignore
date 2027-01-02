@@ -27,6 +27,7 @@ public/vite.svg
 node_modules/
 frontend/.vite/
 frontend/coverage/
+frontend/selected-tests.txt
 
 # IDE
 .idea/

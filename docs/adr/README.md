@@ -67,3 +67,4 @@ ADR番号は連番ではない — 欠番はリトマステスト導入時に非
 | [ADR-0047](0047-shared-hooks-distribution.md) | 安全 hook を SHA 固定で配布する | Superseded by [ADR-0048](0048-repo-standards-source.md) | 2026-12-29 |
 | [ADR-0048](0048-repo-standards-source.md) | 共有設定の配布元を repo-standards に移す | Accepted | 2027-01-01 |
 | [ADR-0049](0049-worker-size-limit-and-consolidation.md) | Worker のサイズ上限の変更と、Worker をまとめるかどうか | Accepted | 2027-01-02 |
+| [ADR-0050](0050-diff-based-pr-tests.md) | PR では差分に関係する試験だけを走らせる | Accepted | 2027-01-02 |
