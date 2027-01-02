@@ -7,9 +7,8 @@
 //
 // Like casino/classic/solo/extra/extra2/extra3/extra4 this is purely a binary-size
 // bucket, not a user-facing taxonomy (ADR-0038). The colourless name is
-// deliberate: it holds whatever had to move to keep every TinyGo WASM binary
-// under the Cloudflare Workers free-tier 1 MB gzipped limit, and nothing about
-// a game's genre says it belongs here.
+// deliberate: it holds whatever moved to keep the Worker binary small, and
+// nothing about a game's genre says it belongs here.
 package extra5
 
 import (

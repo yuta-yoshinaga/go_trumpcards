@@ -7,7 +7,7 @@ import "embed"
 // localesFS embeds every translation JSON. This embed (and its ~430 KB of
 // locale data) is compiled into the server and CLI binaries only — the
 // Cloudflare Worker WASM builds (js && wasm) use the i18n_stub.go variant so
-// the locales do not bloat each worker toward the 1 MB gzip free-tier limit.
+// the locales do not bloat each worker binary.
 //
 //go:embed locales/ja
 //go:embed locales/en

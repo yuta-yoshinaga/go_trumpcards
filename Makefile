@@ -17,13 +17,13 @@ define build_worker
 	# pointer hierarchy. 64KB was still insufficient for Sevens Reset →
 	# runCpuTurns → Output on staging, so we bump to 128KB. The flag only
 	# reserves linear memory at runtime (binary stays well under the
-	# Cloudflare Workers free-tier 1MB gzipped limit).
+	# Cloudflare Workers 64 MiB uncompressed upload limit).
 	# -tags $(1): the worker name doubles as a per-category build tag (casino /
 	# classic / solo). Each game's domain/usecase/adapter files carry a
 	# `//go:build !js || !wasm || <category>` constraint, so a worker only
 	# compiles its own category's games. This stops every game's serialisation
-	# from shipping in every worker and keeps each binary under the 1 MB gzip
-	# free-tier limit (see issue #2126). Non-worker builds (server, CLI, tests)
+	# from shipping in every worker and keeps each binary small by excluding
+	# games from other categories (see issue #2126). Non-worker builds (server, CLI, tests)
 	# match `!js || !wasm`, so they still include all games.
 	# encoding/json v2 (default in Go 1.27) calls reflect.SliceOf, which TinyGo does not implement (tinygo-org/tinygo#5740); build the Workers with json v1 (ADR-0043).
 	GOEXPERIMENT=nojsonv2 $(TINYGO) build -tags $(1) -o workers/$(1)/build/app.wasm -target wasm -stack-size=128KB -no-debug -opt=z ./cmd/workers/$(1)

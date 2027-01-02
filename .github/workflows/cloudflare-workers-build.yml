@@ -11,6 +11,8 @@ on:
       - 'internal/**'
       - 'go.mod'
       - 'go.sum'
+      - 'scripts/check-*.ts'
+      - 'workers/**'
   pull_request:
     branches: [develop]
     paths:
@@ -20,6 +22,8 @@ on:
       - 'internal/**'
       - 'go.mod'
       - 'go.sum'
+      - 'scripts/check-*.ts'
+      - 'workers/**'
 
 # **同じ ref の古いビルドを打ち切る。**このワークフローは `internal/**` の変更で
 # 発火し、10 個の Worker を TinyGo でビルドする —— CI の中で最も 1 ジョブが重い。
@@ -67,29 +71,16 @@ jobs:
         with:
           bun-version: '1.4.4'
 
+      - name: Test worker scripts
+        run: bun test ./scripts/
+
       - name: Check WASM imports
         run: bun scripts/check-wasm-imports.ts workers/${{ matrix.worker }}/build
 
       - name: Check size limit
         env:
           WORKER_NAME: ${{ matrix.worker }}
-        run: |
-          WASM="workers/${WORKER_NAME}/build/app.wasm"
-          RAW=$(stat -c%s "$WASM")
-          GZIP=$(gzip -c "$WASM" | wc -c)
-
-          echo "## ${WORKER_NAME} Worker" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Metric | Size |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|--------|------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Raw | $(echo "$RAW" | awk '{printf "%.2f MB", $1/1024/1024}') |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| gzip | $(echo "$GZIP" | awk '{printf "%.2f KB", $1/1024}') |" >> "$GITHUB_STEP_SUMMARY"
-
-          if [ "$GZIP" -le 1048576 ]; then
-            echo "Fits in free tier (< 1 MB)" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "EXCEEDS free tier limit (1 MB)" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+        run: bun scripts/check-worker-size.ts "workers/${WORKER_NAME}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

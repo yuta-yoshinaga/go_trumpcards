@@ -71,3 +71,4 @@ Worker 14 個と再バケットは維持し、`GOEXPERIMENT=nojsonv2` を戻す�
 - Cloudflare 無料枠の Worker 数上限（100）には余裕がある。
 - CI の Worker ビルド workflow が go.mod / go.sum の変更でも走るようにした（#8048 で走らなかった穴）。
 - `nojsonv2` が Go から削除されるまでに上の条件のどちらかが要る。サイズ面の準備（14 Worker）は済んでいる。
+- サイズ上限の前提は [ADR-0049](0049-worker-size-limit-and-consolidation.md) で更新された。Worker 14 個の構成は維持する。

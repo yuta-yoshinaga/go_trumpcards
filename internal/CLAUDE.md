@@ -57,7 +57,7 @@ The `internal/infrastructure/games/` package provides DRY helpers for the per-ga
 | `webControllerPair[I, P, O]` | `adapter/controller/game_web_controller.go` | Generates `NewXWebController` + `NewXWebControllerWithProvider` together. Called inside per-game `*WebController.go`. |
 | `execCuiCommand` + `handleCuiLog` | `adapter/controller/cui_controller_helper.go` | Common CUI command parsing (`q`/`quit`/`r`/`reset` + suggestion-based unknown-command messages). Every `*CuiController.Exec` should delegate to it. |
 
-The build-tag split (`!js \|\| !wasm` for the server, `js && wasm` for workers) is what keeps each Cloudflare Worker binary under the 1 MB gzipped free-tier limit by letting TinyGo dead-code-eliminate the games from the other categories. See the package doc comment in `games/registry.go` for the full design rationale.
+The build-tag split (`!js \|\| !wasm` for the server, `js && wasm` for workers) keeps each Cloudflare Worker binary small by letting TinyGo dead-code-eliminate the games from the other categories. See the package doc comment in `games/registry.go` for the full design rationale.
 
 ## Formatting
 

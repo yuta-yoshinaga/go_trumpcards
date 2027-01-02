@@ -19,8 +19,8 @@ it as the source of truth. This file adds the moving parts that bite most often.
 
 - `<name>` — lowercase game id, no spaces (e.g. `fivehundred`, `sixcardgolf`). Used as the
   registry key, API route, i18n filename, and worker route. Must be unique.
-- `<category>` — one of the ten Worker buckets (see `registry.go`). Pick the bucket with
-  the most *measured* gzip headroom — run the `worker-budget-checker` agent or
+- `<category>` — one of the fourteen Worker buckets (see `registry.go`). Pick the Worker
+  with the smallest *measured* Total Upload — run the `worker-budget-checker` agent or
   `.claude/skills/rebucket-game/scripts/measure.sh`.
 - `<issue#>` (optional) — GitHub issue this closes; include `Closes #<n>` in the PR body.
 

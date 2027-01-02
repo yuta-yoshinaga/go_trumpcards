@@ -60,7 +60,7 @@ In addition to Docker deployment (Render), the project supports edge deployment 
 
 ### Build toolchain
 
-Go source (`cmd/workers/*/main.go`) is compiled to WASM using **TinyGo** (not the standard Go compiler) to meet Cloudflare's 1MB compressed size limit. The pipeline is:
+Go source (`cmd/workers/*/main.go`) is compiled to WASM using **TinyGo** (not the standard Go compiler). Cloudflare's current Worker size limit is 64 MiB uncompressed Total Upload on every plan; gzip is a reference value. The pipeline is:
 
 ```
 Go source (//go:build js && wasm)
@@ -74,11 +74,11 @@ Build commands: `make build-worker-{casino,classic,solo,extra,extra2,extra3,extr
 
 ### Size buckets
 
-Games are distributed across **fourteen** Workers to stay under the 1 MB gzip size limit per Worker
+Games are distributed across **fourteen** Workers. The split was made for the former 1 MB gzip limit, which was removed on 2026-09-04; the current limit is 64 MiB uncompressed Total Upload on every plan. The buckets remain in place for now (see ADR-0049).
 (`casino`, `classic`, `solo`, `extra`, `extra2`, `extra3`, `extra4`, `extra5`, `extra6`, `extra7`, `extra8`, `extra9`, `extra10`, `extra11`; see [ADR-0032](adr/0032-fourth-worker-capacity.md)
 [ADR-0036](adr/0036-fifth-sixth-worker-capacity.md), [ADR-0037](adr/0037-seventh-worker-capacity.md), [ADR-0041](adr/0041-tinygo-042-ninth-tenth-worker.md), and [ADR-0043](adr/0043-json-v2-fourteen-workers.md)). A `Category` is purely a binary-size
-bucket, **not** a user-facing taxonomy, and games move between buckets whenever one nears the
-limit.
+bucket, **not** a user-facing taxonomy. Put a new game in the Worker with the smallest measured
+Total Upload; size-based rebucketing is now very unlikely to be needed.
 
 **The per-worker game lists live in [`docs/cloudflare-workers.md`](cloudflare-workers.md), and
 only there.** That table is checked against the registry by `TestDocsMatchRegistry`; this file
