@@ -593,6 +593,10 @@ const canastaDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === CanastaPhase.GAME_END || !!state.gameEndFlag,
+    won:
+      (state.phase === CanastaPhase.GAME_END || !!state.gameEndFlag) &&
+      state.winnerIdx >= 0 &&
+      state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => {
     const isDrawPhase = state.phase === CanastaPhase.DRAW;

@@ -67,6 +67,7 @@ function TehonbikiPageContent() {
       gameThemeBg="bg-ds-surface"
       phaseName={phaseNames[state.phase]}
       gamePath="/tehonbiki"
+      winShow={state.phase === TehonbikiPhase.RESULT && state.payout > 0}
       gameEndFlag={state.gameEndFlag}
       loading={loading}
       confirmOpen={confirmOpen}

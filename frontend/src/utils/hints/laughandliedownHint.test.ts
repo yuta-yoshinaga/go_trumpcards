@@ -14,6 +14,7 @@ const base = {
   lastInBonus: 5,
   pot: 11,
   gameEndFlag: false,
+  humanWon: false,
   message: '',
 };
 

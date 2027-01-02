@@ -172,10 +172,11 @@ func TestChemindeFerWebPresenter_EndMessageCode(t *testing.T) {
 		mine  int
 		other int
 		want  string
+		won   bool
 	}{
-		{"いちばん多ければ勝ち", 2000, 500, "chemindefer.result.win"},
-		{"並んでいれば引き分け", 1000, 1000, "chemindefer.result.draw"},
-		{"上が居れば負け", 500, 2000, "chemindefer.result.lose"},
+		{"いちばん多ければ勝ち", 2000, 500, "chemindefer.result.win", true},
+		{"並んでいれば引き分け", 1000, 1000, "chemindefer.result.draw", false},
+		{"上が居れば負け", 500, 2000, "chemindefer.result.lose", false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			g := newChemindeFerForPresenter(t)
@@ -187,11 +188,26 @@ func TestChemindeFerWebPresenter_EndMessageCode(t *testing.T) {
 
 			var got struct {
 				MessageCode string `json:"messageCode"`
+				HumanWon    bool   `json:"humanWon"`
 			}
 			require.NoError(t, json.Unmarshal([]byte(cp.Output(g, nil)), &got))
 			assert.Equal(t, tt.want, got.MessageCode)
+			assert.Equal(t, tt.won, got.HumanWon)
 		})
 	}
+
+	t.Run("対局中は勝ち扱いしない", func(t *testing.T) {
+		g := newChemindeFerForPresenter(t)
+		g.GetPlayer(0).SetChips(2000)
+		for i := 1; i < domain.ChemindeFerSeatCnt; i++ {
+			g.GetPlayer(i).SetChips(500)
+		}
+		var got struct {
+			HumanWon bool `json:"humanWon"`
+		}
+		require.NoError(t, json.Unmarshal([]byte(cp.Output(g, nil)), &got))
+		assert.False(t, got.HumanWon)
+	})
 }
 
 func TestChemindeFerWebPresenter_HintOutput(t *testing.T) {

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chemindeferApi } from '../api/gameApi';
@@ -71,6 +71,7 @@ const base: ChemindeFerResponse = {
   remainingCards: 312,
   isHumanTurn: true,
   gameEndFlag: false,
+  humanWon: false,
   message: '',
 };
 
@@ -507,5 +508,20 @@ describe('ChemindeFerPage', () => {
     mockApi.mockResolvedValue(withState({ remainingCards: 306 }));
     renderWithProviders(<ChemindeFerPage />);
     expect(await screen.findByTestId('cdf-shoe-line')).toHaveTextContent('シュー残り: 306 枚');
+  });
+});
+
+describe('ChemindeFer win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockApi.mockResolvedValue(withState({ gameEndFlag: true, humanWon: true }));
+    renderWithProviders(<ChemindeFerPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockApi.mockResolvedValue(withState({ gameEndFlag: true, humanWon: false }));
+    renderWithProviders(<ChemindeFerPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -46,6 +46,7 @@ func (p *RamschWebPresenter) buildBaseOutput(s interfaces.RamschGame) *controlle
 	resObj.Durchmarsch = s.IsDurchmarsch()
 	resObj.DurchmarschIdx = s.GetDurchmarschIdx()
 	resObj.GameEndFlag = s.GetGameEndFlag()
+	resObj.WinnerIdx = s.GetWinnerIdx()
 	resObj.LeadPlayerIdx = s.GetLeadPlayerIdx()
 	resObj.TrickWinnerIdx = s.GetTrickWinnerIdx()
 

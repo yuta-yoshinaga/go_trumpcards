@@ -52,6 +52,8 @@ type SkatGame interface {
 
 	// GetGameEndFlag reports whether the game session has ended.
 	GetGameEndFlag() bool
+	// GetWinnerIdx returns the game winner's seat, or -1 before the game ends.
+	GetWinnerIdx() int
 	// GetPhase returns the current phase.
 	GetPhase() domain.SkatPhase
 	// IsHumanTurn reports whether the current trick player is human.

@@ -351,6 +351,11 @@ function RazzPageContent() {
       phaseName={phaseNames[phase] ?? t('phase.init')}
       isHumanTurn={canAct}
       gamePath="/razz"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === SevenCardStudPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={phase === SevenCardStudPhase.END}
       loading={loading}
       confirmOpen={confirmOpen}

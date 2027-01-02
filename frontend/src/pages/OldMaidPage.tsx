@@ -408,6 +408,7 @@ const oldMaidDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: state.gameEndFlag ? view.phaseNames.end : view.phaseNames.play,
     ended: !!state.gameEndFlag,
+    won: !!state.gameEndFlag && state.loserIdx >= 0 && !state.players[state.loserIdx].isHuman,
   }),
   shortcuts: ({ game }) => [
     { key: 'd', action: () => void game.exec('draw'), label: 'draw' },

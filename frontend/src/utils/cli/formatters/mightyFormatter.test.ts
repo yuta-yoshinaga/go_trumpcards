@@ -44,6 +44,7 @@ function makeState(overrides: Partial<MightyResponse> = {}): MightyResponse {
     highestBidder: -1,
     winningBidNoTrump: false,
     gameEndFlag: false,
+    winnerIdx: -1,
     winnerTeam: -1,
     leadPlayerIdx: -1,
     message: '',

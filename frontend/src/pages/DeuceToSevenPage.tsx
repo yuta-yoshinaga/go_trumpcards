@@ -283,6 +283,11 @@ function DeuceToSevenPageContent() {
       phaseName={phaseLabel}
       isHumanTurn={canAct || canExchange}
       gamePath="/deucetoseven"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === DeuceToSevenPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={isEnd}
       loading={loading}
       confirmOpen={confirmOpen}

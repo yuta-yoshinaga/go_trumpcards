@@ -475,6 +475,10 @@ const beloteDefinition: GameDefinition<BeloteResponse, BeloteGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === BelotePhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === BelotePhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => {
     const isBidPickUp = state.phase === BelotePhase.BID_PICK_UP;

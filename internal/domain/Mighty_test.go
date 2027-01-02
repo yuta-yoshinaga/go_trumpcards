@@ -1144,6 +1144,18 @@ func TestMighty_GameEnd_atPointLimit(t *testing.T) {
 	assert.Equal(t, domain.MightyPhaseGameEnd, m.GetPhase())
 }
 
+func TestMighty_GetWinnerIdxUsesCumulativeScoreAndFirstSeatTieBreak(t *testing.T) {
+	m := newTestMighty()
+	assert.Equal(t, -1, m.GetWinnerIdx())
+	for i, score := range []int{20, 30, 30, 10, 0} {
+		m.GetPlayer(i).SetCumulativeScore(score)
+	}
+	m.SetGameEndFlag(true)
+	assert.Equal(t, 1, m.GetWinnerIdx())
+	m.SetGameEndFlag(false)
+	assert.Equal(t, -1, m.GetWinnerIdx())
+}
+
 func TestMighty_GameEnd_atNegativePointLimit(t *testing.T) {
 	m := newTestMighty()
 	m.Reset()

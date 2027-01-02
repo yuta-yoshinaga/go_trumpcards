@@ -540,6 +540,10 @@ const handAndFootDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === HandAndFootPhase.GAME_END || !!state.gameEndFlag,
+    won:
+      (state.phase === HandAndFootPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ view }) => ({
     isHumanTurn: view.isHumanTurn,

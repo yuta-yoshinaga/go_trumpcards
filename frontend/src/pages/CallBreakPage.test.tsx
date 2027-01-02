@@ -673,3 +673,40 @@ describe('CallBreakPage', () => {
     expect(screen.queryByText('play', { selector: 'strong' })).not.toBeInTheDocument();
   });
 });
+
+describe('CallBreakPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<CallBreakPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('uses isHuman to find the human seat', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({
+      ...state,
+      winnerIdx: 1,
+      players: state.players.map((player, index) => ({ ...player, isHuman: index === 1 })),
+    });
+    renderWithProviders(<CallBreakPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({ ...state, winnerIdx: 1 });
+    renderWithProviders(<CallBreakPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate a draw', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({ ...state, winnerIdx: -1 });
+    renderWithProviders(<CallBreakPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

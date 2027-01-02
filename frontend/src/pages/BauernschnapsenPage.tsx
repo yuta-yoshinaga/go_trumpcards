@@ -375,6 +375,10 @@ const bauernschnapsenDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === BauernschnapsenPhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === BauernschnapsenPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   actionLogDuringPlay: true,
   shell: ({ state }) => ({

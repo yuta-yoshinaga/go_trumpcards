@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handandfootApi } from '../api/gameApi';
 import * as cardDimensions from '../hooks/useCardDimensions';
@@ -747,5 +747,27 @@ describe('HandAndFootPage', () => {
     renderWithProviders(<HandAndFootPage />);
     expect(await screen.findByText('ドロー', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('draw', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('HandAndFootPage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<HandAndFootPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: 1 });
+    renderWithProviders(<HandAndFootPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: -1 });
+    renderWithProviders(<HandAndFootPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

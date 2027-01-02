@@ -81,6 +81,8 @@ type NapoleonGame interface {
 	GetHighestBidder() int
 	// GetWinnerTeam 勝利チームを取得する
 	GetWinnerTeam() int
+	// GetWinnerIdx returns the overall game winner, or -1 before game end.
+	GetWinnerIdx() int
 	// GetPlayerCnt プレイヤー数を取得する
 	GetPlayerCnt() int
 	// GetPlayer 指定インデックスのプレイヤーを取得する

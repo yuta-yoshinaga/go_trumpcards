@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { whistApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -59,6 +59,19 @@ beforeEach(() => {
 });
 
 describe('WhistPage', () => {
+  it('celebrates when the human team wins the game', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<WhistPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins the game', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 3, gameEndFlag: true, winnerTeam: 1 }));
+    renderWithProviders(<WhistPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('keeps status labels intact and wraps between items', async () => {
     renderWithProviders(<WhistPage />);
     const row = await screen.findByTestId('wh-status-row');

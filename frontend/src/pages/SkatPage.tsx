@@ -191,6 +191,7 @@ function SkatPageContent() {
       isHumanTurn={isHumanTurn || isHumanBidTurn || (isHumanDeclarer && (isPickup || isDiscard || isDeclareGame))}
       gamePath="/skat"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((p) => p.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

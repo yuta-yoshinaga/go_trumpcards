@@ -312,6 +312,10 @@ const sjavsDefinition: GameDefinition<SjavsResponse, SjavsGame, Parameters<typeo
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === SjavsPhase.GAME_END,
+    won:
+      state.phase === SjavsPhase.GAME_END &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   actionLogDuringPlay: true,
   settingsPlacement: 'top',

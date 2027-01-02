@@ -40,6 +40,20 @@ beforeEach(() => {
 });
 
 describe('LooPage', () => {
+  it('does not celebrate at a deal end because Loo has no game winner', async () => {
+    mockExec.mockResolvedValue({
+      ...roundEndState,
+      players: roundEndState.players.map((player, index) => ({
+        ...player,
+        chips: index === 0 ? 20 : -5,
+      })),
+    });
+    renderWithProviders(<LooPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('stacks mobile hand rows for the human player', async () => {
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mushiApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -419,5 +419,27 @@ describe('MushiPage opponent card backs by viewport', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     expect(screen.queryByTestId('card-back-fan')).not.toBeInTheDocument();
     expect(screen.getAllByAltText('カード裏面')).toHaveLength(2);
+  });
+});
+
+describe('Mushi win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 4, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<MushiPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 4, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<MushiPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not show for a draw', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 4, gameEndFlag: true, winnerIdx: -1 }));
+    renderWithProviders(<MushiPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

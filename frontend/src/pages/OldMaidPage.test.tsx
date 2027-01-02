@@ -34,6 +34,7 @@ const humanTurnState: OldMaidResponse = {
   currentTurn: 0,
   nextDrawTargetIdx: 1,
   gameEndFlag: false,
+  loserIdx: -1,
   hasDrawn: false,
   lastDrawPlayerIdx: 0,
   lastDrawFromIdx: 0,
@@ -1512,5 +1513,21 @@ describe('OldMaidPage', () => {
     renderWithProviders(<OldMaidPage />);
     expect(await screen.findByText('プレイ', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('play', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('OldMaidPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, loserIdx: 1 });
+    renderWithProviders(<OldMaidPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the human is the loser', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, loserIdx: 0 });
+    renderWithProviders(<OldMaidPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

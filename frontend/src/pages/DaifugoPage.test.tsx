@@ -117,6 +117,23 @@ beforeEach(() => {
 });
 
 describe('DaifugoPage', () => {
+  it('celebrates when the human is ranked first', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<DaifugoPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU is ranked first', async () => {
+    mockExec.mockResolvedValue({
+      ...gameEndState,
+      players: gameEndState.players.map((p, i) => ({ ...p, rank: i === 0 ? 2 : i === 1 ? 1 : p.rank })),
+    });
+    renderWithProviders(<DaifugoPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('gives the hint settings panel the common settings heading', async () => {
     const { container } = renderWithProviders(<DaifugoPage />);
     await screen.findByRole('button', { name: 'パス' });

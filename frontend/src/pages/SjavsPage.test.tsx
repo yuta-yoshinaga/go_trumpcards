@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, sjavsApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -474,5 +474,27 @@ describe('SjavsPage opponent card backs by viewport', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     expect(screen.queryByTestId('card-back-fan')).not.toBeInTheDocument();
     expect(screen.getAllByAltText('カード裏面')).toHaveLength(24);
+  });
+});
+
+describe('SjavsPage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }));
+    renderWithProviders(<SjavsPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }), winnerTeam: 1 });
+    renderWithProviders(<SjavsPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }), winnerTeam: -1 });
+    renderWithProviders(<SjavsPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

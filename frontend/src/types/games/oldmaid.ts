@@ -34,6 +34,8 @@ export interface OldMaidResponse extends BaseGameResponse {
   currentTurn: number;
   nextDrawTargetIdx: number;
   gameEndFlag: boolean;
+  /** Seat index of the sole player who did not finish; -1 while undecided. */
+  loserIdx: number;
   hasDrawn: boolean;
   lastDrawPlayerIdx: number;
   lastDrawFromIdx: number;

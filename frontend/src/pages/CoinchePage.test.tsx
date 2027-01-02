@@ -649,3 +649,25 @@ describe('CoinchePage', () => {
     expect(await screen.findByRole('button', { name: '次のゲーム' })).toBeInTheDocument();
   });
 });
+
+describe('CoinchePage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<CoinchePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: 1 });
+    renderWithProviders(<CoinchePage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: -1 });
+    renderWithProviders(<CoinchePage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

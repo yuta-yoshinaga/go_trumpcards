@@ -506,6 +506,7 @@ const spadesDefinition: GameDefinition<SpadesResponse, SpadesGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === SpadesPhase.GAME_END || state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => ({
     isHumanTurn:

@@ -328,6 +328,7 @@ function SevensPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/sevens"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={state.gameEndFlag && humanPlayer !== undefined && humanPlayer.rank === 1}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

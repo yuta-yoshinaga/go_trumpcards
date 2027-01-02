@@ -232,6 +232,7 @@ function MacauPageContent() {
       isHumanTurn={isHumanTurn || isChooseSuit || (isMustDeclare && state.players[state.currentPlayerIdx]?.isHuman)}
       gamePath="/macau"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={state.gameEndFlag && state.winnerIdx === state.players.findIndex((p) => p.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

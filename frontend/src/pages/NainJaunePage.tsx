@@ -126,6 +126,7 @@ function NainJaunePageContent() {
       phaseName={phaseName}
       gamePath="/nainjaune"
       gameEndFlag={ended}
+      winShow={ended && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

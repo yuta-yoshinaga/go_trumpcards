@@ -550,6 +550,7 @@ const ohHellDefinition: GameDefinition<OhHellResponse, OhHellGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === OhHellPhase.GAME_END || !!state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => {
     const isBidPhase = state.phase === OhHellPhase.BID;

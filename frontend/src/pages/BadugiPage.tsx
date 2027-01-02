@@ -264,6 +264,11 @@ function BadugiPageContent() {
       phaseName={phaseLabel}
       isHumanTurn={canAct || canExchange}
       gamePath="/badugi"
+      winShow={
+        humanPlayer !== undefined &&
+        isEnd &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={isEnd}
       loading={loading}
       confirmOpen={confirmOpen}

@@ -382,6 +382,10 @@ const definition: GameDefinition<MadrassoResponse, MadrassoGame, Parameters<type
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === MadrassoPhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === MadrassoPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.teamId === state.winnerTeam),
   }),
   shell: ({ view }) => ({ isHumanTurn: view.isHumanTurn }),
   cardNav: ({ game, view }) => ({

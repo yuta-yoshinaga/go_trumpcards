@@ -61,6 +61,7 @@ function makeState(overrides?: Partial<LaughAndLieDownResponse>): LaughAndLieDow
     lastInBonus: 5,
     pot: 11,
     gameEndFlag: false,
+    humanWon: false,
     message: '',
     ...overrides,
   };
@@ -522,5 +523,36 @@ describe('LaughAndLieDownPage phase display', () => {
     renderWithProviders(<LaughAndLieDownPage />);
     expect(await screen.findByText('進行中', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('play', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('LaughAndLieDownPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: LaughAndLieDownPhase.GAME_END, gameEndFlag: true, humanWon: true }));
+    renderWithProviders(<LaughAndLieDownPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: LaughAndLieDownPhase.GAME_END, gameEndFlag: true, humanWon: false }));
+    renderWithProviders(<LaughAndLieDownPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate when the human breaks even', async () => {
+    mockExec.mockResolvedValue(
+      makeState({
+        phase: LaughAndLieDownPhase.GAME_END,
+        gameEndFlag: true,
+        humanWon: false,
+        players: [human({ score: 0 }), cpu(1, { score: 0 }), cpu(2), cpu(3), cpu(4)],
+      }),
+    );
+    renderWithProviders(<LaughAndLieDownPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -182,6 +182,7 @@ function ZwickerPageContent() {
       phaseName={phaseName}
       gamePath="/zwicker"
       gameEndFlag={ended}
+      winShow={ended && state.winnerTeam === state.players[state.players.findIndex((p) => p.isHuman)].team}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

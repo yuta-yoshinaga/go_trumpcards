@@ -620,6 +620,7 @@ const batakDefinition: GameDefinition<BatakResponse, BatakGame, Parameters<typeo
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === BatakPhase.GAME_END || !!state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => {
     const isBidPhase = state.phase === BatakPhase.BID;

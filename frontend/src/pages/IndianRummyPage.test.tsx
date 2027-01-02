@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, indianRummyApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -876,5 +876,20 @@ describe('IndianRummyPage points legend', () => {
     expect(screen.queryByTestId('game-footer-message')).not.toBeInTheDocument();
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth });
     window.dispatchEvent(new Event('resize'));
+  });
+});
+
+describe('IndianRummy win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 0 });
+    renderWithProviders(<IndianRummyPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<IndianRummyPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -387,6 +387,11 @@ function DramahaPageContent() {
       phaseName={phaseNames[phase] ?? t('phase.init')}
       isHumanTurn={canAct || canDraw}
       gamePath="/dramaha"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === DramahaPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={phase === DramahaPhase.END}
       loading={loading}
       confirmOpen={confirmOpen}

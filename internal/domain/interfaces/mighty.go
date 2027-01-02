@@ -43,6 +43,8 @@ type MightyGame interface {
 
 	// GetGameEndFlag ゲーム終了フラグを取得する
 	GetGameEndFlag() bool
+	// GetWinnerIdx returns the game winner's seat, or -1 before the game ends.
+	GetWinnerIdx() int
 	// GetPhase 現在のフェーズを取得する
 	GetPhase() domain.MightyPhase
 	// IsHumanTurn 現在の手番が人間かを返す

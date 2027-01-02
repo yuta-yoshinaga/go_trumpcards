@@ -88,6 +88,7 @@ const baseSkatState: SkatResponse = {
   winnerSide: -1,
   gameValue: 0,
   gameEndFlag: false,
+  winnerIdx: -1,
   leadPlayerIdx: -1,
   message: '',
   config: { cpuDifficulty: 1, targetScore: 500 },

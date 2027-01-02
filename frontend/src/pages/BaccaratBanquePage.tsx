@@ -228,6 +228,7 @@ function BaccaratBanquePageContent() {
       phaseName={phaseName}
       gamePath="/baccaratbanque"
       gameEndFlag={gameOver}
+      winShow={gameOver && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       isHumanTurn={canDecide}
       loading={loading}
       confirmOpen={confirmOpen}

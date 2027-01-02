@@ -28,6 +28,7 @@ vi.mock('../../providers/SoundProvider', () => ({
 
 interface State {
   ended: boolean;
+  won: boolean;
 }
 interface Game extends GameHookBase<State, unknown[]> {
   exec: (...args: unknown[]) => Promise<void>;
@@ -41,7 +42,7 @@ const cardClear = vi.fn();
 const retry = vi.fn();
 
 const defaultBaseGame: Game = {
-  state: { ended: false },
+  state: { ended: false, won: false },
   loading: false,
   error: null,
   hintError: null,
@@ -76,7 +77,7 @@ function makeDefinition(
     tutorial: [],
     skeleton: { kind: 'centered', rows: [1] },
     cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-    phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+    phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: state.won }),
     ...(options.contentTestId ? { contentTestId: options.contentTestId } : {}),
     ...(options.shortcuts
       ? { shortcuts: () => [{ key: 'x', action: shortcut, label: 'draw' }], shortcutsEnabled: () => true }
@@ -157,7 +158,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: shortcut }],
       Board,
     });
@@ -173,7 +174,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: shortcut }],
       shortcutsEnabled: () => false,
       Board,
@@ -192,12 +193,12 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: shortcut }],
       shortcutsEnabled: ({ actionLogOpen }) => !actionLogOpen,
       Board,
     });
-    currentGame = { ...currentGame, state: { ended: true } };
+    currentGame = { ...currentGame, state: { ended: true, won: false } };
     renderWithProviders(<Page />);
 
     fireEvent.keyDown(document, { key: 'x' });
@@ -221,7 +222,7 @@ describe('createGamePage', () => {
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
       busy: () => true,
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: shortcut }],
       Board,
     });
@@ -242,7 +243,7 @@ describe('createGamePage', () => {
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
       busy: (game) => game.loading,
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       cardNav: () => ({
         cardCount: 2,
         onToggle: cardToggle,
@@ -299,7 +300,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       settingsPlacement: 'none',
       // Ignored with 'none': neither the CLI-mode path nor the page's own settings are rendered.
       settings,
@@ -346,7 +347,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       Board: SlotWithGiveUp,
     });
     renderWithProviders(<PageWithoutGiveUp />);
@@ -371,7 +372,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       FooterHand: () => <div data-testid="footer-hand" />,
       FooterStatus: () => <div data-testid="footer-status" />,
       actionsTutorialId: 'actions-tutorial',
@@ -403,7 +404,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: shortcut, label: 'draw' }],
       shortcutsTestId: 'pinned-shortcuts',
       primaryActions: () => <button type="button">Primary</button>,
@@ -413,7 +414,7 @@ describe('createGamePage', () => {
       FooterActions: () => <div data-testid="pinned-actions" />,
       Board,
     });
-    currentGame = { ...currentGame, state: { ended: true }, error: 'failure' };
+    currentGame = { ...currentGame, state: { ended: true, won: false }, error: 'failure' };
     renderWithProviders(<Page />);
 
     const content = screen.getByTestId('game-footer-content');
@@ -454,7 +455,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       controlsInFooter: true,
       Board,
     });
@@ -471,7 +472,7 @@ describe('createGamePage', () => {
         tutorial: [],
         skeleton: { kind: 'centered', rows: [1] },
         cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: state.won }),
         primaryActions: () => <button type="button">Primary</button>,
         ...(controlsInFooter ? { controlsInFooter } : {}),
         Board,
@@ -512,7 +513,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       primaryActions: () => null,
       Board,
     });
@@ -529,7 +530,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       primaryActions: () => undefined,
       Board,
     });
@@ -540,7 +541,7 @@ describe('createGamePage', () => {
 
   it('hides the action log before resetting', () => {
     const Page = makeDefinition();
-    currentGame = { ...currentGame, state: { ended: true } };
+    currentGame = { ...currentGame, state: { ended: true, won: false } };
     vi.mocked(actionLogApi.acesup).mockResolvedValue({ entries: [] });
     renderWithProviders(<Page />);
     fireEvent.click(screen.getByRole('button', { name: '棋譜を見る' }));
@@ -592,7 +593,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       Board: ViewBoard,
     });
 
@@ -647,7 +648,7 @@ describe('createGamePage', () => {
         helpText: ['help'],
         onCommandSuccess,
       }),
-      phase: () => ({ name: 'playing', ended: false }),
+      phase: () => ({ name: 'playing', ended: false, won: false }),
       Board: () => <div data-testid="board">board</div>,
     });
     renderWithProviders(<CliPage />);
@@ -671,7 +672,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: () => ({ name: 'ended', ended: true }),
+      phase: () => ({ name: 'ended', ended: true, won: false }),
       shell: () => ({
         isHumanTurn: true,
         lossShow: true,
@@ -693,7 +694,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       reset: customReset,
       Board,
     });
@@ -711,7 +712,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       contentClassName: 'custom-pad-123',
       Board,
     });
@@ -734,7 +735,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       shortcuts: () => [{ key: 'x', action: vi.fn(), label: 'draw' }],
       resetTutorialId: 'tut-reset-btn',
       shortcutsTestId: 'test-shortcuts-panel',
@@ -759,7 +760,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       landscapeBanner: true,
       Board,
     });
@@ -781,7 +782,7 @@ describe('createGamePage', () => {
         tutorial: [],
         skeleton: { kind: 'centered', rows: [1] },
         cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: state.won }),
         settings: () => [
           { items: [{ type: 'checkbox' as const, id: 'top-cli-setting', label: 'CLI setting', checked: false }] },
         ],
@@ -834,7 +835,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       settings,
       settingsPlacement: 'top',
       Board,
@@ -852,7 +853,7 @@ describe('createGamePage', () => {
       tutorial: [],
       skeleton: { kind: 'centered', rows: [1] },
       cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-      phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+      phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
       settings,
       settingsPlacement: 'bottom',
       Board,
@@ -875,7 +876,7 @@ describe('createGamePage', () => {
         tutorial: [],
         skeleton: { kind: 'centered', rows: [1] },
         cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: false }),
         settings: () => [
           { items: [{ type: 'checkbox' as const, id: 'order-setting', label: 'Order', checked: false }] },
         ],
@@ -939,7 +940,7 @@ describe('createGamePage', () => {
         tutorial: [],
         skeleton: { kind: 'centered', rows: [1] },
         cli: () => ({ parseCommand: () => ({ args: [] }), formatResponse: () => 'state', helpText: ['help'] }),
-        phase: ({ state }) => ({ name: 'playing', ended: state.ended }),
+        phase: ({ state }) => ({ name: 'playing', ended: state.ended, won: state.won }),
         Board,
         FooterActions,
         ...over,
@@ -1017,7 +1018,7 @@ describe('createGamePage', () => {
 
     it('does not render FooterLead when it is omitted', () => {
       const PageWithActions = makePage({ primaryActions: () => <button type="button">Play</button> });
-      currentGame = { ...currentGame, state: { ended: true }, error: 'failure' };
+      currentGame = { ...currentGame, state: { ended: true, won: false }, error: 'failure' };
       renderWithProviders(<PageWithActions />);
       const actionLog = screen.getByRole('button', { name: '棋譜を見る' });
       const actionLogSection = actionLog.parentElement;
@@ -1025,7 +1026,7 @@ describe('createGamePage', () => {
     });
 
     it('shows the action log during play only when actionLogDuringPlay is enabled', () => {
-      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      currentGame = { ...defaultBaseGame, state: { ended: false, won: false } };
       const Enabled = makePage({ actionLogDuringPlay: true });
       const first = renderWithProviders(<Enabled />);
       expect(screen.getByRole('button', { name: '棋譜を見る' })).toBeInTheDocument();
@@ -1037,7 +1038,7 @@ describe('createGamePage', () => {
     });
 
     it('uses actionLogEndPhase for action log visibility without changing game-end behavior', () => {
-      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      currentGame = { ...defaultBaseGame, state: { ended: false, won: false } };
       const Page = makePage({ actionLogEndPhase: () => true });
       renderWithProviders(<Page />);
 
@@ -1046,24 +1047,29 @@ describe('createGamePage', () => {
       expect(screen.getByRole('button', { name: 'リセット' })).toBeInTheDocument();
     });
 
-    it('shows the celebration when the game ends even when actionLogEndPhase is false', () => {
+    it('shows the celebration only when the game ends with a human win', () => {
       const Page = makePage({ actionLogEndPhase: () => false });
-      currentGame = { ...defaultBaseGame, state: { ended: true } };
-      renderWithProviders(<Page />);
+      currentGame = { ...defaultBaseGame, state: { ended: true, won: true } };
+      const rendered = renderWithProviders(<Page />);
 
       expect(screen.getByTestId('win-celebration')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '棋譜を見る' })).not.toBeInTheDocument();
+      rendered.unmount();
+
+      currentGame = { ...defaultBaseGame, state: { ended: true, won: false } };
+      renderWithProviders(<Page />);
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
     });
 
     it('defaults action log availability to phase.ended', () => {
       const Ended = makePage({});
-      currentGame = { ...defaultBaseGame, state: { ended: true } };
+      currentGame = { ...defaultBaseGame, state: { ended: true, won: false } };
       const first = renderWithProviders(<Ended />);
       expect(screen.getByRole('button', { name: '棋譜を見る' })).toBeInTheDocument();
       first.unmount();
 
       const Playing = makePage({});
-      currentGame = { ...defaultBaseGame, state: { ended: false } };
+      currentGame = { ...defaultBaseGame, state: { ended: false, won: false } };
       renderWithProviders(<Playing />);
       expect(screen.queryByRole('button', { name: '棋譜を見る' })).not.toBeInTheDocument();
     });

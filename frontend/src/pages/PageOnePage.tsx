@@ -208,6 +208,7 @@ function PageOnePageContent() {
       isHumanTurn={isHumanTurn || isHumanMustDeclare}
       gamePath="/pageone"
       gameEndFlag={!!isGameEnd}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((player) => player.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

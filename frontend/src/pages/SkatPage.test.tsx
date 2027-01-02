@@ -51,6 +51,7 @@ const bidPhaseHumanTurn: SkatResponse = {
   winnerSide: -1,
   gameValue: 0,
   gameEndFlag: false,
+  winnerIdx: -1,
   leadPlayerIdx: -1,
   playableIndices: [],
   trumpIndices: [],
@@ -879,5 +880,22 @@ describe('SkatPage score breakdown', () => {
     renderWithProviders(<SkatPage />);
     await waitFor(() => expect(screen.getByTestId('phase-indicator')).toBeInTheDocument());
     expect(screen.queryByTestId('skat-score-breakdown')).not.toBeInTheDocument();
+  });
+});
+
+describe('SkatPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndPhase, winnerIdx: 0, winnerSide: 0, declarerIdx: 1 });
+    renderWithProviders(<SkatPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    // The last round favors the human defenders, but the cumulative match winner is CPU seat 2.
+    mockExec.mockResolvedValue({ ...gameEndPhase, winnerIdx: 2, winnerSide: 0, declarerIdx: 1 });
+    renderWithProviders(<SkatPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -68,6 +68,7 @@ function makeState(overrides?: Partial<SkatResponse>): SkatResponse {
     winnerSide: 0,
     gameValue: 0,
     gameEndFlag: false,
+    winnerIdx: -1,
     leadPlayerIdx: 0,
     message: '',
     config: { cpuDifficulty: 0, targetScore: 1000 },

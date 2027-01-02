@@ -36,6 +36,7 @@ func setupNapoleonWebMock() *interfaces.MockNapoleonGame {
 	m.On("GetCurrentPlayerIdx").Return(0)
 	m.On("GetBidPlayerIdx").Return(0)
 	m.On("GetWinnerTeam").Return(domain.NapoleonWinnerUndecided)
+	m.On("GetWinnerIdx").Return(-1)
 	m.On("GetLeadPlayerIdx").Return(0)
 	m.On("GetValidPlayIndices", 0).Return([]int{0})
 	m.On("GetConfig").Return(domain.DefaultNapoleonConfig())

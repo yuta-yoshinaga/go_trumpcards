@@ -24,6 +24,23 @@ func newSkatForTest(t *testing.T, cfg SkatConfig) *Skat {
 	return g
 }
 
+func TestSkat_GetWinnerIdxUsesGameScoreAndFirstSeatTieBreak(t *testing.T) {
+	g := newSkatForTest(t, SkatConfig{TargetScore: 100})
+	assert.Equal(t, -1, g.GetWinnerIdx())
+	g.players[0].SetCumulativeScore(100)
+	g.players[1].SetCumulativeScore(120)
+	g.players[2].SetCumulativeScore(120)
+	g.checkGameEnd()
+	assert.Equal(t, 1, g.GetWinnerIdx())
+	for _, entry := range g.GetActionLog() {
+		if entry.DetailCode == "skat.log.gameEnd" {
+			assert.Equal(t, playerName(g.players, 1), entry.DetailParams["name"])
+			return
+		}
+	}
+	t.Fatal("game_end log entry not found")
+}
+
 // resetForControlledPhase clears the dealt hands so the test can set up an
 // arbitrary game state.
 func resetForControlledPhase(g *Skat) {

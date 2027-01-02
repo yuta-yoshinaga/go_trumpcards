@@ -237,6 +237,15 @@ describe('TongitsPage', () => {
     await waitFor(() => expect(screen.getByTestId('win-celebration')).toBeInTheDocument());
   });
 
+  it('does not show the win celebration when the CPU wins', async () => {
+    mockExec
+      .mockResolvedValueOnce(state())
+      .mockResolvedValueOnce(state({ phase: TongitsPhase.GAME_END, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<TongitsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'チャレンジ' }));
+    await waitFor(() => expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument());
+  });
+
   it('shows immediate victory when the human hand is Tongits', async () => {
     const winnerCards = [
       card('SPADE', 10),

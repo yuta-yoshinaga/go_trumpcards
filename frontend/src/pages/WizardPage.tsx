@@ -330,6 +330,7 @@ function WizardPageContent() {
       isHumanTurn={isHumanBidTurn || isHumanTurn}
       gamePath="/wizard"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={isGameEnd && state.winnerIdx === humanIdx}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -12,6 +12,7 @@ function makeState(overrides: Partial<OldMaidResponse> = {}): OldMaidResponse {
     currentTurn: 0,
     nextDrawTargetIdx: 1,
     gameEndFlag: false,
+    loserIdx: -1,
     hasDrawn: false,
     lastDrawPlayerIdx: -1,
     lastDrawFromIdx: -1,

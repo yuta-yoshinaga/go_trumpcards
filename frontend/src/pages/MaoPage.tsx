@@ -331,6 +331,7 @@ function MaoPageContent() {
       isHumanTurn={isHumanTurn || isChooseSuit || (isMustDeclare && state.players[state.currentPlayerIdx]?.isHuman)}
       gamePath="/mao"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((player) => player.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -467,6 +467,10 @@ const tressetteDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === TressettePhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === TressettePhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.teamId === state.winnerTeam),
   }),
   shell: ({ state }) => ({
     isHumanTurn: state.phase === TressettePhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,

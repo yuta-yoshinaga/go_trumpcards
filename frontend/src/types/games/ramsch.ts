@@ -68,6 +68,7 @@ export interface RamschResponse extends BaseGameResponse {
   /** Who swept, or `-1`. */
   durchmarschIdx: number;
   gameEndFlag: boolean;
+  winnerIdx: number;
   leadPlayerIdx: number;
   trickWinnerIdx: number;
   config: RamschConfig;

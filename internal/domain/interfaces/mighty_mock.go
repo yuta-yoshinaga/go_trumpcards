@@ -88,6 +88,8 @@ func (m *MockMightyGame) GetGameEndFlag() bool {
 	return args.Bool(0)
 }
 
+func (m *MockMightyGame) GetWinnerIdx() int { return m.Called().Int(0) }
+
 func (m *MockMightyGame) GetPhase() domain.MightyPhase {
 	args := m.Called()
 	return args.Get(0).(domain.MightyPhase)

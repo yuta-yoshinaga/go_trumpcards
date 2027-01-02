@@ -384,6 +384,13 @@ func TestRamsch_TheMatchEndsWhenSomeoneHitsThePenaltyLimit(t *testing.T) {
 	assert.Equal(t, -110, g2.GetPlayer(1).GetCumulativeScore())
 	assert.Greater(t, g2.GetPlayer(0).GetCumulativeScore(), g2.GetPlayer(1).GetCumulativeScore(),
 		"上限に達した人より失点の少ない人がいる")
+	assert.Equal(t, -1, g.GetWinnerIdx())
+	g2.GetPlayer(0).SetCumulativeScore(-20)
+	g2.GetPlayer(1).SetCumulativeScore(-110)
+	g2.GetPlayer(2).SetCumulativeScore(-5)
+	assert.Equal(t, 2, g2.GetWinnerIdx())
+	g2.GetPlayer(0).SetCumulativeScore(-5)
+	assert.Equal(t, 0, g2.GetWinnerIdx(), "tie in best cumulative score favors first seat")
 }
 
 func TestRamsch_GetTrickWinnerIdx(t *testing.T) {

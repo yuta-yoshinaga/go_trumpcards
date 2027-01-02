@@ -194,6 +194,7 @@ function ChemindeFerPageContent() {
       phaseName={phaseName}
       gamePath="/chemindefer"
       gameEndFlag={gameOver}
+      winShow={gameOver && state.humanWon}
       isHumanTurn={isMyTurn}
       loading={loading}
       confirmOpen={confirmOpen}

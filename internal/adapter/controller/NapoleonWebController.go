@@ -75,6 +75,7 @@ type NapoleonWebOutput struct {
 	Kitty            []*WebOutputCard           `json:"kitty,omitempty"`
 	GameEndFlag      bool                       `json:"gameEndFlag"`
 	WinnerTeam       int                        `json:"winnerTeam"`
+	WinnerIdx        int                        `json:"winnerIdx"`
 	LeadPlayerIdx    int                        `json:"leadPlayerIdx"`
 	ValidPlayIndices []int                      `json:"validPlayIndices"`
 	Hint             *NapoleonWebOutputHint     `json:"hint,omitempty"`
@@ -117,6 +118,7 @@ func newNapoleonDefaultOutput(msg string) *NapoleonWebOutput {
 		Players:       make([]*NapoleonWebOutputPlayer, 0),
 		CurrentTrick:  make([]*WebOutputTrickCard, 0),
 		WinnerTeam:    domain.NapoleonWinnerUndecided,
+		WinnerIdx:     -1,
 		NapoleonIdx:   -1,
 		AdjutantIdx:   -1,
 		HighestBidder: -1,

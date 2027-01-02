@@ -688,6 +688,7 @@ const machiavelliDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: !!isGameEndOf(state),
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => ({ isHumanTurn: isHumanTurnOf(state) }),
   reset: ({ game }) => {

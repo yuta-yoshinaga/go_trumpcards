@@ -264,6 +264,7 @@ function WhistPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/whist"
       gameEndFlag={!!state?.gameEndFlag}
+      winShow={isGameEnd && state.winnerTeam === state.players[state.players.findIndex((p) => p.isHuman)].team}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -292,6 +292,7 @@ const buraDefinition: GameDefinition<BuraResponse, BuraGame, Parameters<typeof b
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === BuraPhase.GAME_END,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   actionLogDuringPlay: true,
   settingsPlacement: 'top',

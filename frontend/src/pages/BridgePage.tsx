@@ -691,6 +691,10 @@ const bridgeDefinition: GameDefinition<BridgeResponse, BridgeGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: bridgeTurn(state).isGameEnd,
+    won:
+      bridgeTurn(state).isGameEnd &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => {
     const { isHumanBidTurn, isHumanTurn } = bridgeTurn(state);

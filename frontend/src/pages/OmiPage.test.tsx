@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, omiApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -150,6 +150,19 @@ beforeEach(() => {
 });
 
 describe('OmiPage', () => {
+  it('celebrates when the human team wins the game', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<OmiPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU team wins the game', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: 1 });
+    renderWithProviders(<OmiPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('renders the game message inside the footer message region', async () => {
     mockExec.mockResolvedValue({ ...playPhaseState, message: 'Footer message' });
     renderWithProviders(<OmiPage />);

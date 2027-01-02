@@ -1847,3 +1847,25 @@ describe('OmahaPage', () => {
     localStorage.clear();
   });
 });
+
+describe('OmahaPage win celebration', () => {
+  it('celebrates when the human has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...endState,
+      roundResults: endState.roundResults.map((r) => ({ ...r, wonAmount: r.playerIdx === 0 ? 100 : 0 })),
+    });
+    renderWithProviders(<OmahaPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when only a CPU has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...endState,
+      roundResults: endState.roundResults.map((r) => ({ ...r, wonAmount: r.playerIdx === 0 ? 0 : 100 })),
+    });
+    renderWithProviders(<OmahaPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

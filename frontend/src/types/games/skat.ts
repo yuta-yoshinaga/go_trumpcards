@@ -86,6 +86,7 @@ export interface SkatResponse extends BaseGameResponse {
     null: boolean;
   };
   gameEndFlag: boolean;
+  winnerIdx: number;
   leadPlayerIdx: number;
   playableIndices: number[];
   trumpIndices: number[];

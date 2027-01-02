@@ -1190,23 +1190,32 @@ func skatCardPoints(c *Card) int {
 // checkGameEnd determines whether the game should end.
 func (s *Skat) checkGameEnd() {
 	for _, p := range s.players {
-		if p.GetCumulativeScore() >= s.config.TargetScore {
-			s.round.gameEndFlag = true
-			s.round.phase = SkatPhaseGameEnd
-			s.appendLog(-1, "game_end", "skat.log.gameEnd", map[string]string{"name": playerName(s.players, s.findIndex(p)), "score": strconv.Itoa(p.GetCumulativeScore())}, nil)
-			return
+		if p.GetCumulativeScore() < s.config.TargetScore {
+			continue
 		}
+		s.round.gameEndFlag = true
+		s.round.phase = SkatPhaseGameEnd
+		winnerIdx := s.GetWinnerIdx()
+		winner := s.players[winnerIdx]
+		s.appendLog(-1, "game_end", "skat.log.gameEnd", map[string]string{"name": playerName(s.players, winnerIdx), "score": strconv.Itoa(winner.GetCumulativeScore())}, nil)
+		return
 	}
 }
 
-// findIndex returns the player's index.
-func (s *Skat) findIndex(p *SkatPlayer) int {
-	for i, q := range s.players {
-		if p == q {
-			return i
+// GetWinnerIdx returns the game winner's seat, or -1 before the game ends.
+// When multiple players reach the target, the highest cumulative score wins; ties favor the first seat.
+func (s *Skat) GetWinnerIdx() int {
+	if !s.round.gameEndFlag {
+		return -1
+	}
+	winnerIdx, maxScore := -1, 0
+	for i, p := range s.players {
+		score := p.GetCumulativeScore()
+		if score >= s.config.TargetScore && (winnerIdx < 0 || score > maxScore) {
+			winnerIdx, maxScore = i, score
 		}
 	}
-	return -1
+	return winnerIdx
 }
 
 // IsHumanTurn reports whether the current player is human (play phase).

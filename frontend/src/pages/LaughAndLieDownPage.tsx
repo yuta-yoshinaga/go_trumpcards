@@ -322,6 +322,7 @@ const laughAndLieDownDefinition: GameDefinition<
     return {
       name: ended ? view.phaseNames[LaughAndLieDownPhase.GAME_END] : view.phaseNames[LaughAndLieDownPhase.PLAY],
       ended,
+      won: ended && state.humanWon,
     };
   },
   actionLogDuringPlay: true,

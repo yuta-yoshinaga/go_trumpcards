@@ -68,6 +68,7 @@ type ChemindeFerWebOutput struct {
 	RemainingCards  int                   `json:"remainingCards"`
 	IsHumanTurn     bool                  `json:"isHumanTurn"`
 	GameEndFlag     bool                  `json:"gameEndFlag"`
+	HumanWon        bool                  `json:"humanWon"`
 	Config          *ChemindeFerWebOutCfg `json:"config,omitempty"`
 	WebOutputBase
 }

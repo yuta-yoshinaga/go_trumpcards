@@ -89,6 +89,21 @@ describe('BassetPage', () => {
     expect(screen.getByText('賭けなし')).toBeInTheDocument();
   });
 
+  it.each([
+    { totalPayout: 12, celebrates: true },
+    { totalPayout: -12, celebrates: false },
+    { totalPayout: 0, celebrates: false },
+  ])('celebrates only a positive net payout ($totalPayout)', async ({ totalPayout, celebrates }) => {
+    mockExec.mockResolvedValue(makeState({ phase: 5, gameEndFlag: true, totalPayout }));
+    renderWithProviders(<BassetPage />);
+    if (celebrates) expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+    else {
+      await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    }
+  });
+
   it('falls back to the translated turn phase for an unknown phase value', async () => {
     mockExec.mockResolvedValue(makeState({ ...bettingState, phase: 0 }));
     renderWithProviders(<BassetPage />);

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, wizardApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -168,6 +168,19 @@ afterEach(() => {
 });
 
 describe('WizardPage', () => {
+  it('celebrates when the human is the server-reported winner', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<WizardPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU is the server-reported winner', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<WizardPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('keeps status labels intact and wraps between items', async () => {
     renderWithProviders(<WizardPage />);
     const row = await screen.findByTestId('wiz-status-row');

@@ -747,10 +747,15 @@ const sambaDefinition: GameDefinition<SambaResponse, SambaGame, Parameters<typeo
     helpText: SAMBA_HELP,
     localCommand: hintLocalCommand(frontendHint.hint),
   }),
-  phase: ({ state, view }) => ({
-    name: view.phaseNames[state.phase],
-    ended: state.phase === SambaPhase.GAME_END || !!state.gameEndFlag,
-  }),
+  phase: ({ state, view }) => {
+    const ended = state.phase === SambaPhase.GAME_END || !!state.gameEndFlag;
+    const humanTeam = state.players[state.players.findIndex((player) => player.isHuman)].team;
+    return {
+      name: view.phaseNames[state.phase],
+      ended,
+      won: ended && state.winnerIdx >= 0 && humanTeam === state.winnerIdx,
+    };
+  },
   shell: ({ view }) => ({ isHumanTurn: view.isHumanTurn }),
   reset: ({ game }) => {
     void game.exec(...game.resetArgs());

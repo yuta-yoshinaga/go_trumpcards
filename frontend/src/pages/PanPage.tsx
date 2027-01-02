@@ -510,6 +510,7 @@ const panDefinition: GameDefinition<PanResponse, PanGame, Parameters<typeof panA
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === PanPhase.GAME_END || state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => ({
     isHumanTurn:

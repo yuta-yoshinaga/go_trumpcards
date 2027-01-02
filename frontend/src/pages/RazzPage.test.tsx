@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { razzApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -1282,5 +1282,31 @@ describe('Razz betting amounts', () => {
     } finally {
       mockUseCliMode.mockReturnValue(originalCli);
     }
+  });
+});
+
+describe('RazzPage win celebration', () => {
+  it('celebrates when the human has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 7,
+      gameEndFlag: true,
+      roundResults: showdownState.roundResults.map((r) => ({ ...r, wonAmount: r.playerIdx === 0 ? 100 : 0 })),
+    });
+    renderWithProviders(<RazzPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when only a CPU has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...showdownState,
+      phase: 7,
+      gameEndFlag: true,
+      roundResults: showdownState.roundResults.map((r) => ({ ...r, wonAmount: r.playerIdx === 0 ? 0 : 100 })),
+    });
+    renderWithProviders(<RazzPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { continentalrummyApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -342,5 +342,27 @@ describe('ContinentalRummyPage', () => {
     mockExec.mockResolvedValue(makeContinentalRummyState({ isHumanTurn: true, phase: 'draw', gameEndFlag: false }));
     renderWithProviders(<ContinentalRummyPage />);
     await waitFor(() => expect(screen.queryByTestId('cont-wait-notice')).not.toBeInTheDocument());
+  });
+});
+
+describe('ContinentalRummy win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeContinentalRummyState({ gameEndFlag: true, phase: 'gameEnd', winnerIdx: 0 }));
+    renderWithProviders(<ContinentalRummyPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeContinentalRummyState({ gameEndFlag: true, phase: 'gameEnd', winnerIdx: 1 }));
+    renderWithProviders(<ContinentalRummyPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not show for a draw', async () => {
+    mockExec.mockResolvedValue(makeContinentalRummyState({ gameEndFlag: true, phase: 'gameEnd', winnerIdx: -1 }));
+    renderWithProviders(<ContinentalRummyPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

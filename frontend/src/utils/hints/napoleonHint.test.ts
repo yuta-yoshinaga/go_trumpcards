@@ -97,6 +97,7 @@ function makeState(overrides: Partial<NapoleonResponse> = {}): NapoleonResponse 
     kitty: [],
     gameEndFlag: false,
     winnerTeam: -1,
+    winnerIdx: -1,
     message: '',
     config: { cpuDifficulty: 0, minBid: 12, pointLimit: 100 },
     ...overrides,

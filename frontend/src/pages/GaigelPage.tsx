@@ -391,6 +391,10 @@ const gaigelDefinition: GameDefinition<GaigelResponse, GaigelGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === GaigelPhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === GaigelPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => ({
     isHumanTurn: state.phase === GaigelPhase.PLAY && state.players[state.currentPlayerIdx]?.isHuman === true,

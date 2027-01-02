@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boliviaApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -885,5 +885,20 @@ describe('BoliviaPage', () => {
     expect(playerRow).toHaveTextContent('100');
     expect(playerRow).toHaveTextContent('1000');
     expect(playerRow?.querySelectorAll('td')).toHaveLength(3);
+  });
+});
+
+describe('Bolivia win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeBoliviaState({ phase: 4, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<BoliviaPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeBoliviaState({ phase: 4, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<BoliviaPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

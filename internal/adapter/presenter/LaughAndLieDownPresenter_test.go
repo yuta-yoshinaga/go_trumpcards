@@ -88,6 +88,24 @@ func TestLaughAndLieDownWebPresenter_HidesTheCpuHandButNeverItsWonCount(t *testi
 	assert.Equal(t, float64(g.GetRunningScore(1)), cpu["runningScore"])
 }
 
+func TestLaughAndLieDownWebPresenter_HumanWonUsesFinalHumanScore(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		score int
+		want  bool
+	}{
+		{name: "positive human score", score: 2, want: true},
+		{name: "even score", score: 0, want: false},
+		{name: "negative human score", score: -2, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := lldStub(nil, false, true, tc.score)
+			out := lldDecode(t, new(LaughAndLieDownWebPresenter).Output(g, nil))
+			assert.Equal(t, tc.want, out["humanWon"])
+		})
+	}
+}
+
 func TestLaughAndLieDownWebPresenter_SendsTheWholeFaceUpTable(t *testing.T) {
 	// 場は伏せた山ではない。全部送らないと、どのランクが何枚残っているかが
 	// 分からず 3 枚取りの判断ができない。

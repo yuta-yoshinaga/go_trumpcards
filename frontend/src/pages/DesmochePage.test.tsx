@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { desmocheApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -547,5 +547,20 @@ describe('DesmochePage opponent card backs by viewport', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     expect(screen.queryByTestId('card-back-fan')).not.toBeInTheDocument();
     expect(screen.getAllByAltText('カード裏面')).toHaveLength(27);
+  });
+});
+
+describe('Desmoche win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: DesmochePhase.GAME_END, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<DesmochePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: DesmochePhase.GAME_END, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<DesmochePage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deuceToSevenApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -658,5 +658,29 @@ describe('DeuceToSevenPage', () => {
     mockExec.mockResolvedValue(baseState({ phase: DeuceToSevenPhase.DRAW, drawIndex: 1 }));
     renderWithProviders(<DeuceToSevenPage />);
     await waitFor(() => expect(document.querySelectorAll('.-translate-y-1, .opacity-50').length).toBeGreaterThan(0));
+  });
+});
+
+describe('DeuceToSevenPage win celebration', () => {
+  it('celebrates when the human has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...baseState({ phase: DeuceToSevenPhase.END }),
+      gameEndFlag: true,
+      roundResults: [{ playerIdx: 0, handRank: 0, handName: 'Seven Low', wonAmount: 100 }],
+    });
+    renderWithProviders(<DeuceToSevenPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when only a CPU has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...baseState({ phase: DeuceToSevenPhase.END }),
+      gameEndFlag: true,
+      roundResults: [{ playerIdx: 1, handRank: 1, handName: 'One Pair', wonAmount: 100 }],
+    });
+    renderWithProviders(<DeuceToSevenPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

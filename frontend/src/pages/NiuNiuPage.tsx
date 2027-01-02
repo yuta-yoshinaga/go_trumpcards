@@ -144,6 +144,7 @@ function NiuNiuPageContent() {
       gameThemeBg={gameTheme.niuniu.bg}
       phaseName={ended ? t('phase.end') : t('phase.bet')}
       gamePath="/niuniu"
+      winShow={ended && state.seats.some((seat) => !seat.isCpu && seat.hand !== undefined && seat.hand.payout > 0)}
       gameEndFlag={ended}
       loading={loading}
       confirmOpen={confirmOpen}

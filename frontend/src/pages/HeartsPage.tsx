@@ -498,6 +498,7 @@ const heartsDefinition: GameDefinition<HeartsResponse, HeartsGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === HeartsPhase.GAME_END || state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => ({
     isHumanTurn:

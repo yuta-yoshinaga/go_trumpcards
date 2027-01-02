@@ -224,6 +224,11 @@ function CourchevelHiLoPageContent() {
       phaseName={phaseNames[phase] ?? t('phase.init')}
       isHumanTurn={canAct}
       gamePath="/courchevelhilo"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === OmahaPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={phase === OmahaPhase.END}
       loading={loading}
       confirmOpen={confirmOpen}

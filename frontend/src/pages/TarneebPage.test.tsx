@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tarneebApi } from '../api/gameApi';
 import i18n from '../i18n';
@@ -446,5 +446,27 @@ describe('TarneebPage', () => {
     renderWithProviders(<TarneebPage />);
     expect(await screen.findByText('ビッド', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('bid', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('TarneebPage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }));
+    renderWithProviders(<TarneebPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }), winnerTeam: 1 });
+    renderWithProviders(<TarneebPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...makeState({ phase: 3, gameEndFlag: true, winnerTeam: 0 }), winnerTeam: -1 });
+    renderWithProviders(<TarneebPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -822,6 +822,21 @@ func (s *Ramsch) GetDurchmarschIdx() int { return s.round.durchmarschIdx }
 // GetGameEndFlag returns the game-end flag.
 func (s *Ramsch) GetGameEndFlag() bool { return s.round.gameEndFlag }
 
+// GetWinnerIdx returns the game winner's seat, or -1 before the game ends.
+// The player with the highest cumulative score has the fewest penalty points; ties favor the first seat.
+func (s *Ramsch) GetWinnerIdx() int {
+	if !s.round.gameEndFlag {
+		return -1
+	}
+	winnerIdx := 0
+	for i := 1; i < len(s.players); i++ {
+		if s.players[i].GetCumulativeScore() > s.players[winnerIdx].GetCumulativeScore() {
+			winnerIdx = i
+		}
+	}
+	return winnerIdx
+}
+
 // GetPlayerCnt returns the player count.
 func (s *Ramsch) GetPlayerCnt() int { return len(s.players) }
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rummy500Api } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -853,5 +853,20 @@ describe('Rummy500Page RoundScoreAnnouncement', () => {
     fireEvent.change(input, { target: { value: 'take 1' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('drawdiscard', undefined, undefined, undefined, 1));
+  });
+});
+
+describe('Rummy500 win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 0 });
+    renderWithProviders(<Rummy500Page />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<Rummy500Page />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

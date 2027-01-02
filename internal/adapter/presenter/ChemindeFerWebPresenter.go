@@ -55,6 +55,7 @@ func (cp *ChemindeFerWebPresenter) Output(c interfaces.ChemindeFerGame, lastErr 
 		resObj.Message = lastErr.Error()
 	} else if c.GetGameEndFlag() {
 		resObj.MessageCode = chemindeFerEndMessageCode(c)
+		resObj.HumanWon = resObj.MessageCode == "chemindefer.result.win"
 	}
 
 	return marshalOrError(resObj)

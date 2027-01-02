@@ -33,6 +33,7 @@ import { formatSetteEMezzoState } from '../utils/cli/formatters/settemezzoFormat
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
+import { humanNetPayout } from '../utils/humanNetPayout';
 import { hintCheckboxItem } from '../utils/settingsItems';
 
 const BET_OPTIONS = [10, 50, 100, 500];
@@ -172,6 +173,15 @@ function SetteEMezzoPageContent() {
               : t('phase.playerTurn')
       }
       gamePath="/settemezzo"
+      winShow={
+        ended &&
+        humanNetPayout(
+          state.seats
+            .filter((seat) => (state.isHumanBanker ? seat.isCpu : !seat.isCpu))
+            .map((seat) => seat.hand?.payout ?? 0),
+          state.isHumanBanker,
+        ) > 0
+      }
       gameEndFlag={ended}
       loading={loading}
       confirmOpen={confirmOpen}

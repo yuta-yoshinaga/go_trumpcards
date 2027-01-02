@@ -52,6 +52,7 @@ func (p *NapoleonWebPresenter) buildBaseOutput(n interfaces.NapoleonGame) *contr
 	resObj.HighestBidder = n.GetHighestBidder()
 	resObj.GameEndFlag = n.GetGameEndFlag()
 	resObj.WinnerTeam = n.GetWinnerTeam()
+	resObj.WinnerIdx = n.GetWinnerIdx()
 	resObj.LeadPlayerIdx = n.GetLeadPlayerIdx()
 	resObj.ValidPlayIndices = make([]int, 0)
 	if n.GetPhase() == domain.NapoleonPhasePlay {

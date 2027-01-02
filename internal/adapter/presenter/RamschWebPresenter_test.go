@@ -34,6 +34,7 @@ func TestRamschWebPresenter_Output_BaseState(t *testing.T) {
 	assert.Equal(t, -1, out.LoserIdx, "ラウンド途中では敗者は決まっていない")
 	assert.False(t, out.Durchmarsch)
 	assert.Equal(t, -1, out.DurchmarschIdx)
+	assert.Equal(t, -1, out.WinnerIdx)
 
 	// **人間の手札だけが見える。** 相手の手札が漏れると、このゲームの
 	// 「誰が点を抱えているか読む」部分が消える。

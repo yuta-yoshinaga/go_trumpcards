@@ -56,6 +56,7 @@ func (p *SkatWebPresenter) buildBaseOutput(s interfaces.SkatGame) *controller.Sk
 	resObj.DeclarerCardPoints = s.GetDeclarerCardPoints()
 	resObj.DefendersCardPoints = s.GetDefendersCardPoints()
 	resObj.WinnerSide = s.GetWinnerSide()
+	resObj.WinnerIdx = s.GetWinnerIdx()
 	resObj.GameValue = s.GetGameValue()
 	// 得点の内訳。マタドールはスカートで最も分かりにくい規則なのに、最終値しか
 	// 出ていなかった (#5561)。計算はドメインが済ませているのでそのまま渡す。

@@ -291,6 +291,7 @@ function OmiPageContent() {
       isHumanTurn={isHumanCallTrump || isHumanTurn}
       gamePath="/omi"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerTeam === humanTeam}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

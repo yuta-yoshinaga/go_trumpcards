@@ -125,6 +125,7 @@ function MushiPageContent() {
       phaseName={ended ? t('phase.end') : roundOver ? t('phase.roundEnd') : t('phase.play')}
       gamePath="/mushi"
       gameEndFlag={ended}
+      winShow={ended && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

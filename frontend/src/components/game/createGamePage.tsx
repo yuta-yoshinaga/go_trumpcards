@@ -105,7 +105,7 @@ export interface GameDefinition<S, G extends GameHookBase<S, A>, A extends unkno
   };
   busy?: (game: G) => boolean;
   /** Plain function computing the current phase display. Must not call hooks. */
-  phase: (ctx: GamePageContext<S, G, V>) => { name: string; ended: boolean; won?: boolean };
+  phase: (ctx: GamePageContext<S, G, V>) => { name: string; ended: boolean; won: boolean };
   /** Whether the action log can be opened during play, matching `ActionLogSection`'s `availableDuringPlay` prop. Defaults to false. */
   actionLogDuringPlay?: boolean;
   /**

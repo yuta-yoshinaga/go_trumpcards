@@ -481,6 +481,10 @@ const tongitsDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase] ?? '',
     ended: state.phase === TongitsPhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === TongitsPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerIdx >= 0 &&
+      state.players[state.winnerIdx]?.isHuman === true,
   }),
   shell: ({ state }) => ({
     isHumanTurn:

@@ -97,5 +97,7 @@ export interface ChemindeFerResponse extends BaseGameResponse {
   remainingCards: number;
   isHumanTurn: boolean;
   gameEndFlag: boolean;
+  /** True when the human finishes with strictly more chips than every CPU. */
+  humanWon: boolean;
   config?: ChemindeFerConfig;
 }

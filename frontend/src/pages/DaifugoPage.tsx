@@ -225,6 +225,7 @@ function DaifugoPageContent() {
     );
   const cpuPlayers = state.players.filter((p) => !p.isHuman);
   const humanPlayer = state.players.find((p) => p.isHuman);
+  const humanPlayerIdx = state.players.findIndex((p) => p.isHuman);
 
   // When the strength order is inverted (revolution or eleven-back), recolor the page
   // background so the player sees the rule change at a glance instead of reading the badge.
@@ -278,6 +279,7 @@ function DaifugoPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/daifugo"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={state.gameEndFlag && humanPlayerIdx >= 0 && state.players[humanPlayerIdx].rank === 1}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

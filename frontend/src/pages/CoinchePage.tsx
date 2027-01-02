@@ -505,6 +505,10 @@ const coincheDefinition: GameDefinition<
     name: view.phaseNames[state.phase],
     // The hand-wired page treated either signal as the game end (reset button and action log).
     ended: state.phase === CoinchePhase.GAME_END || !!state.gameEndFlag,
+    won:
+      (state.phase === CoinchePhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => {
     const humanIdx = state.players.findIndex((p) => p.isHuman);
