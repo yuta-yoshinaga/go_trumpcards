@@ -170,7 +170,7 @@ const DOUBLEEXPOSURE_TUTORIAL_STEPS: TutorialStep[] = [
     target: '[data-tutorial="bj-payout-ref"]',
     messageKey: 'tutorial.payoutRef',
     placement: 'bottom',
-    advanceOn: 'click',
+    advanceOn: 'next',
   },
   BJ_TUTORIAL_STEPS[1], // bet button
   BJ_TUTORIAL_STEPS[2], // dealer hand

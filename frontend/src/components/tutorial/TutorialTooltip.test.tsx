@@ -9,7 +9,6 @@ describe('TutorialTooltip', () => {
     totalSteps: 5,
     onNext: vi.fn(),
     onSkip: vi.fn(),
-    advanceOn: 'next' as const,
   };
 
   it('renders the message text', () => {
@@ -40,12 +39,6 @@ describe('TutorialTooltip', () => {
   it('renders next and skip buttons when advanceOn is next', () => {
     render(<TutorialTooltip {...defaultProps} />);
     expect(screen.getByRole('button', { name: '次へ' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'スキップ' })).toBeInTheDocument();
-  });
-
-  it('hides next button when advanceOn is click', () => {
-    render(<TutorialTooltip {...defaultProps} advanceOn="click" />);
-    expect(screen.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'スキップ' })).toBeInTheDocument();
   });
 

@@ -1,9 +1,6 @@
 /** Placement direction for a tutorial tooltip relative to the target element. */
 export type TutorialPlacement = 'top' | 'bottom' | 'left' | 'right';
 
-/** How the tutorial advances to the next step. */
-export type TutorialAdvanceOn = 'click' | 'next';
-
 /** Defines a single step in a game tutorial sequence. */
 export interface TutorialStep {
   /** CSS selector or data-tutorial attribute value to highlight. */
@@ -21,8 +18,8 @@ export interface TutorialStep {
   messageParams?: Record<string, string | number>;
   /** Tooltip placement relative to the target element. */
   placement: TutorialPlacement;
-  /** How to advance: 'click' watches the target, 'next' shows a next button. */
-  advanceOn: TutorialAdvanceOn;
+  /** How to advance the tutorial. */
+  advanceOn: 'next';
   /** Optional callback executed when this step becomes active. */
   onEnter?: () => void;
 }
