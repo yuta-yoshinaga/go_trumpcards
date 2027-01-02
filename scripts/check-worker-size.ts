@@ -25,10 +25,6 @@ export function checkWorkerSize(bytes: number, limit = LIMIT_BYTES): { ok: boole
   return { ok: bytes <= limit, bytes, limit };
 }
 
-function formatMiB(bytes: number): string {
-  return (bytes / 1024 ** 2).toFixed(2);
-}
-
 function formatSize(bytes: number): string {
   const unit = bytes >= 1024 ** 3 ? "GiB" : bytes >= 1024 ** 2 ? "MiB" : bytes >= 1024 ? "KiB" : "B";
   const divisor = UNIT_BYTES[unit];
@@ -74,7 +70,7 @@ async function main(): Promise<void> {
   const result = checkWorkerSize(bytes, limit);
   const worker = basename(workerPath);
   const percent = (bytes / limit * 100).toFixed(2);
-  const line = `${worker} total upload ${formatMiB(bytes)} MiB (${percent}% of ${formatMiB(limit)} MiB), gzip ${gzip} (reference)`;
+  const line = `${worker} total upload ${formatSize(bytes)} (${percent}% of ${formatSize(limit)}), gzip ${gzip} (reference)`;
   console.log(line);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const summary = `| Worker | Total upload | Limit | Gzip (reference) |\n|---|---:|---:|---:|\n| ${worker} | ${formatSize(bytes)} | ${formatSize(limit)} | ${gzip} |\n`;

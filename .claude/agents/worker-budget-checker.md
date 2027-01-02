@@ -59,9 +59,7 @@ This is an approximation of Total Upload because it omits the small JavaScript p
 Note which commit the run was for — a run from an older `develop` under-reports if games have
 landed since.
 
-The run's **job summary page** also renders a raw/gzip table per worker. That table is written
-to `$GITHUB_STEP_SUMMARY`, not to stdout, so it is **not** in the job logs — do not go looking
-for it with `gh run view --log`.
+The "Check size limit" step also prints one line per worker (`<worker> total upload … MiB`) to the job log, so `gh run view --job <job-id> --log` shows the real Total Upload without a download.
 
 ### 3. Nothing else
 
