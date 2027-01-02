@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TutorialStep } from '../../types/tutorial';
-import { TutorialOverlay } from './TutorialOverlay';
+import { placeTooltip, TutorialOverlay } from './TutorialOverlay';
 
 // Mock ResizeObserver
 const observeMock = vi.fn();
@@ -125,16 +125,6 @@ describe('TutorialOverlay', () => {
     expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
-  it('handles click advanceOn by listening for target clicks', async () => {
-    const onNext = vi.fn();
-    const clickStep: TutorialStep = { ...step, advanceOn: 'click' };
-    render(<TutorialOverlay {...defaultProps} step={clickStep} onNext={onNext} />);
-    fireEvent.click(targetEl);
-    await waitFor(() => {
-      expect(onNext).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('handles missing target element gracefully', () => {
     document.body.removeChild(targetEl);
     const { container } = render(<TutorialOverlay {...defaultProps} />);
@@ -184,14 +174,6 @@ describe('TutorialOverlay', () => {
     const rightStep: TutorialStep = { ...step, placement: 'right' };
     render(<TutorialOverlay {...defaultProps} step={rightStep} />);
     expect(screen.getByText('テスト説明')).toBeInTheDocument();
-  });
-
-  it('does not fire click listener for next advanceOn', async () => {
-    const onNext = vi.fn();
-    render(<TutorialOverlay {...defaultProps} onNext={onNext} />);
-    fireEvent.click(targetEl);
-    // onNext should not be called from target click since advanceOn is 'next'
-    expect(onNext).not.toHaveBeenCalled();
   });
 
   it('ignores non-Tab key in focus trap handler', () => {
@@ -301,7 +283,7 @@ describe('TutorialOverlay', () => {
     const getTooltipContainer = (container: HTMLElement) =>
       container.querySelector<HTMLDivElement>('[role="dialog"] > div.absolute.z-10');
 
-    it('clamps tooltip when overflowing left edge', () => {
+    it('positions the tooltip using measured dimensions without applying a transform', () => {
       targetEl.getBoundingClientRect = vi.fn().mockReturnValue({
         top: 100,
         left: 5,
@@ -314,9 +296,8 @@ describe('TutorialOverlay', () => {
       const { container } = render(<TutorialOverlay {...defaultProps} step={leftStep} />);
       const tooltip = getTooltipContainer(container);
       expect(tooltip).not.toBeNull();
-      // The tooltip should be clamped — getBoundingClientRect in jsdom returns 0s,
-      // so left < 8 triggers the clamp and transform becomes 'none'
-      expect(tooltip?.style.transform).toBe('none');
+      expect(tooltip?.style.left).toBe('105px');
+      expect(tooltip?.style.transform).toBe('');
     });
 
     it('clamps tooltip when overflowing bottom edge', () => {
@@ -334,7 +315,7 @@ describe('TutorialOverlay', () => {
       const { container } = render(<TutorialOverlay {...defaultProps} step={bottomStep} />);
       const tooltip = getTooltipContainer(container);
       expect(tooltip).not.toBeNull();
-      expect(tooltip?.style.transform).toBe('none');
+      expect(tooltip?.style.top).toBe(`${window.innerHeight - 8}px`);
     });
 
     it('clamps tooltip when overflowing right edge', () => {
@@ -350,7 +331,7 @@ describe('TutorialOverlay', () => {
       const { container } = render(<TutorialOverlay {...defaultProps} />);
       const tooltip = getTooltipContainer(container);
       expect(tooltip).not.toBeNull();
-      expect(tooltip?.style.transform).toBe('none');
+      expect(tooltip?.style.left).toBe(`${window.innerWidth - 8}px`);
     });
 
     it('clamps tooltip when overflowing top edge', () => {
@@ -366,10 +347,10 @@ describe('TutorialOverlay', () => {
       const { container } = render(<TutorialOverlay {...defaultProps} step={topStep} />);
       const tooltip = getTooltipContainer(container);
       expect(tooltip).not.toBeNull();
-      expect(tooltip?.style.transform).toBe('none');
+      expect(tooltip?.style.top).toBe('8px');
     });
 
-    it('does not clamp tooltip when within viewport bounds', () => {
+    it('keeps tooltip at its calculated position within viewport bounds', () => {
       Object.defineProperty(window, 'innerWidth', { value: 1024, writable: true });
       Object.defineProperty(window, 'innerHeight', { value: 768, writable: true });
       targetEl.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -383,25 +364,74 @@ describe('TutorialOverlay', () => {
       const { container } = render(<TutorialOverlay {...defaultProps} />);
       const tooltip = getTooltipContainer(container);
       expect(tooltip).not.toBeNull();
-      // Mock the tooltip element's getBoundingClientRect to be within viewport
-      if (tooltip)
-        tooltip.getBoundingClientRect = vi.fn().mockReturnValue({
-          top: 252,
-          left: 192,
-          width: 300,
-          height: 100,
-          right: 492,
-          bottom: 352,
-        });
-      // Re-render to trigger the useLayoutEffect with mocked tooltip rect
-      const { container: c2 } = render(<TutorialOverlay {...defaultProps} />);
-      const tooltip2 = getTooltipContainer(c2);
-      expect(tooltip2).not.toBeNull();
-      // In jsdom, getBoundingClientRect on the tooltip returns 0s by default,
-      // which triggers clamping. Verify the clamped state sets left/top to margin values.
-      // This test verifies the clamp logic runs; the "within bounds" case
-      // cannot be reliably tested in jsdom without full layout engine.
-      expect(tooltip2?.style.left).toBeDefined();
+      expect(tooltip?.style.left).toBe('300px');
+      expect(tooltip?.style.top).toBe('260px');
     });
+  });
+
+  it('recalculates tooltip position when advancing to a step with another target', async () => {
+    const secondTarget = document.createElement('div');
+    secondTarget.setAttribute('data-tutorial', 'second-position-target');
+    secondTarget.getBoundingClientRect = vi.fn().mockReturnValue({ top: 200, left: 250, width: 80, height: 40 });
+    document.body.appendChild(secondTarget);
+    const offsetWidthSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    const offsetHeightSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
+    try {
+      const { container, rerender } = render(<TutorialOverlay {...defaultProps} />);
+      const tooltip = container.querySelector<HTMLDivElement>('[role="dialog"] > div.absolute.z-10');
+      await waitFor(() => expect(tooltip?.style.left).toBe('100px'));
+      rerender(
+        <TutorialOverlay
+          {...defaultProps}
+          step={{ ...step, target: '[data-tutorial="second-position-target"]', messageKey: '次の説明' }}
+          stepIndex={1}
+        />,
+      );
+      await waitFor(() => expect(tooltip?.style.left).toBe('240px'));
+    } finally {
+      document.body.removeChild(secondTarget);
+      offsetWidthSpy.mockRestore();
+      offsetHeightSpy.mockRestore();
+    }
+  });
+
+  it.each(['resize', 'scroll'])('follows the target when a window %s moves it', async (type) => {
+    const { container } = render(<TutorialOverlay {...defaultProps} />);
+    const tooltip = container.querySelector<HTMLDivElement>('[role="dialog"] > div.absolute.z-10');
+    targetEl.getBoundingClientRect = vi.fn().mockReturnValue({ top: 300, left: 400, width: 20, height: 20 });
+    fireEvent(window, new Event(type));
+    await waitFor(() => expect(tooltip?.style.left).toBe('410px'));
+  });
+});
+
+describe('placeTooltip', () => {
+  const size = { width: 100, height: 50 };
+  const viewport = { width: 400, height: 300 };
+  const rect = { top: 100, left: 120, width: 80, height: 40 };
+
+  it.each([
+    ['top', { left: 110, top: 38 }],
+    ['bottom', { left: 110, top: 152 }],
+    ['left', { left: 8, top: 95 }],
+    ['right', { left: 212, top: 95 }],
+  ] as const)('places tooltip for %s', (placement, expected) => {
+    expect(placeTooltip(rect, placement, size, viewport)).toEqual(expected);
+  });
+
+  it.each([
+    ['top', { top: 0, left: 0, width: 20, height: 20 }, { left: 8, top: 8 }],
+    ['bottom', { top: 280, left: 390, width: 20, height: 20 }, { left: 292, top: 242 }],
+    ['left', { top: 0, left: 0, width: 20, height: 20 }, { left: 8, top: 8 }],
+    ['right', { top: 280, left: 390, width: 20, height: 20 }, { left: 292, top: 242 }],
+  ] as const)('clamps %s placement at viewport edges', (placement, edgeRect, expected) => {
+    expect(placeTooltip(edgeRect, placement, size, viewport)).toEqual(expected);
+  });
+
+  it('anchors oversized tooltip at the viewport top and left margins', () => {
+    expect(placeTooltip(rect, 'bottom', { width: 500, height: 400 }, viewport)).toEqual({ left: 8, top: 8 });
+  });
+
+  it('centers tooltip when there is no target rect', () => {
+    expect(placeTooltip(null, 'bottom', size, viewport)).toEqual({ left: 150, top: 125 });
   });
 });

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { btnPrimary, btnSecondary } from '../../styles/buttonStyles';
-import type { TutorialAdvanceOn } from '../../types/tutorial';
 
 /** Props for the TutorialTooltip component. */
 export interface TutorialTooltipProps {
@@ -14,8 +13,6 @@ export interface TutorialTooltipProps {
   onNext: () => void;
   /** Called when the tutorial is skipped. */
   onSkip: () => void;
-  /** How to advance: 'next' shows a next button, 'click' hides it. */
-  advanceOn: TutorialAdvanceOn;
 }
 
 function renderMessage(message: string) {
@@ -26,7 +23,7 @@ function renderMessage(message: string) {
 }
 
 /** Renders a glass-panel tooltip with step indicator and navigation buttons for the tutorial. */
-export function TutorialTooltip({ message, stepIndex, totalSteps, onNext, onSkip, advanceOn }: TutorialTooltipProps) {
+export function TutorialTooltip({ message, stepIndex, totalSteps, onNext, onSkip }: TutorialTooltipProps) {
   const { t } = useTranslation('tutorial');
   const isLastStep = stepIndex === totalSteps - 1;
 
@@ -41,11 +38,9 @@ export function TutorialTooltip({ message, stepIndex, totalSteps, onNext, onSkip
           <button type="button" className={btnSecondary} onClick={onSkip}>
             {t('skip')}
           </button>
-          {advanceOn === 'next' && (
-            <button type="button" className={btnPrimary} onClick={onNext}>
-              {isLastStep ? t('complete') : t('next')}
-            </button>
-          )}
+          <button type="button" className={btnPrimary} onClick={onNext}>
+            {isLastStep ? t('complete') : t('next')}
+          </button>
         </div>
       </div>
     </div>

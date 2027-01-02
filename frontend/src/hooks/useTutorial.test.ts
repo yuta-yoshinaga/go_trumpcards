@@ -7,7 +7,7 @@ const config: TutorialConfig = {
   gameName: 'testgame',
   steps: [
     { target: '[data-tutorial="step1"]', messageKey: 'step1', placement: 'bottom', advanceOn: 'next' },
-    { target: '[data-tutorial="step2"]', messageKey: 'step2', placement: 'top', advanceOn: 'click' },
+    { target: '[data-tutorial="step2"]', messageKey: 'step2', placement: 'top', advanceOn: 'next' },
     { target: '[data-tutorial="step3"]', messageKey: 'step3', placement: 'right', advanceOn: 'next' },
   ],
 };

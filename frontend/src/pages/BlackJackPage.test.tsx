@@ -2076,7 +2076,13 @@ describe('BlackJackPage', () => {
     fireEvent.click(details?.querySelector('summary') as HTMLElement);
 
     await waitFor(() => expect(details).toHaveAttribute('open'));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
     expect(await screen.findByText('ベット額を決めたら、このボタンを押してゲームを開始します。')).toBeInTheDocument();
+    for (let stepIndex = 2; stepIndex < 7; stepIndex += 1) {
+      expect(screen.getByRole('button', { name: '次へ' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    }
+    expect(screen.getByRole('button', { name: '完了' })).toBeInTheDocument();
   });
 
   it('renders accessible h1 heading', async () => {
