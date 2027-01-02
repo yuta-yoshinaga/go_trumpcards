@@ -1,11 +1,11 @@
 // Package games is the single source of truth for the set of games exposed
 // by the HTTP server and the Cloudflare Workers.
 //
-// The registry is split across build-tagged files so that Cloudflare Worker
-// binaries (TinyGo / WASM) stay under the 1 MB gzipped free-tier limit:
+// The registry is split across build-tagged files to keep Cloudflare Worker
+// binaries (TinyGo / WASM) small:
 //
 //   - registry.go (this file, no tag)  — types and bare metadata (Name +
-//     Category) for all 318 games. Cheap; no references to game code.
+//     Category) for all 383 games. Cheap; no references to game code.
 //   - games_server.go (!js || !wasm)   — installs Web-server factories for
 //     every game via BindWebController. Imported by TrumpCardsWeb.
 //   - casino/, classic/, solo/, extra/, extra2/, extra3/, extra4/, extra5/, extra6/, extra7/, extra8/, extra9/, extra10/, extra11/ (js && wasm) —

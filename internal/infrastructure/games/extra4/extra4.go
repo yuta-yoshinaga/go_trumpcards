@@ -7,9 +7,8 @@
 //
 // Like casino/classic/solo/extra/extra2/extra3 this is purely a binary-size
 // bucket, not a user-facing taxonomy (ADR-0037). The colourless name is
-// deliberate: it holds whatever had to move to keep every TinyGo WASM binary
-// under the Cloudflare Workers free-tier 1 MB gzipped limit, and nothing about
-// a game's genre says it belongs here.
+// deliberate: it holds whatever moved to keep the Worker binary small, and
+// nothing about a game's genre says it belongs here.
 //
 // Unlike extra2/extra3, this bucket was not introduced empty. ADR-0037 adds it
 // and moves games in within one change, because extra3 had 188 bytes of gzip

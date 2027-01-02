@@ -1961,7 +1961,7 @@ classDiagram
     Game --> Category : size bucket
 
     note for Game "registry.go が 318 件の Name+Category だけを持つ。\nゲーム実装への参照は持たないので、TinyGo が\n他カテゴリを dead-code elimination できる"
-    note for Category "14 バケットは 1 MB gzip 無料枠に収めるための分割。\n各 Worker は自分のカテゴリだけを blank import する"
+    note for Category "14 バケットは Worker のバイナリを小さく保つための分割。\n各 Worker は自分のカテゴリだけを blank import する"
 ```
 
 詳細な per-worker のゲーム一覧とビルド手順は

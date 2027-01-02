@@ -6,8 +6,7 @@
 //
 // Like casino/classic/solo this is purely a binary-size bucket, not a
 // user-facing taxonomy: it holds an overflow mix of games moved off the other
-// three workers to keep every TinyGo WASM binary under the Cloudflare Workers
-// free-tier 1 MB gzipped limit.
+// three workers to keep the Worker binary small.
 package extra
 
 import (

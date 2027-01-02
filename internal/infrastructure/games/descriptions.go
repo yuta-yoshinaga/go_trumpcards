@@ -5,9 +5,8 @@ package games
 // gameDescriptions maps each game's canonical name to its human-readable short
 // title (CLI listings / help). Kept in a server/CLI-only file (build tag
 // !js || !wasm) so the description strings are NOT compiled into the Cloudflare
-// Worker (TinyGo/WASM) binaries, which must stay under the 1 MB gzipped
-// free-tier limit. The worker-reachable registry (registry.go) carries only
-// Name + Category; descriptions live here. (issue #1459 SSoT for descriptions;
+// Worker (TinyGo/WASM) binaries. The worker-reachable registry (registry.go)
+// carries only Name + Category; descriptions live here. (issue #1459 SSoT for descriptions;
 // worker-size split per #2126.)
 var gameDescriptions = map[string]string{
 	"blackjack":           "BlackJack (ブラックジャック)",

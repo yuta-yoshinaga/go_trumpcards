@@ -1,6 +1,6 @@
 ---
 name: rebucket-game
-description: Move an existing game between Cloudflare Worker size buckets (casino/classic/solo/extra/extra2/extra3/extra4/extra5/extra6/extra7/extra8/extra9/extra10/extra11) when its current worker exceeds or nears the 1 MB gzip free-tier limit. Scripts the 6 touchpoints (build tags, registry, KV registration, count assertions, gameExec.ts, docs) and measures the result locally with TinyGo. Use when the size-check CI step fails ("EXCEEDS free tier limit") or when routing a game to a different worker (e.g. "/rebucket-game scarto solo", "move <game> to <worker>").
+description: Move an existing game between Cloudflare Worker size buckets when measured Total Upload requires it. Scripts the 6 touchpoints (build tags, registry, KV registration, count assertions, gameExec.ts, docs) and measures the result with the Worker size check. Use when size-based rebucketing is needed or when routing a game to a different worker (e.g. "/rebucket-game scarto solo", "move <game> to <worker>").
 ---
 
 # Rebucket Game
@@ -10,13 +10,13 @@ Move `<game>` from its current worker bucket to `<target>` (`casino` | `classic`
 changes nothing about gameplay or UI, only which TinyGo WASM binary the game compiles into.
 Missing any touchpoint ships a broken worker route, so do ALL six, in one commit.
 
-Known precedent: scarto was built for `extra`, pushed it 10 KB over the limit, and was
-rebucketed to `solo` (this exact procedure).
+Known precedent: scarto was moved from `extra` to `solo` under the former gzip limit (this
+exact procedure).
 
 ## Inputs
 
 - `<game>` — registry key (run `go run ./cmd/trumpcards games --short` to confirm spelling).
-- `<target>` — destination bucket. If not given, pick the worker with the most gzip headroom
+- `<target>` — destination bucket. If not given, pick the Worker with the smallest measured Total Upload
   as measured by Size verification below.
 
 ## The 6 touchpoints
@@ -115,10 +115,6 @@ TinyGo 0.42.0 + Go 1.27.5 (`GOEXPERIMENT=nojsonv2`, ADR-0043) reproduce CI byte 
 .claude/skills/rebucket-game/scripts/measure.sh                  # all fourteen Workers
 ```
 
-Budget ~14.4 KB gzip per average game, but the spread is wide (scarto measured 20,332 B) --
-and every worker pays a fixed baseline for the Go runtime (measure it; about 318 KB gzip on TinyGo 0.42.0),
-so never estimate a bucket's capacity as "total gzip / games".
-
 `make` is not installed here; `measure.sh` mirrors the Makefile macro exactly. CI remains the
 final word:
 
@@ -127,9 +123,8 @@ gh run list --workflow=cloudflare-workers-build.yml --branch <branch> --limit 1
 gh run watch <run-id>
 ```
 
-The "Check size limit" step fails (exit 1) if `gzip(app.wasm) > 1048576` bytes for any
-worker. Both the OLD worker (should shrink) and the TARGET worker (must stay under 1 MB)
-matter. To gauge current headroom before choosing `<target>`, run `measure.sh` or the `worker-budget-checker` agent (the size summary is not in `gh run view --log`).
+The CI "Check size limit" step runs `bun scripts/check-worker-size.ts workers/<worker>` and checks Wrangler's Total Upload against the 64 MiB uncompressed limit. Both the OLD worker (should shrink) and TARGET worker matter. To gauge current sizes before choosing `<target>`, run `measure.sh` or the `worker-budget-checker` agent.
 
-If the target worker also overflows, pick the next-roomiest bucket and repeat — do not
-split a game's files across buckets.
+If the target worker would exceed 64 MiB Total Upload, pick the Worker with the smallest
+measured Total Upload and repeat — do not split a game's files across buckets. Size-based
+rebucketing is now very unlikely to be needed.

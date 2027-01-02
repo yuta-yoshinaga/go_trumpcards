@@ -1,6 +1,6 @@
 # Cloudflare Workers (WASM)
 
-Games are deployed to Cloudflare Workers as WASM binaries via TinyGo. **Fourteen** workers split games into size buckets to keep each binary under the free-tier 1 MB gzipped limit. The fourth, **`extra`**, was added in [ADR-0032](adr/0032-fourth-worker-capacity.md) once the original three approached the limit, **`extra2`/`extra3`** in [ADR-0036](adr/0036-fifth-sixth-worker-capacity.md), **`extra4`** in [ADR-0037](adr/0037-seventh-worker-capacity.md), **`extra5`** in [ADR-0038](adr/0038-eighth-worker-capacity.md), and **`extra6`/`extra7`** in ADR-0041, and **`extra8`/`extra9`/`extra10`/`extra11`** in ADR-0043. Like the others, the `Category` is purely a binary-size bucket, **not** a user-facing taxonomy. **No bucket is *the* overflow one:** a new game goes into whichever worker currently has the most gzip headroom, measured rather than assumed.
+Games are deployed to Cloudflare Workers as WASM binaries via TinyGo. The compressed-size limit was removed on 2026-09-04; the current limit is 64 MiB uncompressed Total Upload for every plan, with gzip shown as a reference value. **Fourteen** workers remain split into size buckets; they were added under the former 1 MB gzip limit. See ADR-0049 for why the split remains and its measurements. The `Category` is purely a binary-size bucket, **not** a user-facing taxonomy. A new game goes into the Worker with the smallest measured Total Upload; games are not assigned by genre. Size-based rebucketing is now very unlikely to be needed.
 
 Each row lists the games' **registry keys** verbatim, so the table can be checked
 mechanically -- `TestDocsMatchRegistry` in `internal/infrastructure/games` fails if
@@ -8,8 +8,8 @@ this table and `registry.go` disagree. It is generated, not curated: the previou
 hand-written prose drifted repeatedly (it still named three workers after the fourth
 shipped), which is why the lists are now flat and guarded.
 
-A bucket is chosen purely by binary size. Nothing about a game's genre puts it in a
-particular worker, and games move between buckets whenever one approaches the limit.
+A bucket is chosen by measured Total Upload. Nothing about a game's genre puts it in a
+particular worker.
 
 | Worker | Entry point | Games | Registry keys |
 |--------|-------------|-------|---------------|
@@ -28,7 +28,7 @@ particular worker, and games move between buckets whenever one approaches the li
 | **extra10** | `cmd/workers/extra10/main.go` | 19 | `mao`, `bouillotte`, `primero`, `rook`, `poch`, `kille`, `kaiser`, `cirulla`, `napoleon`, `oichokabu`, `cego`, `kingo`, `tusac`, `quadrille`, `quodlibet`, `gostop`, `kingalbert`, `baccarat`, `caribbeanstud` |
 | **extra11** | `cmd/workers/extra11/main.go` | 20 | `chineseten`, `cuckoo`, `daifugo`, `fortyfives`, `marjapussi`, `marriage`, `montebank`, `mushi`, `tute`, `twentynine`, `bidwhist`, `casinowar`, `germansolo`, `guandan`, `guts`, `reddog`, `seventwentyseven`, `sheepshead`, `euchre`, `fivehundred` |
 
-The worker entry points (`cmd/workers/{casino,classic,solo,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9,extra10,extra11}/main.go`) are thin shells that blank-import the matching `internal/infrastructure/games/<category>` sub-package and call `games.RegisterCategory(mux, games.Category…)`. The registry itself (`internal/infrastructure/games/registry.go`) stores `{Name, Category}` for each game; the human-readable descriptions live in a separate `descriptions.go` map (build-tagged `//go:build !js || !wasm` to keep them out of the WASM binaries). The Web-server factories live in `games_server.go` (excluded from WASM via build tags) and the Worker bindings live in per-category sub-packages — this split is what keeps each Cloudflare Worker binary under the 1 MB gzipped free-tier limit by letting TinyGo dead-code-eliminate the games from the other categories.
+The worker entry points (`cmd/workers/{casino,classic,solo,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9,extra10,extra11}/main.go`) are thin shells that blank-import the matching `internal/infrastructure/games/<category>` sub-package and call `games.RegisterCategory(mux, games.Category…)`. The registry itself (`internal/infrastructure/games/registry.go`) stores `{Name, Category}` for each game; the human-readable descriptions live in a separate `descriptions.go` map (build-tagged `//go:build !js || !wasm` to keep them out of the WASM binaries). The Web-server factories live in `games_server.go` (excluded from WASM via build tags) and the Worker bindings live in per-category sub-packages — this split keeps each Worker binary small by letting TinyGo dead-code-eliminate the games from the other categories.
 
 **When adding/modifying a game, always update:**
 1. `internal/infrastructure/games/registry.go` — `{Name, Category}` entry (selects the worker), plus the matching CLI display title in `descriptions.go`
@@ -54,14 +54,17 @@ GOEXPERIMENT=nojsonv2 tinygo build -tags <w> -o workers/<w>/build/app.wasm -targ
   -stack-size=128KB -no-debug -opt=z ./cmd/workers/<w>
 wasm-opt --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
   -Oz workers/<w>/build/app.wasm -o workers/<w>/build/app.wasm
-gzip -c workers/<w>/build/app.wasm | wc -c    # 1,048,576 と比較する
+bun scripts/check-worker-size.ts workers/<w>
 bun scripts/check-wasm-imports.ts workers/<w>/build
 ```
 
+CI's "Check size limit" runs the same `check-worker-size.ts` command. For example, it reports
+`casino total upload 2.85 MiB (4.46% of 64.00 MiB), gzip 945.74 KiB (reference)`; an overage
+is reported as "EXCEEDS the Worker size limit".
+
 - **`GOTOOLCHAIN=local` を忘れないこと。** PATH 上の Go 1.27.5 を固定し、CI と同じツールチェーンでビルドする。
   CI も同じ理由で明示している。
-- **`wasm-opt` 前の値で判断しない。** extra は 1,077,248 → 1,029,817 と 47 KB 縮む。最適化前だと
-  上限超過に見える。
+- **最適化後の値で見る。**
 - `make` が無い環境では上のコマンドが Makefile レシピの展開そのもの。
 
 Worker は `GOEXPERIMENT=nojsonv2` (json v1) でビルドする。json v2 は TinyGo が実装していない `reflect.SliceOf` を使い、文字列以外のキーの map を 2 要素以上マーシャルすると Worker が停止する (ADR-0043、[tinygo-org/tinygo#5740](https://github.com/tinygo-org/tinygo/issues/5740))。サイズ面では 14 Worker で json v2 も収まる（空 Worker 342,756 B、v2 はゲームコード量の約 19% 増）。
