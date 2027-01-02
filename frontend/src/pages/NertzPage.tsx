@@ -446,6 +446,7 @@ function NertzPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/nertz"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.matchWinner >= 0 && state.players[state.matchWinner].isHuman}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -20,6 +20,7 @@ func mustNapoleonOutputJSON(msg string) string {
 		Players:       []*controller.NapoleonWebOutputPlayer{},
 		CurrentTrick:  []*controller.WebOutputTrickCard{},
 		WinnerTeam:    domain.NapoleonWinnerUndecided,
+		WinnerIdx:     -1,
 		NapoleonIdx:   -1,
 		AdjutantIdx:   -1,
 		HighestBidder: -1,
@@ -33,7 +34,7 @@ func mustNapoleonOutputJSON(msg string) string {
 }
 
 func TestNapoleonWebController_Method(t *testing.T) {
-	mockOutput := `{"players":[],"phase":0,"roundNumber":0,"trickNumber":0,"currentPlayerIdx":0,"bidPlayerIdx":0,"currentTrick":[],"trumpSuit":0,"napoleonIdx":-1,"adjutantIdx":-1,"adjutantRevealed":false,"highestBid":0,"highestBidder":-1,"gameEndFlag":false,"winnerTeam":-1,"leadPlayerIdx":0,"message":"","config":{"cpuDifficulty":0,"minBid":0,"pointLimit":0}}`
+	mockOutput := `{"players":[],"phase":0,"roundNumber":0,"trickNumber":0,"currentPlayerIdx":0,"bidPlayerIdx":0,"currentTrick":[],"trumpSuit":0,"napoleonIdx":-1,"adjutantIdx":-1,"adjutantRevealed":false,"highestBid":0,"highestBidder":-1,"gameEndFlag":false,"winnerTeam":-1,"winnerIdx":-1,"leadPlayerIdx":0,"message":"","config":{"cpuDifficulty":0,"minBid":0,"pointLimit":0}}`
 	expectedBody := mockOutput
 
 	niMock := new(usecase.MockNapoleonInteractor)

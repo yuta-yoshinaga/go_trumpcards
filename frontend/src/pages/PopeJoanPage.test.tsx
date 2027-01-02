@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { popejoanApi } from '../api/gameApi';
 import { ApiError } from '../api/gameExec';
@@ -485,5 +485,20 @@ describe('PopeJoanPage', () => {
     renderWithProviders(<PopeJoanPage />);
     expect(await screen.findByTestId('pj-dealer-2')).toHaveTextContent('ディーラー');
     expect(screen.queryByTestId('pj-dealer-human')).not.toBeInTheDocument();
+  });
+});
+
+describe('PopeJoan win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: PopeJoanPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<PopeJoanPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: PopeJoanPhase.GAME_END, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<PopeJoanPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

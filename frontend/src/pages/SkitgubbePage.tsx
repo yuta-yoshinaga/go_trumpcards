@@ -232,7 +232,11 @@ const skitgubbeDefinition: GameDefinition<
   }),
   phase: ({ state, view }) => {
     const ended = state.phase === SkitgubbePhase.GAME_END;
-    return { name: ended ? view.phaseEnd : view.phasePlay, ended };
+    return {
+      name: ended ? view.phaseEnd : view.phasePlay,
+      ended,
+      won: ended && state.loserIdx >= 0 && !state.players[state.loserIdx].isHuman,
+    };
   },
   actionLogDuringPlay: true,
   settingsPlacement: 'top',

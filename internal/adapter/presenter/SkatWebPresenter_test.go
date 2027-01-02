@@ -37,6 +37,7 @@ func setupSkatWebMock() *interfaces.MockSkatGame {
 	m.On("GetGameValue").Return(0)
 	m.On("GetScoreBreakdown").Return((*domain.SkatScoreBreakdown)(nil)).Maybe()
 	m.On("GetGameEndFlag").Return(false)
+	m.On("GetWinnerIdx").Return(-1)
 	m.On("GetLeadPlayerIdx").Return(-1)
 	m.On("GetCurrentTrick").Return(([]*domain.TrickCard)(nil))
 	m.On("GetSkat").Return(([]*domain.Card)(nil))
@@ -66,6 +67,7 @@ func TestSkatWebPresenter_OutputBidPhase(t *testing.T) {
 	assert.Equal(t, 3, len(resObj.Players))
 	assert.Equal(t, "skat.bidPhase", resObj.MessageCode)
 	assert.False(t, resObj.GameEndFlag)
+	assert.Equal(t, -1, resObj.WinnerIdx)
 	assert.Equal(t, 2, resObj.ActiveBidActorIdx)
 }
 
@@ -117,6 +119,7 @@ func TestSkatWebPresenter_OutputRoundEndExposesSkat(t *testing.T) {
 		Base: 11, Matadors: 1, Multiplier: 2, Value: 22,
 	})
 	m.On("GetGameEndFlag").Return(false)
+	m.On("GetWinnerIdx").Return(-1)
 	m.On("GetLeadPlayerIdx").Return(0)
 	m.On("GetCurrentTrick").Return(([]*domain.TrickCard)(nil))
 	skat := []*domain.Card{

@@ -287,6 +287,7 @@ function Rummy500PageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/rummy500"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

@@ -1990,3 +1990,49 @@ describe('BigOHiLoPage', () => {
     localStorage.clear();
   });
 });
+
+describe('BigOHiLoPage win celebration', () => {
+  it('celebrates when the human has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...endState,
+      roundResults: endState.roundResults.map((r) => ({
+        ...r,
+        wonAmount: r.playerIdx === 0 ? 100 : 0,
+        hiWonAmount: 0,
+        lowWonAmount: r.playerIdx === 0 ? 100 : 0,
+      })),
+    });
+    renderWithProviders(<BigOHiLoPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when only a CPU has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue({
+      ...endState,
+      roundResults: endState.roundResults.map((r) => ({
+        ...r,
+        wonAmount: r.playerIdx === 0 ? 0 : 100,
+        hiWonAmount: 0,
+        lowWonAmount: 0,
+      })),
+    });
+    renderWithProviders(<BigOHiLoPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('celebrates when the human wins only the low share', async () => {
+    mockExec.mockResolvedValue({
+      ...endState,
+      roundResults: endState.roundResults.map((r) => ({
+        ...r,
+        wonAmount: r.playerIdx === 0 ? 100 : 0,
+        hiWonAmount: 0,
+        lowWonAmount: r.playerIdx === 0 ? 100 : 0,
+      })),
+    });
+    renderWithProviders(<BigOHiLoPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+});

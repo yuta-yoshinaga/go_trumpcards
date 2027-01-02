@@ -716,3 +716,19 @@ describe('PrsiPage', () => {
     });
   });
 });
+
+describe('PrsiPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<PrsiPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<PrsiPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

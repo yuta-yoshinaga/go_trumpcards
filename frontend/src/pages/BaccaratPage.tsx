@@ -466,6 +466,13 @@ function BaccaratPageContentInner({ onRevealAnnouncement }: { onRevealAnnounceme
       gameThemeBg={gameTheme.baccarat.bg}
       phaseName={isBetPhase ? t('phase.bet') : t('phase.end')}
       gamePath="/baccarat"
+      winShow={
+        isEndPhase &&
+        state.payout -
+          state.betAmount +
+          state.sideBetResults.reduce((net, sideBet) => net + sideBet.payout - sideBet.betAmount, 0) >
+          0
+      }
       gameEndFlag={isEndPhase}
       loading={loading}
       confirmOpen={confirmOpen}

@@ -453,6 +453,10 @@ const jassDefinition: GameDefinition<JassResponse, JassGame, Parameters<typeof j
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === JassPhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === JassPhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => {
     const isBidTrump = state.phase === JassPhase.BID_TRUMP;

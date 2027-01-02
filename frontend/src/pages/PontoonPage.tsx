@@ -33,6 +33,7 @@ import { formatPontoonState } from '../utils/cli/formatters/pontoonFormatter';
 import { hintLocalCommand } from '../utils/cli/hintText';
 import type { CliGameConfig } from '../utils/cli/types';
 import { formatSignedDelta } from '../utils/formatSignedDelta';
+import { humanNetPayout } from '../utils/humanNetPayout';
 import { PONTOON_MIN_BET, pontoonBuyChoices, pontoonClampBuy, pontoonMaxBuy } from '../utils/pontoonBet';
 import { hintCheckboxItem } from '../utils/settingsItems';
 
@@ -181,6 +182,15 @@ function PontoonPageContent() {
               : t('phase.playerTurn')
       }
       gamePath="/pontoon"
+      winShow={
+        ended &&
+        humanNetPayout(
+          state.seats
+            .filter((seat) => (state.isHumanBanker ? seat.isCpu : !seat.isCpu))
+            .flatMap((seat) => seat.hands.map((hand) => hand.payout)),
+          state.isHumanBanker,
+        ) > 0
+      }
       gameEndFlag={ended}
       loading={loading}
       confirmOpen={confirmOpen}

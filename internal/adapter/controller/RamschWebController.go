@@ -70,6 +70,7 @@ type RamschWebOutput struct {
 	// DurchmarschIdx は総取りしたプレイヤー（無ければ -1）。
 	DurchmarschIdx int                  `json:"durchmarschIdx"`
 	GameEndFlag    bool                 `json:"gameEndFlag"`
+	WinnerIdx      int                  `json:"winnerIdx"`
 	LeadPlayerIdx  int                  `json:"leadPlayerIdx"`
 	TrickWinnerIdx int                  `json:"trickWinnerIdx"`
 	Hint           *RamschWebOutputHint `json:"hint,omitempty"`

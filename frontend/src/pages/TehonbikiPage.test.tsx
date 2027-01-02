@@ -56,6 +56,26 @@ describe('TehonbikiPage', () => {
     for (let n = 1; n <= 6; n++) expect(screen.getByRole('button', { name: String(n) })).toBeInTheDocument();
   });
 
+  it.each([
+    { payout: 20, celebrates: true },
+    { payout: -20, celebrates: false },
+    { payout: 0, celebrates: false },
+  ])('celebrates only a positive result payout ($payout)', async ({ payout, celebrates }) => {
+    mockUseGameApi.mockReturnValue({
+      state: state({ phase: 1, payout }),
+      loading: false,
+      error: null,
+      exec: mockExec,
+      retry: vi.fn(),
+    } as never);
+    renderWithProviders(<TehonbikiPage />);
+    if (celebrates) expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+    else {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    }
+  });
+
   it('shows the CLI terminal when CLI mode is enabled', async () => {
     renderWithProviders(<TehonbikiPage />);
     fireEvent.click(screen.getByRole('button', { name: 'CLIモードに切り替え' }));

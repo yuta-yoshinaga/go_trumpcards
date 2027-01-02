@@ -72,6 +72,7 @@ const baseProps = {
   isHumanTurn: false,
   gamePath: '/hearts',
   gameEndFlag: false,
+  winShow: false,
   loading: false,
   confirmOpen: false,
   confirmReset: vi.fn(),
@@ -84,6 +85,7 @@ const propsWithoutTurn = {
   phaseName: 'Play Phase',
   gamePath: '/tripeaks',
   gameEndFlag: false,
+  winShow: false,
   loading: false,
   confirmOpen: false,
   confirmReset: vi.fn(),
@@ -152,13 +154,13 @@ describe('GamePageShell', () => {
     expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 
-  it('shows WinCelebration when gameEndFlag is true', () => {
+  it('does not show WinCelebration when the game ends without a human win', () => {
     render(
       <GamePageShell {...baseProps} gameEndFlag={true}>
         <div />
       </GamePageShell>,
     );
-    expect(screen.getByTestId('win-celebration')).toBeInTheDocument();
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 
   it('does not show GameResetDialog when confirmOpen is false', () => {
@@ -238,13 +240,13 @@ describe('GamePageShell', () => {
     expect(container.firstChild).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('uses winShow override when provided (suppress celebration even at game end)', () => {
+  it('shows WinCelebration when winShow confirms a human win', () => {
     render(
-      <GamePageShell {...baseProps} gameEndFlag={true} winShow={false}>
+      <GamePageShell {...baseProps} gameEndFlag={true} winShow={true}>
         <div />
       </GamePageShell>,
     );
-    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    expect(screen.getByTestId('win-celebration')).toBeInTheDocument();
   });
 
   it('uses winShow override when provided (show celebration before gameEndFlag flips)', () => {
@@ -259,7 +261,7 @@ describe('GamePageShell', () => {
   it('forwards onCelebrate to WinCelebration', () => {
     const onCelebrate = vi.fn();
     render(
-      <GamePageShell {...baseProps} gameEndFlag={true} onCelebrate={onCelebrate}>
+      <GamePageShell {...baseProps} gameEndFlag={true} winShow={true} onCelebrate={onCelebrate}>
         <div />
       </GamePageShell>,
     );
@@ -361,7 +363,7 @@ describe('GamePageShell', () => {
 
     type TapProps = Omit<typeof baseProps, 'isHumanTurn'> & {
       isHumanTurn?: boolean;
-      winShow?: boolean;
+      winShow: boolean;
       lossShow?: boolean;
       onCelebrate?: () => void;
     };
@@ -377,7 +379,7 @@ describe('GamePageShell', () => {
     }
 
     it('plays winFanfare when the celebration fires', () => {
-      renderWithSound({ ...baseProps, gameEndFlag: true });
+      renderWithSound({ ...baseProps, gameEndFlag: true, winShow: true });
       fireEvent.click(screen.getByTestId('win-celebration'));
       expect(playCalls).toContain('/sounds/win-fanfare.ogg');
       expect(playCalls).not.toContain('/sounds/loss-thud.ogg');
@@ -385,7 +387,7 @@ describe('GamePageShell', () => {
 
     it('still invokes the page onCelebrate callback after the central fanfare', () => {
       const onCelebrate = vi.fn();
-      renderWithSound({ ...baseProps, gameEndFlag: true, onCelebrate });
+      renderWithSound({ ...baseProps, gameEndFlag: true, winShow: true, onCelebrate });
       fireEvent.click(screen.getByTestId('win-celebration'));
       expect(onCelebrate).toHaveBeenCalledTimes(1);
       expect(playCalls).toContain('/sounds/win-fanfare.ogg');
@@ -405,8 +407,9 @@ describe('GamePageShell', () => {
       expect(playCalls).not.toContain('/sounds/loss-thud.ogg');
     });
 
-    it('never plays lossThud when winShow is undefined (celebration-mirror pages)', () => {
-      renderWithSound({ ...baseProps, gameEndFlag: true });
+    it('does not show a celebration or play lossThud when the game ends without a human win', () => {
+      renderWithSound({ ...baseProps, gameEndFlag: true, winShow: false });
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
       expect(playCalls).not.toContain('/sounds/loss-thud.ogg');
     });
 

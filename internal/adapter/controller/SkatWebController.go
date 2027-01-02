@@ -100,6 +100,7 @@ type SkatWebOutput struct {
 	// ScoreBreakdown はラウンド得点の内訳 (#5561)。ラウンド前は null。
 	ScoreBreakdown  *SkatWebOutputScoreBreakdown `json:"scoreBreakdown,omitempty"`
 	GameEndFlag     bool                         `json:"gameEndFlag"`
+	WinnerIdx       int                          `json:"winnerIdx"`
 	LeadPlayerIdx   int                          `json:"leadPlayerIdx"`
 	Hint            *SkatWebOutputHint           `json:"hint,omitempty"`
 	PlayableIndices []int                        `json:"playableIndices"`

@@ -314,6 +314,7 @@ function ChinchonPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/chinchon"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

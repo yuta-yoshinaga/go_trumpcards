@@ -776,10 +776,14 @@ const napoleonDefinition: GameDefinition<
     resetArgs: game.resetArgs,
     onResetArgs: game.onResetArgs,
   }),
-  phase: ({ state, view }) => ({
-    name: view.phaseNames[state.phase],
-    ended: state.phase === NapoleonPhase.GAME_END || state.gameEndFlag,
-  }),
+  phase: ({ state, view }) => {
+    const ended = state.phase === NapoleonPhase.GAME_END || state.gameEndFlag;
+    return {
+      name: view.phaseNames[state.phase],
+      ended,
+      won: ended && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
+    };
+  },
   shell: ({ state }) => {
     const isBidPhase = state.phase === NapoleonPhase.BID;
     const isTrumpDeclaration = state.phase === NapoleonPhase.TRUMP_DECLARATION;

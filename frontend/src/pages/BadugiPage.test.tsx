@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { badugiApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -716,5 +716,39 @@ describe('BadugiPage deliberation time during draw phase', () => {
     mockExec.mockResolvedValue(drawState);
     fireEvent.click(screen.getByTestId('bg-stand-btn'));
     await waitFor(() => expect(mockExec).toHaveBeenCalledWith('stand', undefined, undefined, undefined, 0));
+  });
+});
+
+describe('BadugiPage win celebration', () => {
+  it('celebrates when the human has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue(
+      baseState({
+        phase: BadugiPhase.END,
+        gameEndFlag: true,
+        roundResults: [
+          { playerIdx: 0, handSize: 4, handName: 'Badugi', wonAmount: 100 },
+          { playerIdx: 1, handSize: 3, handName: '3-card', wonAmount: 0 },
+        ],
+      }),
+    );
+    renderWithProviders(<BadugiPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when only a CPU has wonAmount greater than zero', async () => {
+    mockExec.mockResolvedValue(
+      baseState({
+        phase: BadugiPhase.END,
+        gameEndFlag: true,
+        roundResults: [
+          { playerIdx: 0, handSize: 4, handName: 'Badugi', wonAmount: 0 },
+          { playerIdx: 1, handSize: 3, handName: '3-card', wonAmount: 100 },
+        ],
+      }),
+    );
+    renderWithProviders(<BadugiPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -888,3 +888,40 @@ describe('PanPage meld candidates', () => {
     expect(footer).toContainElement(screen.getByTestId('pan-kbd-shortcuts'));
   });
 });
+
+describe('PanPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<PanPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('uses isHuman to find the human seat', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({
+      ...state,
+      winnerIdx: 1,
+      players: state.players.map((player, index) => ({ ...player, isHuman: index === 1 })),
+    });
+    renderWithProviders(<PanPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({ ...state, winnerIdx: 1 });
+    renderWithProviders(<PanPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate a draw', async () => {
+    const state = gameEndState;
+    mockExec.mockResolvedValue({ ...state, winnerIdx: -1 });
+    renderWithProviders(<PanPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

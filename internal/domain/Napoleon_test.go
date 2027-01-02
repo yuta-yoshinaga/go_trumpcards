@@ -34,6 +34,18 @@ func TestNapoleon_NewNapoleon(t *testing.T) {
 	assert.False(t, n.GetGameEndFlag())
 }
 
+func TestNapoleon_GetWinnerIdxUsesOverallCumulativeScore(t *testing.T) {
+	n := newTestNapoleon()
+	n.GetPlayer(0).SetCumulativeScore(30)
+	n.GetPlayer(1).SetCumulativeScore(80)
+	n.GetPlayer(2).SetCumulativeScore(80)
+	n.SetGameEndFlag(true)
+	assert.Equal(t, 1, n.GetWinnerIdx(), "cumulative tie should retain the first seat")
+
+	n.SetGameEndFlag(false)
+	assert.Equal(t, -1, n.GetWinnerIdx(), "a round winner is not an overall game winner")
+}
+
 func TestNapoleon_TrumpLogUsesSuitKey(t *testing.T) {
 	n := newTestNapoleon()
 	n.SetPhase(domain.NapoleonPhaseTrumpDeclaration)

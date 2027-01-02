@@ -342,6 +342,7 @@ function MightyPageContent() {
       isHumanTurn={isHumanBidTurn || isHumanTurn || isHumanDeclarer || isHumanExchange}
       gamePath="/mighty"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((p) => p.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

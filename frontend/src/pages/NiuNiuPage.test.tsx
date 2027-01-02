@@ -64,6 +64,25 @@ describe('NiuNiuPage', () => {
     expect(mockExec.mock.calls[0]?.[0]).toBe('reset');
   });
 
+  it.each([
+    { payout: 10, celebrates: true },
+    { payout: -10, celebrates: false },
+    { payout: 0, celebrates: false },
+  ])('celebrates only a positive human payout ($payout)', async ({ payout, celebrates }) => {
+    mockExec.mockResolvedValue(
+      makeState({
+        phase: 2,
+        seats: makeState().seats.map((seat, i) => (i === 0 ? { ...seat, hand: hand({ payout }) } : seat)),
+      }),
+    );
+    renderWithProviders(<NiuNiuPage />);
+    if (celebrates) expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+    else {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    }
+  });
+
   it('renders chips', async () => {
     mockExec.mockResolvedValue(makeState());
     renderWithProviders(<NiuNiuPage />);

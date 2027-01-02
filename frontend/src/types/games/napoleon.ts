@@ -64,6 +64,8 @@ export interface NapoleonResponse extends BaseGameResponse {
   kitty?: Card[];
   gameEndFlag: boolean;
   winnerTeam: number;
+  /** Overall game winner by cumulative score; -1 until the game ends. */
+  winnerIdx: number;
   config: NapoleonConfig;
   hint?: NapoleonHint;
 }

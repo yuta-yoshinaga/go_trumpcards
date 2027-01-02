@@ -26,14 +26,13 @@ export interface GamePageShellBaseProps {
   isHumanTurn?: boolean;
   /** Path used by ManualButton to load the game manual (e.g., "/hearts"). */
   gamePath: string;
-  /** Whether a game-end condition has been reached, controls WinCelebration default and the round-leave guard. */
+  /** Whether a game-end condition has been reached; controls the round-leave guard. */
   gameEndFlag: boolean;
   /**
-   * Optional override for whether to display the win celebration. Defaults to `gameEndFlag`.
-   * Pages that only celebrate on a player win (e.g., War, Slapjack, RedDog) should pass
-   * a stricter condition like `gameEndFlag && humanWon`.
+   * Whether to display the win celebration. Must be true only when the server
+   * determines that the human won; a game ending alone is not a win.
    */
-  winShow?: boolean;
+  winShow: boolean;
   /** Optional callback invoked when WinCelebration plays — typically used to trigger sound effects. */
   onCelebrate?: () => void;
   /**
@@ -129,7 +128,7 @@ export function GamePageShell({
 
   // Central sound taps (sound-centralization design):
   //
-  //   winFanfare ── rides WinCelebration's own trigger (show = winShow ?? gameEndFlag)
+  //   winFanfare ── rides WinCelebration's own trigger (show = winShow)
   //   lossThud ──── explicit lossShow === true, once per game end (never
   //                 derived from !winShow: a casino push is neither)
   //   turnTick ──── isHumanTurn false→true edge, never when the prop is omitted
@@ -193,7 +192,7 @@ export function GamePageShell({
         {headerEnd}
       </PhaseIndicator>
       {children}
-      <WinCelebration show={winShow ?? gameEndFlag} onCelebrate={handleCelebrate} />
+      <WinCelebration show={winShow} onCelebrate={handleCelebrate} />
       <GameResetDialog confirmOpen={confirmOpen} confirmReset={confirmReset} cancelReset={cancelReset} />
       {giveUpConfirmOpen !== undefined && confirmGiveUp && cancelGiveUp && (
         <GameGiveUpDialog

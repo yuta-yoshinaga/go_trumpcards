@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baccaratbanqueApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -282,5 +282,20 @@ describe('BaccaratBanquePage', () => {
       await waitFor(() => expect(mockExec).toHaveBeenCalled());
       expect(screen.queryByTestId('banque-natural-banker')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('BaccaratBanque win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeBaccaratBanqueState({ phase: 'gameEnd', gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<BaccaratBanquePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeBaccaratBanqueState({ phase: 'gameEnd', gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<BaccaratBanquePage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

@@ -31,6 +31,7 @@ func (m *MockRamschGame) GetConfig() domain.RamschConfig {
 func (m *MockRamschGame) SetConfig(cfg domain.RamschConfig) { m.Called(cfg) }
 
 func (m *MockRamschGame) GetGameEndFlag() bool { return m.Called().Bool(0) }
+func (m *MockRamschGame) GetWinnerIdx() int    { return m.Called().Int(0) }
 func (m *MockRamschGame) GetPhase() domain.RamschPhase {
 	return m.Called().Get(0).(domain.RamschPhase)
 }

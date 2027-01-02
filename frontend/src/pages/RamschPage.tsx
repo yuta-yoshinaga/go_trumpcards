@@ -170,6 +170,7 @@ function RamschPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/ramsch"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((p) => p.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

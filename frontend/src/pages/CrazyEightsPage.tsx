@@ -272,6 +272,7 @@ function CrazyEightsPageContent() {
       isHumanTurn={isHumanTurn || isChooseSuit}
       gamePath="/crazyeights"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={state.gameEndFlag && state.winnerIdx === state.players.findIndex((p) => p.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

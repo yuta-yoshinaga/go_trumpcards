@@ -71,6 +71,29 @@ describe('PontoonPage', () => {
     expect(mockExec.mock.calls[0]?.[0]).toBe('reset');
   });
 
+  it.each([
+    { isHumanBanker: false, human: 8, cpu: -4, celebrates: true },
+    { isHumanBanker: false, human: -8, cpu: 4, celebrates: false },
+    { isHumanBanker: false, human: 0, cpu: -4, celebrates: false },
+    { isHumanBanker: true, human: 0, cpu: -8, celebrates: true },
+    { isHumanBanker: true, human: 0, cpu: 8, celebrates: false },
+  ])(
+    'uses the human net payout for banker=$isHumanBanker, human=$human, cpu=$cpu',
+    async ({ isHumanBanker, human, cpu, celebrates }) => {
+      const seats = makeState().seats.map((seat) => ({
+        ...seat,
+        hands: seat.isCpu ? [hand({ payout: cpu })] : [hand({ payout: human })],
+      }));
+      mockExec.mockResolvedValue(makeState({ phase: 4, isHumanBanker, seats }));
+      renderWithProviders(<PontoonPage />);
+      if (celebrates) expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+      else {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+      }
+    },
+  );
+
   it('shows the undealt cards remaining in the round', async () => {
     mockExec.mockResolvedValue(makeState({ drawPileCount: 24 }));
     renderWithProviders(<PontoonPage />);

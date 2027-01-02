@@ -902,3 +902,18 @@ describe('NertzPage', () => {
     });
   });
 });
+
+describe('Nertz win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, matchWinner: 0 });
+    renderWithProviders(<NertzPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, matchWinner: 1, winnerIdx: 0 });
+    renderWithProviders(<NertzPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

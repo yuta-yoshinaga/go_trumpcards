@@ -41,6 +41,7 @@ function makeState(overrides?: Partial<LaughAndLieDownResponse>): LaughAndLieDow
     lastInBonus: 5,
     pot: 11,
     gameEndFlag: false,
+    humanWon: false,
     message: '',
     ...overrides,
   };

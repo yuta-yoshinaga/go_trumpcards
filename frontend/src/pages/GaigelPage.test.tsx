@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { gaigelApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -462,5 +462,27 @@ describe('GaigelPage', () => {
     renderWithProviders(<GaigelPage />);
     expect(await screen.findByText('プレイ', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('play', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('GaigelPage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<GaigelPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: 1 });
+    renderWithProviders(<GaigelPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: -1 });
+    renderWithProviders(<GaigelPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

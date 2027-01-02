@@ -548,6 +548,21 @@ func (n *Napoleon) SetGameEndFlag(flag bool) { n.round.gameEndFlag = flag }
 // GetWinnerTeam 勝利チーム取得 (-1 = 未確定)
 func (n *Napoleon) GetWinnerTeam() int { return n.round.winnerTeam }
 
+// GetWinnerIdx returns the overall game winner (highest cumulative score;
+// ties stay with the earliest seat), or -1 before the game ends.
+func (n *Napoleon) GetWinnerIdx() int {
+	if !n.round.gameEndFlag || len(n.players) == 0 {
+		return -1
+	}
+	winnerIdx := 0
+	for i := 1; i < len(n.players); i++ {
+		if n.players[i].GetCumulativeScore() > n.players[winnerIdx].GetCumulativeScore() {
+			winnerIdx = i
+		}
+	}
+	return winnerIdx
+}
+
 // GetPlayerCnt プレイヤー数取得
 func (n *Napoleon) GetPlayerCnt() int { return len(n.players) }
 

@@ -1293,3 +1293,19 @@ describe('SambaPage', () => {
     expect(mockExec).not.toHaveBeenCalled();
   });
 });
+
+describe('SambaPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<SambaPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeSambaState({ phase: 4, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<SambaPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

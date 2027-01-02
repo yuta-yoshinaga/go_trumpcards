@@ -310,9 +310,8 @@ describe('BurracoPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
   });
 
-  // The hand-wired page passed no winShow, so the shell celebrated every game end, CPU wins included.
-  it('plays the game-end celebration even when a CPU wins', async () => {
-    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+  it('plays the game-end celebration when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 0 });
     renderWithProviders(<BurracoPage />);
     expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
   });
@@ -770,5 +769,21 @@ describe('BurracoPage', () => {
     renderWithProviders(<BurracoPage />);
     expect(await screen.findByText('ドロー', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.queryByText('draw', { selector: 'strong' })).not.toBeInTheDocument();
+  });
+});
+
+describe('BurracoPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<BurracoPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<BurracoPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

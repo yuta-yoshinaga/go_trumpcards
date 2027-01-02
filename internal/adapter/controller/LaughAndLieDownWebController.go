@@ -68,6 +68,7 @@ type LaughAndLieDownWebOutput struct {
 	// Pot はポットの総額。精算の内訳がこれに一致することが規則の裏取りになる。
 	Pot         int                           `json:"pot"`
 	GameEndFlag bool                          `json:"gameEndFlag"`
+	HumanWon    bool                          `json:"humanWon"`
 	Hint        *LaughAndLieDownWebOutputHint `json:"hint,omitempty"`
 	WebOutputBase
 	Config LaughAndLieDownWebOutputConfig `json:"config"`

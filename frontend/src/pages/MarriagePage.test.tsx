@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi } from '../api/gameApi';
 import { marriageApi } from '../api/games/marriage';
@@ -1093,5 +1093,20 @@ describe('MarriagePage points legend', () => {
     expect(legend.textContent).toMatch(/10/);
     // ワイルドが 0 点であることも同じ行で言う (tutorial.wildJoker と矛盾しない)。
     expect(legend.textContent).toMatch(/0/);
+  });
+});
+
+describe('Marriage win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 0 });
+    renderWithProviders(<MarriagePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<MarriagePage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

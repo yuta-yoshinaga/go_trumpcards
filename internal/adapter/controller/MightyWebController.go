@@ -91,6 +91,7 @@ type MightyWebOutput struct {
 	DiscardedCards     []*WebOutputCard            `json:"discardedCards,omitempty"`
 	DiscardedCardCount int                         `json:"discardedCardCount"`
 	GameEndFlag        bool                        `json:"gameEndFlag"`
+	WinnerIdx          int                         `json:"winnerIdx"`
 	WinnerTeam         int                         `json:"winnerTeam"`
 	LeadPlayerIdx      int                         `json:"leadPlayerIdx"`
 	Hint               *MightyWebOutputHint        `json:"hint,omitempty"`

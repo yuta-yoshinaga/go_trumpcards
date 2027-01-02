@@ -44,6 +44,7 @@ const baseState: OldMaidResponse = {
   drawHistory: [],
   nextDrawTargetIdx: 0,
   gameEndFlag: false,
+  loserIdx: -1,
   message: '',
   cpuHighlightedCardIdx: -1,
   removedCard: null,

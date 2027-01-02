@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ramschApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -44,6 +44,7 @@ const baseState: RamschResponse = {
   durchmarsch: false,
   durchmarschIdx: -1,
   gameEndFlag: false,
+  winnerIdx: -1,
   leadPlayerIdx: 0,
   trickWinnerIdx: -1,
   config: { cpuDifficulty: 1, targetScore: 500 },
@@ -56,6 +57,39 @@ beforeEach(() => {
 });
 
 describe('RamschPage', () => {
+  it('celebrates when the human has the best cumulative score at game end', async () => {
+    mockExec.mockResolvedValue({
+      ...baseState,
+      phase: RamschPhase.GAME_END,
+      gameEndFlag: true,
+      winnerIdx: 0,
+      players: [
+        player(0, { cumulativeScore: -5 }),
+        player(1, { cumulativeScore: -20 }),
+        player(2, { cumulativeScore: -32 }),
+      ],
+    });
+    renderWithProviders(<RamschPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU has the best cumulative score at game end', async () => {
+    mockExec.mockResolvedValue({
+      ...baseState,
+      phase: RamschPhase.GAME_END,
+      gameEndFlag: true,
+      winnerIdx: 1,
+      players: [
+        player(0, { cumulativeScore: -20 }),
+        player(1, { cumulativeScore: -5 }),
+        player(2, { cumulativeScore: -32 }),
+      ],
+    });
+    renderWithProviders(<RamschPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('shows you when the human player is the dealer', async () => {
     mockExec.mockResolvedValue({
       ...baseState,

@@ -54,6 +54,7 @@ func (p *MightyWebPresenter) buildBaseOutput(m interfaces.MightyGame) *controlle
 	resObj.HighestBidder = m.GetHighestBidder()
 	resObj.WinningBidNoTrump = m.GetWinningBidNoTrump()
 	resObj.GameEndFlag = m.GetGameEndFlag()
+	resObj.WinnerIdx = m.GetWinnerIdx()
 	resObj.WinnerTeam = m.GetWinnerTeam()
 	resObj.LeadPlayerIdx = m.GetLeadPlayerIdx()
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { madrassoApi } from '../api/gameApi';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -310,5 +310,27 @@ describe('MadrassoPage', () => {
     const actionRows = document.querySelectorAll('[data-tutorial="tr-play-button"]');
     expect(actionRows).toHaveLength(1);
     expect(actionRows[0].lastElementChild).toHaveAttribute('data-tutorial', 'tr-reset-button');
+  });
+});
+
+describe('MadrassoPage win celebration', () => {
+  it('celebrates when the human team wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<MadrassoPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the CPU team wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: 1 });
+    renderWithProviders(<MadrassoPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate on a draw', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerTeam: -1 });
+    renderWithProviders(<MadrassoPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

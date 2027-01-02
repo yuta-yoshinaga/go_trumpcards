@@ -100,6 +100,7 @@ function makeState(overrides: Partial<MightyResponse> = {}): MightyResponse {
     winningBidNoTrump: false,
     kitty: [],
     gameEndFlag: false,
+    winnerIdx: -1,
     winnerTeam: -1,
     leadPlayerIdx: 0,
     message: '',

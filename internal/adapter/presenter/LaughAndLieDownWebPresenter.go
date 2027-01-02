@@ -40,6 +40,14 @@ func (p *LaughAndLieDownWebPresenter) buildBase(c interfaces.LaughAndLieDownGame
 	resObj.LastInBonus = domain.LaughAndLieDownLastInBonus
 	resObj.Pot = domain.LaughAndLieDownPot
 	resObj.GameEndFlag = c.GetGameEndFlag()
+	if c.GetGameEndFlag() {
+		for i, player := range c.GetPlayers() {
+			if player != nil && player.GetIsHuman() {
+				resObj.HumanWon = c.GetScore(i) > 0
+				break
+			}
+		}
+	}
 
 	valid := c.GetValidPlayIndices(0)
 	resObj.ValidIndices = make([]int, 0, len(valid))

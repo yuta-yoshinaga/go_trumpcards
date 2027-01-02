@@ -460,6 +460,7 @@ const conquianDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === ConquianPhase.GAME_END || !!state.gameEndFlag,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => {
     const isDrawPhase = state.phase === ConquianPhase.DRAW;

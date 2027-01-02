@@ -373,6 +373,11 @@ function HoldemPageContent() {
       phaseName={phaseNames[phase] ?? t('phase.init')}
       isHumanTurn={canAct}
       gamePath="/holdem"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === HoldemPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={phase === HoldemPhase.END}
       loading={loading}
       confirmOpen={confirmOpen}

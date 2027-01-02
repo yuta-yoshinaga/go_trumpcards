@@ -391,3 +391,40 @@ describe('ToepenPage redeal', () => {
     });
   });
 });
+
+describe('ToepenPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: ToepenPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<ToepenPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('uses isHuman to find the human seat', async () => {
+    const state = makeState({ phase: ToepenPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({
+      ...state,
+      winnerIdx: 1,
+      players: state.players.map((player, index) => ({ ...player, isHuman: index === 1 })),
+    });
+    renderWithProviders(<ToepenPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    const state = makeState({ phase: ToepenPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({ ...state, winnerIdx: 1 });
+    renderWithProviders(<ToepenPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate a draw', async () => {
+    const state = makeState({ phase: ToepenPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({ ...state, winnerIdx: -1 });
+    renderWithProviders(<ToepenPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

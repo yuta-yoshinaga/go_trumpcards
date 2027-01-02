@@ -516,6 +516,7 @@ const ginRummyDefinition: GameDefinition<
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === GinRummyPhase.GAME_END || Boolean(state.gameEndFlag),
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   shell: ({ state }) => {
     const isDrawPhase = state.phase === GinRummyPhase.DRAW;

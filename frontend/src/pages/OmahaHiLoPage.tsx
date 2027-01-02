@@ -290,6 +290,11 @@ function OmahaHiLoPageContent() {
       phaseName={phaseNames[phase] ?? t('phase.init')}
       isHumanTurn={canAct}
       gamePath="/omahahilo"
+      winShow={
+        humanPlayer !== undefined &&
+        phase === OmahaPhase.END &&
+        state.roundResults.some((result) => result.playerIdx === humanPlayer.id && result.wonAmount > 0)
+      }
       gameEndFlag={phase === OmahaPhase.END}
       loading={loading}
       confirmOpen={confirmOpen}

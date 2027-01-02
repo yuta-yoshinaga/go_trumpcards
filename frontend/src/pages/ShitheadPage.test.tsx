@@ -662,3 +662,22 @@ it('preserves the selected difficulty for GUI and CLI resets', async () => {
     localStorage.removeItem('cli-mode-shithead');
   }
 });
+
+describe('ShitheadPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<ShitheadPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({
+      ...gameEndState,
+      players: gameEndState.players.map((player, idx) => ({ ...player, rank: idx === 0 ? 2 : 1 })),
+    });
+    renderWithProviders(<ShitheadPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

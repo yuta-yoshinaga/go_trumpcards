@@ -6533,6 +6533,7 @@ export function makeLaughAndLieDownState(overrides?: Partial<LaughAndLieDownResp
     lastInBonus: 5,
     pot: 11,
     gameEndFlag: false,
+    humanWon: false,
     message: '',
     ...overrides,
   };

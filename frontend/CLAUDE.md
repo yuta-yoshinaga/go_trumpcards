@@ -20,7 +20,7 @@ Hand-wired pages (not yet migrated; see `scripts/game-page-definition-baseline.t
    - Replace the outer `<div className="flex-1 flex flex-col min-h-0 ${theme.bg}" aria-busy={loading}>` block with `<GamePageShell>`.
    - Drop imports and JSX for `GamePageHeading`, `PhaseIndicator`, `TutorialButton`, `ManualButton`, `WinCelebration`, `GameResetDialog`, and `useGameRoundGuard` — the shell calls them all.
    - Pass `headerExtra` for any per-page header chips (e.g. `<CliToggle>`, chip / score readouts).
-   - Pass `winShow` when the celebration condition is stricter than plain `gameEndFlag` (e.g. `humanWon` for two-player games where only the human's win is celebrated).
+   - `winShow` is required. Set it to true only when the server value determines that the human won; a game ending alone is not a win.
    - Pass `onCelebrate` to trigger sound effects or other side effects when the celebration starts.
    - Omit `isHumanTurn` for single-player solitaire pages with no "your turn / waiting" concept — the shell forwards `undefined` to `PhaseIndicator` and the turn label is hidden.
 

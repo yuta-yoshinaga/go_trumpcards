@@ -1329,16 +1329,23 @@ func (m *Mighty) checkGameEnd() {
 	m.round.gameEndFlag = true
 	m.round.phase = MightyPhaseGameEnd
 
-	// 最高スコアのプレイヤーが勝者
-	maxScore := m.players[0].cumulativeScore
+	winnerIdx := m.GetWinnerIdx()
+	m.appendLog(-1, "game_end", "mighty.log.gameEnd", map[string]string{"name": playerName(m.players, winnerIdx)}, nil)
+}
+
+// GetWinnerIdx returns the game winner's seat, or -1 before the game ends.
+// Highest cumulative score wins; ties favor the first seat.
+func (m *Mighty) GetWinnerIdx() int {
+	if !m.round.gameEndFlag {
+		return -1
+	}
 	winnerIdx := 0
 	for i := 1; i < MightyPlayerCnt; i++ {
-		if m.players[i].cumulativeScore > maxScore {
-			maxScore = m.players[i].cumulativeScore
+		if m.players[i].cumulativeScore > m.players[winnerIdx].cumulativeScore {
 			winnerIdx = i
 		}
 	}
-	m.appendLog(-1, "game_end", "mighty.log.gameEnd", map[string]string{"name": playerName(m.players, winnerIdx)}, nil)
+	return winnerIdx
 }
 
 // sortAllHands 全プレイヤーの手札をソートする

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { gongzhuApi } from '../api/gameApi';
 import i18n from '../i18n';
@@ -45,6 +45,20 @@ beforeEach(() => {
 });
 
 describe('GongZhuPage', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<GongZhuPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeGongZhuState({ phase: 4, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<GongZhuPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('always shows opponent names and both scores in the mobile opponent list', async () => {
     mobileFlag.value = true;
     mockExec.mockResolvedValue(

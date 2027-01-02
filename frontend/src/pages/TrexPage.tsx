@@ -318,6 +318,7 @@ const trexDefinition: GameDefinition<TrexResponse, TrexGame, Parameters<typeof t
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase] ?? '',
     ended: state.phase === TrexPhase.GAME_END,
+    won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
   }),
   resetTutorialId: 'tx-reset-button',
   HeaderExtra,

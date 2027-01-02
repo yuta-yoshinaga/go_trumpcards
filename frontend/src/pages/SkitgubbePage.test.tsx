@@ -346,3 +346,19 @@ describe('SkitgubbePage', () => {
     expect(screen.queryByText('phase.play', { selector: 'strong' })).not.toBeInTheDocument();
   });
 });
+
+describe('SkitgubbePage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 2, gameEndFlag: true, loserIdx: 1 }));
+    renderWithProviders(<SkitgubbePage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when the human is the loser', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 2, gameEndFlag: true, loserIdx: 0 }));
+    renderWithProviders(<SkitgubbePage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

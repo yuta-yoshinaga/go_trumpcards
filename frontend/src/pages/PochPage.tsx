@@ -436,6 +436,7 @@ const pochDefinition: GameDefinition<PochResponse, PochGame, Parameters<typeof p
             ? view.phaseNames.pochen
             : view.phaseNames.stops,
       ended,
+      won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
     };
   },
   reset: ({ game, state, view }) =>

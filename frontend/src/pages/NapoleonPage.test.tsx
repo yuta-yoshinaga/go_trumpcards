@@ -95,6 +95,7 @@ const playPhaseState: NapoleonResponse = {
   kitty: [],
   gameEndFlag: false,
   winnerTeam: -1,
+  winnerIdx: -1,
   message: '',
   config: { cpuDifficulty: 1, minBid: 12, pointLimit: 100 },
 };
@@ -170,6 +171,7 @@ const gameEndState: NapoleonResponse = {
   phase: 6,
   gameEndFlag: true,
   winnerTeam: 0,
+  winnerIdx: 0,
   message: 'Game end!',
 };
 
@@ -178,6 +180,7 @@ const gameEndByFlagState: NapoleonResponse = {
   phase: 3,
   gameEndFlag: true,
   winnerTeam: 0,
+  winnerIdx: 0,
   message: 'Game end!',
 };
 
@@ -1519,5 +1522,21 @@ describe('NapoleonPage point limit', () => {
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument());
     expect(screen.queryByTestId('partner-reveal-flash')).not.toBeInTheDocument();
     localStorage.clear();
+  });
+});
+
+describe('NapoleonPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<NapoleonPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<NapoleonPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

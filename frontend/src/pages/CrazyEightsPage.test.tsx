@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, crazyeightsApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -1047,6 +1047,20 @@ describe('CrazyEightsPage', () => {
 // 使っていない。CUI は勝者名を color.Green のバナーで出しており、CUI のほうが
 // 「誰が勝ったか」を明確に伝えていた。
 describe('CrazyEightsPage winner highlight', () => {
+  it('celebrates when the human wins and not when a CPU wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<CrazyEightsPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({ ...gameEndState, winnerIdx: 2 });
+    renderWithProviders(<CrazyEightsPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('marks the human winner row', async () => {
     mockExec.mockResolvedValue(gameEndState); // winnerIdx: 0 = human
     renderWithProviders(<CrazyEightsPage />);

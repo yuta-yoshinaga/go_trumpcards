@@ -191,6 +191,7 @@ function ShitheadPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/shithead"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && humanPlayer !== undefined && humanPlayer.rank === 1}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

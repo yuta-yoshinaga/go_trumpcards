@@ -51,6 +51,7 @@ func (m *MockSkatGame) GetConfig() domain.SkatConfig {
 func (m *MockSkatGame) SetConfig(cfg domain.SkatConfig) { m.Called(cfg) }
 
 func (m *MockSkatGame) GetGameEndFlag() bool { return m.Called().Bool(0) }
+func (m *MockSkatGame) GetWinnerIdx() int    { return m.Called().Int(0) }
 func (m *MockSkatGame) GetPhase() domain.SkatPhase {
 	return m.Called().Get(0).(domain.SkatPhase)
 }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { zwickerApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -64,6 +64,19 @@ function pickHand(i: number) {
 }
 
 describe('ZwickerPage', () => {
+  it('celebrates when the human team wins the game', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: ZwickerPhase.GAME_END, gameEndFlag: true, winnerTeam: 0 }));
+    renderWithProviders(<ZwickerPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU team wins the game', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: ZwickerPhase.GAME_END, gameEndFlag: true, winnerTeam: 1 }));
+    renderWithProviders(<ZwickerPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockExec.mockResolvedValue(makeState());

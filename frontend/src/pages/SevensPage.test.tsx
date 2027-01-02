@@ -2060,3 +2060,25 @@ describe('SevensPage', () => {
     expect(screen.getAllByLabelText(/^SPADE の列$/).length).toBe(1);
   });
 });
+
+describe('SevensPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(gameEndState);
+    renderWithProviders(<SevensPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    mockExec.mockResolvedValue({
+      ...gameEndState,
+      players: gameEndState.players.map((player, idx) => ({
+        ...player,
+        rank: idx === 0 ? 2 : idx === 1 ? 1 : player.rank,
+      })),
+    });
+    renderWithProviders(<SevensPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

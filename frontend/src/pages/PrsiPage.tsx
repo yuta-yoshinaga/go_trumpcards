@@ -202,6 +202,7 @@ function PrsiPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/prsi"
       gameEndFlag={!!state.gameEndFlag}
+      winShow={isGameEnd && state.winnerIdx === state.players.findIndex((player) => player.isHuman)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

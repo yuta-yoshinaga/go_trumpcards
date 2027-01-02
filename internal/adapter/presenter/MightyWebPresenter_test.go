@@ -32,6 +32,7 @@ func setupMightyWebMock() *interfaces.MockMightyGame {
 	m.On("GetKitty").Return(([]*domain.Card)(nil))
 	m.On("GetCurrentTrick").Return([]*domain.MightyTrickCard(nil))
 	m.On("GetGameEndFlag").Return(false)
+	m.On("GetWinnerIdx").Return(-1)
 	m.On("GetPhase").Return(domain.MightyPhasePlay)
 	m.On("GetCurrentPlayerIdx").Return(0)
 	m.On("GetBidPlayerIdx").Return(0)
@@ -81,6 +82,7 @@ func TestMightyWebPresenter_Output(t *testing.T) {
 		assert.Equal(t, -1, resObj.DeclarerIdx)
 		assert.Equal(t, -1, resObj.PartnerIdx)
 		assert.Equal(t, domain.MightyWinnerUndecided, resObj.WinnerTeam)
+		assert.Equal(t, -1, resObj.WinnerIdx)
 		assert.Empty(t, resObj.CurrentTrick)
 		// Human cards shown, CPU hidden.
 		assert.True(t, resObj.Players[0].IsHuman)

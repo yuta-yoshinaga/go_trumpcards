@@ -70,6 +70,7 @@ export interface MightyResponse extends BaseGameResponse {
   discardedCards?: Card[];
   discardedCardCount?: number;
   gameEndFlag: boolean;
+  winnerIdx: number;
   winnerTeam: number;
   leadPlayerIdx: number;
   config: MightyConfig;

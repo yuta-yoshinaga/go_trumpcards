@@ -896,4 +896,38 @@ describe('BaccaratPage', () => {
     await waitFor(() => expect(mockExec).toHaveBeenCalled());
     expect(screen.queryByTestId('big-road-summary')).not.toBeInTheDocument();
   });
+
+  it.each([
+    { state: { ...endPhasePlayerWins, payout: 200 }, celebrates: true, label: 'positive main bet' },
+    { state: { ...endPhaseBankerWins, payout: 0 }, celebrates: false, label: 'loss' },
+    { state: { ...endPhaseTie, payout: endPhaseTie.betAmount }, celebrates: false, label: 'tie refund only' },
+    {
+      state: {
+        ...endPhaseBankerWins,
+        betAmount: 100,
+        payout: 0,
+        sideBetResults: [{ betType: 1, resultType: 1, resultName: 'Pair', betAmount: 10, payout: 120 }],
+      },
+      celebrates: true,
+      label: 'losing main bet with profitable side bet',
+    },
+    {
+      state: {
+        ...endPhasePlayerWins,
+        betAmount: 200,
+        payout: 0,
+        sideBetResults: [{ betType: 1, resultType: 1, resultName: 'Pair', betAmount: 10, payout: 20 }],
+      },
+      celebrates: false,
+      label: 'winning side bet with negative total',
+    },
+  ])('celebrates according to total net payout: $label', async ({ state, celebrates }) => {
+    mockExec.mockResolvedValue(state);
+    renderWithProviders(<BaccaratPage />);
+    if (celebrates) expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+    else {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+    }
+  });
 });

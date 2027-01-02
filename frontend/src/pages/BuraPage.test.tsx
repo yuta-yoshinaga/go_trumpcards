@@ -423,3 +423,40 @@ describe('BuraPage opponent card backs by viewport', () => {
     localStorage.clear();
   });
 });
+
+describe('BuraPage win celebration', () => {
+  it('celebrates when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: 1, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<BuraPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('uses isHuman to find the human seat', async () => {
+    const state = makeState({ phase: 1, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({
+      ...state,
+      winnerIdx: 1,
+      players: state.players.map((player, index) => ({ ...player, isHuman: index === 1 })),
+    });
+    renderWithProviders(<BuraPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU wins', async () => {
+    const state = makeState({ phase: 1, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({ ...state, winnerIdx: 1 });
+    renderWithProviders(<BuraPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate a draw', async () => {
+    const state = makeState({ phase: 1, gameEndFlag: true, winnerIdx: 0 });
+    mockExec.mockResolvedValue({ ...state, winnerIdx: -1 });
+    renderWithProviders(<BuraPage />);
+    await waitFor(() => expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+});

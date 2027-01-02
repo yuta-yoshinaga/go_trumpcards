@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tonkApi } from '../api/gameApi';
 import { flushPendingDispatch } from '../test/flushPendingDispatch';
@@ -484,5 +484,20 @@ describe('TonkPage', () => {
     expect(screen.queryByTestId('tonk-opponent-melds')).not.toBeInTheDocument();
     expect(screen.queryByTestId('tonk-opponent-deadwood')).not.toBeInTheDocument();
     expect(screen.queryByTestId('tonk-knocker-deadwood')).not.toBeInTheDocument();
+  });
+});
+
+describe('Tonk win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<TonkPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<TonkPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });

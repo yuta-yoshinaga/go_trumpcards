@@ -530,6 +530,10 @@ const euchreDefinition: GameDefinition<EuchreResponse, EuchreGame, Parameters<ty
   phase: ({ state, view }) => ({
     name: view.phaseNames[state.phase],
     ended: state.phase === EuchrePhase.GAME_END || state.gameEndFlag,
+    won:
+      (state.phase === EuchrePhase.GAME_END || state.gameEndFlag) &&
+      state.winnerTeam >= 0 &&
+      state.players.some((player) => player.isHuman && player.team === state.winnerTeam),
   }),
   shell: ({ state }) => {
     const isPickUpPhase = state.phase === EuchrePhase.PICK_UP;

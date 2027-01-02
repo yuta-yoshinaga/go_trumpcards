@@ -345,6 +345,7 @@ const toepenDefinition: GameDefinition<ToepenResponse, ToepenGame, Parameters<ty
     return {
       name: ended ? view.phaseNames.end : handOver ? view.phaseNames.handEnd : view.phaseNames.play,
       ended,
+      won: state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman,
     };
   },
   actionLogEndPhase: ({ state }) => state.phase === ToepenPhase.GAME_END || state.phase === ToepenPhase.HAND_END,

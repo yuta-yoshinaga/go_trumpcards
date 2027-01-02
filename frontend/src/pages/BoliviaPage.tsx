@@ -280,6 +280,7 @@ function BoliviaPageContent() {
       isHumanTurn={isHumanTurn}
       gamePath="/bolivia"
       gameEndFlag={isGameEnd}
+      winShow={isGameEnd && state.winnerIdx >= 0 && state.players.some((p) => p.isHuman && p.team === state.winnerIdx)}
       loading={loading}
       confirmOpen={confirmOpen}
       confirmReset={confirmReset}

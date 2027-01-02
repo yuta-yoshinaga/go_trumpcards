@@ -35958,6 +35958,9 @@ components:
             which is what verifies the settlement table.
         gameEndFlag:
           type: boolean
+        humanWon:
+          type: boolean
+          description: True when the human player's final net score is positive.
         hint:
           type: object
           description: Suggested move, sent on every response while it is the human's turn.
@@ -53899,6 +53902,9 @@ components:
           minimum: -1
         gameEndFlag:
           type: boolean
+        winnerIdx:
+          type: integer
+          description: Game winner's seat, or -1 until the game ends.
         leadPlayerIdx:
           type: integer
         trickWinnerIdx:
@@ -62699,6 +62705,9 @@ components:
           type: boolean
         gameEndFlag:
           type: boolean
+        humanWon:
+          type: boolean
+          description: True when the human finishes with strictly more chips than every CPU.
         config:
           type: object
           properties:
@@ -67212,6 +67221,9 @@ components:
           description: Number of face-down discarded cards during play; zero before the kitty exchange.
         gameEndFlag:
           type: boolean
+        winnerIdx:
+          type: integer
+          description: Game winner's seat, or -1 until the game ends.
         winnerTeam:
           type: integer
           description: 'Winning team after RoundEnd / GameEnd (0 = declarer team, 1 = defenders, -1 = undecided).'
@@ -82408,6 +82420,9 @@ components:
               type: boolean
         gameEndFlag:
           type: boolean
+        winnerIdx:
+          type: integer
+          description: Game winner's seat, or -1 until the game ends.
         leadPlayerIdx:
           type: integer
         players:

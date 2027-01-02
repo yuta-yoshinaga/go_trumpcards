@@ -206,6 +206,7 @@ function ContinentalRummyPageContent() {
       phaseName={phaseName}
       gamePath="/continentalrummy"
       gameEndFlag={gameOver}
+      winShow={gameOver && state.winnerIdx >= 0 && state.players[state.winnerIdx].isHuman}
       isHumanTurn={myTurn}
       loading={loading}
       confirmOpen={confirmOpen}

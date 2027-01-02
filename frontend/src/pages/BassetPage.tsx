@@ -63,6 +63,7 @@ function BassetPageContent() {
       gameThemeBg={gameTheme.basset.bg}
       phaseName={t(PHASES[state.phase] ?? 'phase.turn')}
       gamePath="/basset"
+      winShow={ended && state.totalPayout > 0}
       gameEndFlag={ended}
       loading={loading}
       confirmOpen={confirmOpen}

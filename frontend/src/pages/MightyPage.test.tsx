@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, mightyApi } from '../api/gameApi';
 import { NETWORK_ERROR_MESSAGE } from '../constants/messages';
@@ -128,6 +128,7 @@ const playPhaseState: MightyResponse = {
   winningBidNoTrump: false,
   kitty: [],
   gameEndFlag: false,
+  winnerIdx: -1,
   winnerTeam: -1,
   leadPlayerIdx: 0,
   message: '',
@@ -266,6 +267,23 @@ afterEach(() => {
 });
 
 describe('MightyPage', () => {
+  it('celebrates when the human has the highest cumulative score at game end', async () => {
+    mockCall.mockResolvedValue({
+      ...gameEndState,
+      winnerIdx: 0,
+      players: gameEndState.players.map((p, idx) => ({ ...p, cumulativeScore: idx === 0 ? 30 : idx * 5 })),
+    });
+    renderWithProviders(<MightyPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not celebrate when a CPU has the highest cumulative score at game end', async () => {
+    mockCall.mockResolvedValue({ ...gameEndState, winnerIdx: 1 });
+    renderWithProviders(<MightyPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
+  });
+
   it('keeps score table column headings on one line', async () => {
     mockCall.mockResolvedValue(roundEndState);
     const { container } = renderWithProviders(<MightyPage />);

@@ -66,5 +66,7 @@ export interface LaughAndLieDownResponse extends BaseGameResponse {
    */
   pot: number;
   gameEndFlag: boolean;
+  /** True when the human player's final net score is positive. */
+  humanWon: boolean;
   hint?: LaughAndLieDownHintPayload;
 }

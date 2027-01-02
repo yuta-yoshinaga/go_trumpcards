@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionLogApi, lobaApi } from '../api/gameApi';
@@ -603,5 +603,20 @@ describe('LobaPage names the same opponent one way', () => {
     expect(body).toContain('CPU 1');
     // 空白なしの綴りはどこにも残っていない。
     expect(body).not.toMatch(/CPU\d/);
+  });
+});
+
+describe('Loba win celebration', () => {
+  it('shows when the human wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: LobaPhase.GAME_END, gameEndFlag: true, winnerIdx: 0 }));
+    renderWithProviders(<LobaPage />);
+    expect(await screen.findByTestId('win-celebration')).toBeInTheDocument();
+  });
+
+  it('does not show when a CPU wins', async () => {
+    mockExec.mockResolvedValue(makeState({ phase: LobaPhase.GAME_END, gameEndFlag: true, winnerIdx: 1 }));
+    renderWithProviders(<LobaPage />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+    expect(screen.queryByTestId('win-celebration')).not.toBeInTheDocument();
   });
 });
