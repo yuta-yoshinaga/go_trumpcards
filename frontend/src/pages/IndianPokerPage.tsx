@@ -315,10 +315,7 @@ function IndianPokerPageContent() {
       gameEndFlag={!!state.gameEndFlag}
       winShow={
         phase === IndianPokerPhase.END &&
-        (state.roundResults?.some(
-          (r) => r.playerIdx === (state.players?.findIndex((p) => p.isHuman) ?? 0) && r.wonAmount > 0,
-        ) ??
-          false)
+        state.roundResults.some((r) => state.players[r.playerIdx].isHuman && r.wonAmount > 0)
       }
       loading={loading}
       confirmOpen={confirmOpen}

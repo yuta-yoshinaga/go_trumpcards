@@ -414,8 +414,7 @@ export function SevenCardStudPageContent({ gameKey }: { gameKey: StudPageGameKey
       gamePath={`/${gameKey}`}
       gameEndFlag={phase === SevenCardStudPhase.SHOWDOWN || phase === SevenCardStudPhase.END}
       winShow={
-        phase === SevenCardStudPhase.END &&
-        (state?.roundResults?.some((r) => r.playerIdx === humanIdx && r.wonAmount > 0) ?? false)
+        phase === SevenCardStudPhase.END && state.roundResults.some((r) => r.playerIdx === humanIdx && r.wonAmount > 0)
       }
       loading={loading}
       confirmOpen={confirmOpen}
