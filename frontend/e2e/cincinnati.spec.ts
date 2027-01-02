@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitForLoaded } from './helpers';
+import {
+  firstVisible,
+  isVisibleWithin,
+  navigateTo,
+  TIMEOUT_ACTION,
+  TIMEOUT_TRANSITION,
+  waitForLoaded,
+} from './helpers';
 
 /**
  * Plays the human seat until the hand settles.
@@ -10,13 +17,15 @@ import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitFo
 async function playOutHand(page: Parameters<typeof navigateTo>[0]) {
   const check = page.getByTestId('cin-check');
   const call = page.getByTestId('cin-call');
+  const next = page.getByRole('button', { name: '次のハンドへ' });
   for (let i = 0; i < 30; i++) {
-    if (await isVisibleWithin(check, TIMEOUT_ACTION)) {
+    const action = await firstVisible({ check, call, next }, TIMEOUT_ACTION);
+    if (action === 'check') {
       await check.click();
       await waitForLoaded(page);
       continue;
     }
-    if (await isVisibleWithin(call, TIMEOUT_ACTION)) {
+    if (action === 'call') {
       await call.click();
       await waitForLoaded(page);
       continue;

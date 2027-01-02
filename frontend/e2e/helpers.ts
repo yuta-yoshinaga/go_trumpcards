@@ -41,9 +41,41 @@ export async function isVisibleWithin(locator: Locator, timeout: number): Promis
   }
 }
 
+/** Wait for any choice to become visible and return the first visible choice in declaration order. */
+export async function firstVisible<K extends string>(choices: Record<K, Locator>, timeout: number): Promise<K | null> {
+  const entries = Object.entries(choices) as [K, Locator][];
+  if (entries.length === 0) return null;
+
+  const visibleChoices = entries
+    .map(([, locator]) => locator.filter({ visible: true }).first())
+    .reduce((combined, locator) => (combined ? combined.or(locator) : locator), undefined as Locator | undefined)
+    ?.first();
+  if (!visibleChoices) return null;
+
+  try {
+    await visibleChoices.waitFor({ state: 'visible', timeout });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') return null;
+    throw error;
+  }
+
+  for (const [name, locator] of entries) {
+    if (await locator.filter({ visible: true }).first().isVisible()) return name;
+  }
+  return null;
+}
+
 /** Wait for the page to finish loading (aria-busy becomes "false"). */
 export async function waitForLoaded(page: Page) {
   await page.waitForSelector('[aria-busy="false"]', { timeout: TIMEOUT_LOADED });
+}
+
+/** Set the local storage values shared by route sweep pages. */
+export function presetStorage() {
+  localStorage.setItem('tutorial_no_suggest', 'true');
+  // Specs assert on state, not on CPU replay pacing; instant playback avoids
+  // waiting 800ms for each CPU action at the default speed.
+  localStorage.setItem('cpuReplaySpeed', 'instant');
 }
 
 /** Wait for finite card animations to finish before measuring the board. */
@@ -63,13 +95,7 @@ export async function waitForAnimations(page: Page) {
 /** Navigate to a hash-routed page and wait for it to load. Suppresses the tutorial suggestion dialog. */
 export async function navigateTo(page: Page, path: string) {
   // Suppress the first-visit tutorial suggestion dialog to avoid blocking game interaction
-  await page.addInitScript(() => {
-    localStorage.setItem('tutorial_no_suggest', 'true');
-    // Skip the CPU replay animation. Specs assert on state, not on the
-    // pacing of the animation, and at the default 'normal' speed every
-    // CPU action costs 800ms — Sevens alone spent ~2.9s per turn waiting.
-    localStorage.setItem('cpuReplaySpeed', 'instant');
-  });
+  await page.addInitScript(presetStorage);
   await page.goto(`/#${path}`);
   await waitForLoaded(page);
 }

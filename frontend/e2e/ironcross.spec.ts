@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitForLoaded } from './helpers';
+import {
+  firstVisible,
+  isVisibleWithin,
+  navigateTo,
+  TIMEOUT_ACTION,
+  TIMEOUT_TRANSITION,
+  waitForLoaded,
+} from './helpers';
 
 /**
  * Plays the human seat until the table asks which arm of the cross to use.
@@ -10,14 +17,17 @@ import { isVisibleWithin, navigateTo, TIMEOUT_ACTION, TIMEOUT_TRANSITION, waitFo
 async function betUntilChoose(page: Parameters<typeof navigateTo>[0]) {
   const check = page.getByTestId('ic-check');
   const call = page.getByTestId('ic-call');
+  const next = page.getByRole('button', { name: '次のハンドへ' });
   for (let i = 0; i < 30; i++) {
-    if (await isVisibleWithin(page.getByTestId('ic-vertical'), TIMEOUT_ACTION)) return;
-    if (await isVisibleWithin(check, TIMEOUT_ACTION)) {
+    const vertical = page.getByTestId('ic-vertical');
+    const action = await firstVisible({ vertical, check, call, next }, TIMEOUT_ACTION);
+    if (action === 'vertical') return;
+    if (action === 'check') {
       await check.click();
       await waitForLoaded(page);
       continue;
     }
-    if (await isVisibleWithin(call, TIMEOUT_ACTION)) {
+    if (action === 'call') {
       await call.click();
       await waitForLoaded(page);
       continue;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gameButton, isVisibleWithin, navigateTo, TIMEOUT_GAME_LOOP, waitForLoaded } from './helpers';
+import { firstVisible, gameButton, isVisibleWithin, navigateTo, TIMEOUT_GAME_LOOP, waitForLoaded } from './helpers';
 
 test.describe('Six-Bid Solo E2E', () => {
   test('shows the widow and progresses the hand', async ({ page }) => {
@@ -24,12 +24,8 @@ test.describe('Six-Bid Solo E2E', () => {
     const play = page.getByRole('button', { name: '出す' });
     const declare = page.getByRole('button', { name: '指定する' });
     const next = page.getByRole('button', { name: '次の局へ' });
-    expect(
-      (await isVisibleWithin(play, TIMEOUT_GAME_LOOP)) ||
-        (await isVisibleWithin(declare, TIMEOUT_GAME_LOOP)) ||
-        (await isVisibleWithin(next, TIMEOUT_GAME_LOOP)) ||
-        (await isVisibleWithin(pass, TIMEOUT_GAME_LOOP)),
-    ).toBe(true);
+    const action = await firstVisible({ play, declare, next, pass }, TIMEOUT_GAME_LOOP);
+    expect(action).not.toBeNull();
   });
 
   test('can be reset mid-game', async ({ page }) => {
